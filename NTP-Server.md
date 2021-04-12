@@ -20,6 +20,8 @@ server ntp13.metas.ch
 Configure iptables, enable and start ntp daemon. Hint: After a Photon OS upgrade this step has to be enforced again.
 ```
 iptables -A INPUT -i eth0 -p udp --dport 123 -j ACCEPT
+iptables-save >/etc/systemd/scripts/ip4save
+ip6tables-save >/etc/systemd/scripts/ip6save
 systemctl enable ntpd
 systemctl start ntpd
 ```
