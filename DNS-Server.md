@@ -16,7 +16,7 @@ server:
         do-ip4: yes
         do-udp: yes
         do-tcp: yes
-        do-ip6: no
+        do-ip6: yes
         interface: 192.168.1.0
         port: 53
         access-control: 192.168.1.0/24 allow
@@ -33,6 +33,8 @@ forward-zone:
 Configure iptables and start unbound.
 ```
 iptables -A INPUT -i eth0 -p udp --dport 53 -j ACCEPT
+iptables-save >/etc/systemd/scripts/ip4save
+ip6tables-save >/etc/systemd/scripts/ip6save
 systemctl stop unbound
 systemctl start unbound
 systemctl status unbound.service
