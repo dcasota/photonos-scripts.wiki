@@ -4,8 +4,7 @@ With each newer kernel version developers added boot parameters covering specifi
 
 On Photon OS they are added to systemd cmdline in /boot/grub/grub.cfg.
 
-Here a short overview of the safest parameters to be fully mitigated but with less performance. The set has been tested on Photon OS 4.0 on an exposed Azure CPU Intel(R) Xeon(R) Platinum 8171M CPU @ 2.60GHz.
-
+Here a short overview of safer parameters to be fully mitigated but with less performance.
 ```
 mitigations=auto,nosmt (Equivalent to: l1tf=flush,nosmt mds=full,nosmt tsx_async_abort=full,nosmt)
 spectre_v2=auto
@@ -14,8 +13,7 @@ spec_store_bypass_disable=on
 pti=auto
 ```
 
-
-```lscpu``` informs about some CPU vulnerabilities.
+The set has been tested on Photon OS 4.0 on an exposed Azure CPU Intel(R) Xeon(R) Platinum 8171M CPU @ 2.60GHz. ```lscpu``` is used as information source about CPU vulnerabilities.
 
 ```
 Architecture:                    x86_64
@@ -76,7 +74,7 @@ Vulnerability Srbds:             Not affected
 Vulnerability Tsx async abort:   Mitigation; Clear CPU buffers; SMT Host state unknown
 ```
 
-Let's switch all security parameters to ```off```. Each vulnerability status has been refreshed.
+Let's switch all security parameters to ```off```. Now each vulnerability status has been refreshed.
 ```
 [...]
 Vulnerability Itlb multihit:     KVM: Mitigation: VMX unsupported
@@ -90,4 +88,11 @@ Vulnerability Srbds:             Not affected
 Vulnerability Tsx async abort:   Vulnerable
 ```
 
-The vulnerability 'Spec store bypass' hasn't changed. The additional security parameters ```spec_store_bypass_disable=on``` seems not to disable Speculative Store Bypass.
+The vulnerability 'Spec store bypass' hasn't changed. Let's double check.
+
+```
+cat /proc/self/status | grep "vulnerable"
+Speculation_Store_Bypass:       vulnerable
+```
+
+Tested with the additional security parameters ```spec_store_bypass_disable=on``` but no luck. It seems to have actually no impact.
