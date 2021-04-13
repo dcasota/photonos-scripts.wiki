@@ -95,4 +95,7 @@ cat /proc/self/status | grep "vulnerable"
 Speculation_Store_Bypass:       vulnerable
 ```
 
-Tested with the additional security parameters ```spec_store_bypass_disable=on``` but no luck. It seems to have actually no impact.
+Tested with the additional security parameters ```spec_store_bypass_disable=on``` but no luck. This security parameter seems to have actually no impact.
+
+
+The tests on Photon OS 4.0 on an Intel CPU clearly show that all known mitigations of CPU vulnerabilities are implemented with safe preset so that there is no hardening necessary from users' side. The control of the mitigation spec_store_bypass_disable doesn't seem to work correctly and should be adressed.
