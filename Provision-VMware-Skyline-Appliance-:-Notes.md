@@ -14,3 +14,4 @@ The appliance runs on Photon OS 2.0.
 2) Start /opt/vmware/share/vami/vami_config_net
 3) set ntp
 4) Register on https://console.cloud.vmware.com/
+   "Skyline requires an active Production, Premier or Success 360 entitlement for the installation to proceed. We do not have a trial version of Skyline." [Weblink](https://communities.vmware.com/t5/Skyline-Community-Discussions/Test-token-for-VMware-Skyline-Collector/m-p/2838595#M2821)
