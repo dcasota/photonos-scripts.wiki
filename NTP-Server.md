@@ -1,4 +1,4 @@
-Here a code snippet on how to install and configure the ntp service.
+Here a code snippet on how to install and configure the ntp service (using local root privileges).
 
 ```tdnf install -y ntp```
 
