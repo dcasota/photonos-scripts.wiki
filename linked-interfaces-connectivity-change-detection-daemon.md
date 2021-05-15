@@ -10,10 +10,12 @@ if [ `cat /etc/yum.repos.d/photon.repo | grep -o "packages.vmware.com/photon" | 
 fi
 sudo tdnf install -y curl go gcc git make
 cd /
-git clone https://github.com/ssahani/networkd-afterburn.git
+sudo git clone https://github.com/ssahani/networkd-afterburn.git
+sudo chmod 755 /networkd-afterburn
 cd networkd-afterburn/
 sudo make build
 sudo make install
 sudo systemctl enable networkd-afterburn
+sudo systemctl start networkd-afterburn
 ```
 
