@@ -1,6 +1,6 @@
-Here some notes about provisioning the VMware Skyline Appliance.
+Here some notes about provisioning the VMware Skyline Collector Appliance.
 
-# VMware Skyline 2.7
+# VMware Skyline Collector 2.7
 [Weblink](https://my.vmware.com/group/vmware/downloads/details?downloadGroup=SKYLINE-270&productId=1120)
 
 The appliance runs on Photon OS 2.0.
