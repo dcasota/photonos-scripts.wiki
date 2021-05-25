@@ -1,4 +1,4 @@
-Enabling systemd debug protocol entries during boot contains an additiona entry in /boot/grub2/grub.cfg.
+Enabling systemd debug protocol entries during boot contains an additional entry in /boot/grub2/grub.cfg.
 
 If not already mounted, mount the efi partition.
 
