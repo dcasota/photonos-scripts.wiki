@@ -20,8 +20,8 @@ EOF
 Distro-Update
 -
 ```
-tdnf distro-sync -y
 tdnf update -y
+mkinitrd -q /boot/initrd.img-$(uname -r) $(uname -r)
 ```
 
 NTP
