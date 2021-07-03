@@ -1,6 +1,6 @@
 Hardware
 -
-1x RPi4 8GB, 1x 32GB microSD, 1x 32GB usb stick.
+Assembled 1x RPi4 8GB, 1x 32GB microSD, 1x 32GB usb stick.
 
 On your client (eg. laptop) plugged-in microSD and usb stick.
 
