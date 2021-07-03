@@ -1,5 +1,29 @@
-Photon OS
+Hardware
 -
+1x RPi4 8GB, 1x 32GB microSD, 1x 32GB usb stick.
+
+On your client (eg. laptop) plugged-in microSD and usb stick.
+
+Installation
+-
+
+Download RPi4_UEFI_Firmware_{release}.zip from https://github.com/pftf/RPi4/releases
+
+Download RPi Imager from https://www.raspberrypi.org/software/
+
+Start RPi Imager > own image > select RPi4_UEFI_Firmware_{release}.zip, write on 32GB microSD
+
+Download Photon OS Raspberry Pi image https://github.com/vmware/photon/wiki/Downloading-Photon-OS,
+and unpack the tar.xz, result is a file photon-rpi-4.0-{hex value}.raw
+
+Download a tool to write the raw file to the usb stick, eg. Etcher
+
+Start Etcher > File >select photon-rpi-4.0-{hex value}.raw, write on 32GB usb stick
+
+In RPi4, plugin microSD, and plugin usb stick on an USB2 Port. Power on.
+
+Configure BIOS: Remove boot options boot from any network. Configure to boot from USB stick, and boot.
+
 Photon OS 4.0 aarch64: minimal installation
 
 IP configuration
