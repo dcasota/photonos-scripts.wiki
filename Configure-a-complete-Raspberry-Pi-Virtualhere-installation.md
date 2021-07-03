@@ -19,8 +19,10 @@ EOF
 ```
 Distro-Update
 -
+```
 tdnf distro-sync -y
 tdnf update -y
+```
 
 NTP
 -
