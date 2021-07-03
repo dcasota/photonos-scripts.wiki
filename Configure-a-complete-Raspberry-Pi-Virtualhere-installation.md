@@ -29,6 +29,8 @@ IPtables
 iptables -P INPUT DROP
 iptables -A INPUT -i eth0 -p icmp -j ACCEPT
 iptables -A OUTPUT -i eth0 -p icmp -j ACCEPT
+
+iptables -A INPUT -i eth0 -p tcp --dport 22 -j ACCEPT
 ```
 
 NTP
