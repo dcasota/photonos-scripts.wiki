@@ -17,6 +17,10 @@ Gateway=192.168.0.1
 DNS=62.2.24.162
 EOF
 ```
+Distro-Update
+-
+tdnf distro-sync -y
+tdnf update -y
 
 NTP
 -
