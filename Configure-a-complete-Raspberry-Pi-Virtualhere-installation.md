@@ -35,6 +35,18 @@ iptables -A INPUT -i eth0 -p tcp --dport 22 -j ACCEPT
 iptables -A INPUT -i eth0 -p tcp --dport 7575 -j ACCEPT
 ```
 
+Language
+-
+
+```
+tdnf install -y glibc-lang kbd
+de_CH ISO-8859-1 >>/etc/locale-gen.conf
+de_CH.UTF-8 UTF-8 >>/etc/locale-gen.conf
+locale-gen.sh
+localectl set-locale LANG="de_CH.UTF-8" LC_CTYPE="de_CH.UTF-8"
+localectl set-keymap de-latin1
+```
+
 NTP
 -
 ```tdnf install -y ntp```
