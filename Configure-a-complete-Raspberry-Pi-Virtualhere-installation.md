@@ -23,6 +23,13 @@ Distro-Update
 tdnf update -y
 mkinitrd -q /boot/initrd.img-$(uname -r) $(uname -r)
 ```
+IPtables
+-
+```
+iptables -P INPUT DROP
+iptables -A INPUT -i eth0 -p icmp -j ACCEPT
+iptables -A OUTPUT -i eth0 -p icmp -j ACCEPT
+```
 
 NTP
 -
@@ -39,8 +46,9 @@ driftfile /var/lib/ntp/drift/ntp.drift
 server ntp11.metas.ch
 server ntp12.metas.ch
 server ntp13.metas.ch
-Configure iptables, enable and start ntp daemon. Hint: After a Photon OS upgrade this step has to be enforced again.
+```
 
+```
 iptables -A INPUT -i eth0 -p udp --dport 123 -j ACCEPT
 iptables-save >/etc/systemd/scripts/ip4save
 ip6tables-save >/etc/systemd/scripts/ip6save
