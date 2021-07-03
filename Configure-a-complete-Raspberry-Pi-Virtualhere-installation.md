@@ -47,3 +47,8 @@ ip6tables-save >/etc/systemd/scripts/ip6save
 systemctl enable ntpd
 systemctl start ntpd
 ```
+
+Virtualhere
+-
+tdnf install -y wget
+curl https://raw.githubusercontent.com/virtualhere/script/main/install_server | sudo sh -s - vhusbdarmpi4
