@@ -50,6 +50,8 @@ systemctl start ntpd
 
 Virtualhere
 -
+```
 tdnf install -y wget usbutils
 mkdir /usr/local/sbin
 curl https://raw.githubusercontent.com/virtualhere/script/main/install_server | sudo sh
+```
