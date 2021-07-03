@@ -39,7 +39,7 @@ Language
 -
 
 ```
-tdnf install -y glibc-lang kbd
+tdnf install -y glibc-lang kbd glibc-i18n
 de_CH ISO-8859-1 >>/etc/locale-gen.conf
 de_CH.UTF-8 UTF-8 >>/etc/locale-gen.conf
 locale-gen.sh
