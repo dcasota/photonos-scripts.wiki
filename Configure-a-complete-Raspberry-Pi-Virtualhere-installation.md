@@ -50,13 +50,13 @@ mkinitrd -q /boot/initrd.img-$(uname -r) $(uname -r)
 IPtables
 -
 ```
-iptables -P INPUT DROP
-iptables -A INPUT -i eth0 -p icmp -j ACCEPT
-iptables -A OUTPUT -i eth0 -p icmp -j ACCEPT
+
+iptables -A OUTPUT -p icmp -j ACCEPT
+iptables -A INPUT -p icmp -j ACCEPT
 
 iptables -A INPUT -i eth0 -p tcp --dport 22 -j ACCEPT
-
 iptables -A INPUT -i eth0 -p tcp --dport 7575 -j ACCEPT
+iptables-save >/etc/systemd/scripts/ip4save
 ```
 
 Language
