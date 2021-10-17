@@ -1,5 +1,5 @@
 Hosted shared CAD software is very common in engineering companies. Howevery, it often has some basic configuration culprits to deal with. License configuration is very important, and a good setup plan avoids unnecessary user issues.
-Virtualhere on VMware Photon OS on a Raspberry Pi is quite a good setup for an USB license dongle redirection server because it allows to host centrally USB license dongles, and to redirect each of it through a license server or directly to the users' desktop. Here's the how-to.
+Virtualhere on VMware Photon OS on a Raspberry Pi is quite a good setup for an usb license dongle redirection server because it allows to host centrally usb license dongles, and to redirect each of it through a license server or directly to the users' desktop. Here's a short how-to.
 
 Hardware
 -
@@ -106,3 +106,9 @@ tdnf install -y wget usbutils
 mkdir /usr/local/sbin
 curl https://raw.githubusercontent.com/virtualhere/script/main/install_server | sudo sh
 ```
+
+CAD software which are using a Microsoft Windows license server, install the Microsoft Windows virtualhere client as a service on that license server.
+
+On the client start the virtualhere client, and add the virtualhere server. You may need to install additional drivers (Sentinel, etc.).
+
+After that, the plugged-in usb license dongles are displayed. Simply attach/detach an usb license dongle, and it should be recognized from the license server and in your CAD software.
