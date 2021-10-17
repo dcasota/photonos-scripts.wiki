@@ -1,6 +1,14 @@
+The development field of the visualization of massive laser clouds has evolved over the past years, and more and more VR solutions are published which use LiDAR scanning tecniques.
+Potree is a WebGL based viewer for large point clouds (github.com/potree). It consists of superior algorithms to visualize massive laser cloud data.
 
-- Potree in a docker
+Here's a short description on how-to install Potree on VMware Photon OS and in a docker container running on Photon.
 
+To install Photon, see https://github.com/vmware/photon/wiki/Downloading-Photon-OS. If interested to run Photon on Azure, see https://github.com/dcasota/photonos-scripts#readme.
+
+Potree in a docker
+-
+
+On your VMware Photon OS, create a Dockerfile and copy&paste the following content.
 ```
 FROM ubuntu:21.04
 # Use Ubuntu 21.04 because it better fits cmake gcc g++ prerequisites
@@ -64,7 +72,21 @@ WORKDIR ${POTREE_ROOT}
 CMD ["gulp","watch"]
 ```
 
-- Potree on VMware Photon OS
+To prepare the docker environment, run these commands.
+```
+docker system prune --force
+
+iptables -A INPUT -p tcp -m tcp --sport 443 -j ACCEPT
+iptables -A OUTPUT -p tcp -m tcp --dport 443 -j ACCEPT
+iptables-save >/etc/systemd/scripts/ip4save
+docker run -p 443:443 -it $(docker build -q .)
+```
+Now start on your client the webbrowser and go to https://{ipaddress}/examples/page.html.
+
+
+Potree on VMware Photon OS
+-
+To directly install Potree on VMware Photon OS, put the following commands in a bash script and run it.
 
 ```
 # Environment variables
@@ -97,8 +119,6 @@ git clone https://github.com/wjakob/tbb.git
 cd tbb/build
 cmake ..
 make -j
-# erstes Mal kommt ein Fehler
-make -j
 make install
 
 cd ${INSTALL_ROOT}
@@ -123,3 +143,11 @@ iptables-save >/etc/systemd/scripts/ip4save
 
 gulp watch
 ```
+Now start on your client the webbrowser and go to https://{ipaddress}/examples/page.html.
+
+Findings
+-
+The WebGL technology still has a lot of culprits. Not every point cloud works smoothly on webbrowser Google Chrome, Microsoft Edge, Firefox, etc.
+In addition the client hardware has impact, too.
+The Potree github user forum (see for instance https://github.com/potree/potree/issues/1090) helps to answer user and developer questions.
+
