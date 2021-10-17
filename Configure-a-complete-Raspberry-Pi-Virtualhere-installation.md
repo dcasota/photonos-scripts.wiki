@@ -1,3 +1,6 @@
+Hosted shared CAD software is very common in engineering companies. Howevery, it often has some basic configuration culprits to deal with. License configuration is very important, and a good setup plan avoids unnecessary user issues.
+Virtualhere on VMware Photon OS on a Raspberry Pi is quite a good setup for an USB license dongle redirection server because it allows to host centrally USB license dongles, and to redirect each of it through a license server or directly to the users' desktop. Here's the how-to.
+
 Hardware
 -
 Assembled 1x RPi4 8GB, 1x 32GB microSD, 1x 32GB usb stick.
