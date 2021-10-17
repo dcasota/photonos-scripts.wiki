@@ -1,5 +1,5 @@
-The development field of the visualization of massive laser clouds has evolved over the past years, and more and more VR solutions are published which use LiDAR scanning tecniques.
-Potree is a WebGL based viewer for large point clouds (github.com/potree). It consists of superior algorithms to visualize massive laser cloud data.
+AR/VR/XR solutions have evolved over the past years. Most devices today make use of LiDAR scanning tecniques to process massive point clouds.
+Potree is a WebGL based viewer for large point clouds (github.com/potree). It consists of superior algorithms to import&convert and to visualize massive laser cloud data. 
 
 Here's a short description on how-to install Potree on VMware Photon OS and in a docker container running on Photon.
 
