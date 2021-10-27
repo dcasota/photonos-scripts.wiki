@@ -10,8 +10,8 @@ sudo tdnf distro-sync -y
 sudo tdnf update -y
 sudo tdnf -y install photon-upgrade
 
-cd /bin
-sudo sed -i 's/[Yy]* ) reboot/[Yy]* ) \/sbin\/reboot/g' photon-upgrade.sh
+# cd /bin
+# sudo sed -i 's/[Yy]* ) reboot/[Yy]* ) \/sbin\/reboot/g' photon-upgrade.sh
 
 sudo photon-upgrade.sh
 ```
