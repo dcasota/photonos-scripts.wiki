@@ -8,8 +8,8 @@ if [ `cat /etc/yum.repos.d/photon.repo | grep -o "packages.vmware.com/photon" | 
 	cd /etc/yum.repos.d/
 	sudo sed -i 's/dl.bintray.com\/vmware/packages.vmware.com\/photon\/$releasever/g' photon.repo photon-updates.repo photon-extras.repo photon-debuginfo.repo
 fi
-# run distro-sync for testing purposes
-# sudo tdnf distro-sync -y
+# run distro-sync as first test if the make image is broken
+sudo tdnf distro-sync -y
 sudo tdnf install -y kpartx git bc build-essential createrepo_c texinfo wget python3-pip
 sudo pip3 install docker==2.3.0
 cd /
