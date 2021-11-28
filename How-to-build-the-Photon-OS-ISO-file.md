@@ -16,8 +16,9 @@ cd /
 # use latest photon-os-installer
 sudo pip3 install git+https://github.com/vmware/photon-os-installer.git
 # specify the photon os branch
-sudo git clone -b 4.0 https://github.com/vmware/photon.git
-sudo sh -c "cd /photon; sudo make -j$((`nproc`+1)) image IMG_NAME=iso"
+git clone -b 4.0 https://github.com/vmware/photon.git
+cd /photon
+sudo make -j$((`nproc`+1)) image IMG_NAME=iso
 ```
 
 The output looks like this.
