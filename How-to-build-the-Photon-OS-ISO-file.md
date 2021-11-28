@@ -1,5 +1,5 @@
 
-1. Install Photon OS 3.0
+1. Install Photon OS 3.0 (eg. on Azure photon-azure-3.0-9355405.vhd)
 2. Use the latest photon-os-installer: run the following script to install photon-os-installer and to run ```make image```
 
 
