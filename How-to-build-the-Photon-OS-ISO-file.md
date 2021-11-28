@@ -1,24 +1,24 @@
 
-1. Install Photon OS 3.0 (eg. on Azure photon-azure-3.0-9355405.vhd)
+1. Install Photon OS 3.0 (eg. on Azure photon-azure-3.0-9355405.vhd), login as root
 2. Use the latest photon-os-installer: run the following script to install photon-os-installer and to run ```make image```
 
 
 ```
 if [ `cat /etc/yum.repos.d/photon.repo | grep -o "packages.vmware.com/photon" | wc -l` -eq 0 ]; then
 	cd /etc/yum.repos.d/
-	sudo sed -i 's/dl.bintray.com\/vmware/packages.vmware.com\/photon\/$releasever/g' photon.repo photon-updates.repo photon-extras.repo photon-debuginfo.repo
+	sed -i 's/dl.bintray.com\/vmware/packages.vmware.com\/photon\/$releasever/g' photon.repo photon-updates.repo photon-extras.repo photon-debuginfo.repo
 fi
 # run distro-sync as first test if the make image is broken
-sudo tdnf distro-sync -y
-sudo tdnf install -y kpartx git bc build-essential createrepo_c texinfo wget python3-pip
-sudo pip3 install docker==2.3.0
+tdnf distro-sync -y
+tdnf install -y kpartx git bc build-essential createrepo_c texinfo wget python3-pip
+pip3 install docker==2.3.0
 cd /
 # use latest photon-os-installer
-sudo pip3 install git+https://github.com/vmware/photon-os-installer.git
+pip3 install git+https://github.com/vmware/photon-os-installer.git
 # specify the photon os branch
 git clone -b 4.0 https://github.com/vmware/photon.git
 cd /photon
-sudo make -j$((`nproc`+1)) image IMG_NAME=iso
+make -j$((`nproc`+1)) image IMG_NAME=iso
 ```
 
 The output looks like this.
