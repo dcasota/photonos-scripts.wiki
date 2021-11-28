@@ -11,7 +11,9 @@ fi
 sudo tdnf distro-sync -y
 sudo tdnf install -y kpartx git bc build-essential createrepo_c texinfo wget python3-pip
 sudo pip3 install docker==2.3.0
+# use latest photon-os-installer
 sudo pip3 install git+https://github.com/vmware/photon-os-installer.git
+# specify the photon os branch
 sudo git clone -b 4.0 https://github.com/vmware/photon.git
 cd photon
 sudo make -j$((`nproc`+1)) image IMG_NAME=iso
