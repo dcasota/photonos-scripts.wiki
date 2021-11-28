@@ -14,7 +14,7 @@ sudo pip3 install docker==2.3.0
 sudo pip3 install git+https://github.com/vmware/photon-os-installer.git
 sudo git clone -b 4.0 https://github.com/vmware/photon.git
 cd photon
-sudo make image IMG_NAME=iso
+sudo make -j$((`nproc`+1)) image IMG_NAME=iso
 ```
 
 The output looks like this.
