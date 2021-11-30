@@ -23,7 +23,7 @@ make -j$((`nproc`+1)) image IMG_NAME=iso THREADS=10
 
 Sometimes the process breaks and has to be restarted. Here some troubleshooting info.
 
-1. Failed during building package
+# "Failed during building package"
 This occured eg. on 'Building rpm is failed /usr/src/photon/SPECS/kafka.spec'. The workaround is to restart the process with less parallel threads.
 ```make -j4 image IMG_NAME=iso THREADS=4```
 
