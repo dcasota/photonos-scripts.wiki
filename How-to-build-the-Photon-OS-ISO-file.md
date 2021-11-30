@@ -10,7 +10,7 @@ if [ `cat /etc/yum.repos.d/photon.repo | grep -o "packages.vmware.com/photon" | 
 fi
 # run distro-sync as first test if the make image is broken
 tdnf distro-sync -y
-tdnf install -y kpartx git bc build-essential createrepo_c texinfo wget python3-pip tar
+tdnf install -y kpartx git bc build-essential createrepo_c texinfo wget python3-pip tar dosfstools
 pip3 install docker==2.3.0
 cd /
 # use latest photon-os-installer
