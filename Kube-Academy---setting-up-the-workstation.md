@@ -16,6 +16,7 @@ curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.11.1/kind-linux-arm64
 chmod +x ./kind
 mv ./kind /usr/bin
 kind create cluster
+kind version
 ```
 
 ## 3. Kubectl
@@ -33,4 +34,13 @@ curl -J -L -O https://github.com/kubernetes-sigs/kustomize/releases/download/kus
 tar -xzvf kustomize_v4.4.1_linux_arm64.tar.gz
 chmod +x ./kustomize
 mv ./kustomize /usr/bin
+kustomize version
+```
+
+## 5. skaffold
+Install skaffold.
+```
+curl -Lo skaffold https://storage.googleapis.com/skaffold/releases/latest/skaffold-linux-arm64 && \
+sudo install skaffold /usr/bin/
+skaffold version
 ```
