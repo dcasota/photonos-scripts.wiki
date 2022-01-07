@@ -1,0 +1,49 @@
+## 1 create main.go
+```
+package main
+import (
+ "fmt"
+ "log"
+ "net/http"
+)
+
+func main() {
+
+ log.Println("Starting: Buidling Apps for K8S app")
+
+ http.HandleFunc("/",handler)
+ http.ListenAndServe(":8000",nil)
+}
+
+func handler(w http.ResponseWriter, r *http.Request) {
+
+ log.Printf("Request received from %s", r.RemoteAddr)
+ fmt.Fprintf(w, "Building Apps For K8s app says Hi")
+}
+```
+## 2. Run main.go
+```
+go build -o server main.go
+./server
+```
+
+## 3. Create Dockerfile
+```
+FROM golang:1.13
+COPY main.go .
+RUN go build -o /server
+CMD ["/server"]
+```
+
+## 4. Build Dockerfile
+```
+docker build -t dcasota/building-apps .
+docker tag <tag id> dcasota/building-apps:0.1
+```
+
+## 5. Manage Dockerfile
+```
+docker login
+docker push dcasota/building-apps:0.1
+```
+
