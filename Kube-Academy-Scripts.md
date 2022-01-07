@@ -108,3 +108,21 @@ spec:
         image: dcasota/building-apps:0.1
 ```  
 ```kubectl apply -f deployment.yaml```
+
+## 9. service.yaml
+```
+apiVersion: v1
+kind: Service
+metadata:
+  name: building-apps-svc
+  labels:
+    app: kubeacademy
+spec:
+  selector:
+    app: kubeacademy
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
+```  
+```kubectl apply -f service.yaml```
