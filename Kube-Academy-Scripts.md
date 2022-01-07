@@ -52,15 +52,17 @@ kind create cluster
 kubectl get all -A
 ```
 
-## 6. create pod.yaml
+## 6. create pod.yaml and kubectl apply
 ```
 apiVersion: v1
 kind: Pod
 metadata:
   name: building-apps-pod
-  lables:
+  labels:
     app: kubeacademy
 spec:
   containers:
   - name: building-apps-container
     image: dcasota/building-apps:0.1
+```  
+``` kubectl apply -f pod.yaml```
