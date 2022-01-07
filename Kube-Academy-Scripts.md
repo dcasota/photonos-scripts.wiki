@@ -125,4 +125,17 @@ spec:
       port: 80
       targetPort: 8000
 ```  
-```kubectl apply -f service.yaml```
+
+```
+kubectl apply -f service.yaml
+kubectl get pods
+```
+As soon as status isn't "ContainerCreating" but "Running", type ```kubectl get svc```. With the cluster-ip and the name of the first pod do following:
+```
+kubectl exec building-apps-deploy-<id> curl <IP>
+```
+oder man kann auch einen ping ausführen.
+```
+kubectl get pod -o wide
+kubectl exec building-apps-deploy-<id> ping <pod IP>
+```
