@@ -65,4 +65,7 @@ spec:
   - name: building-apps-container
     image: dcasota/building-apps:0.1
 ```  
-``` kubectl apply -f pod.yaml```
+``` 
+kubectl apply -f pod.yaml
+kubectl get pods
+```
