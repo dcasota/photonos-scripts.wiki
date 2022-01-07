@@ -70,7 +70,7 @@ kubectl apply -f pod.yaml
 kubectl get pods
 ```
 
-## 6. cleanup
+## 7. cleanup
 ```
 kubectl delete pod building-apps-pod
 ```
@@ -84,3 +84,27 @@ kind get clusters
 kind delete cluster
 ```
 Sometimes it has to be tried twice ```kind delete cluster```.
+
+## 8. deyploment.yaml
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: building-apps-deploy
+  labels:
+    app: kubeacademy
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app:kubeacademy
+  template:
+    metadata:
+      labels:
+        apps: kubeacademy
+    spec:
+      containers:
+      - name: building-apps-container
+        image: dcasota/building-apps:0.1
+```  
+```kubectl apply -f deployment.yaml```
