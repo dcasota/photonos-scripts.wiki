@@ -8,11 +8,11 @@ Name=eth0
 
 DHCP=no
 
-Address=<your IP>/24
+Address= ```<your IP>```/24
 
-Gateway=<your Gateway IP>
+Gateway=```<your Gateway IP>```
 
-DNS=<your DNS IP>
+DNS=```<your DNS IP>```
 
 EOF1
 
