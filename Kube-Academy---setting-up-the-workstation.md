@@ -26,7 +26,7 @@ sudo install -o root -g root -m 0755 kubectl /usr/bin/kubectl
 kubectl version --client
 ```
 
-## 3. Kustomize
+## 4. Kustomize
 Install kustomize.
 ```
 curl -J -L -O https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv4.4.1/kustomize_v4.4.1_linux_arm64.tar.gz
