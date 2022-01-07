@@ -51,3 +51,16 @@ docker push dcasota/building-apps:0.1
 kind create cluster
 kubectl get all -A
 ```
+
+## 6. create pod.yaml
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: building-apps-pod
+  lables:
+    app: kubeacademy
+spec:
+  containers:
+  - name: building-apps-container
+    image: dcasota/building-apps:0.1
