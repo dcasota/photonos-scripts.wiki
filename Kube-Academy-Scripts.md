@@ -46,4 +46,8 @@ docker tag <tag id> dcasota/building-apps:0.1
 docker login
 docker push dcasota/building-apps:0.1
 ```
-
+## 6. kind create cluster and show it
+```
+kind create cluster
+kubectl get all -A
+```
