@@ -71,7 +71,8 @@ de_CH ISO-8859-1 >>/etc/locale-gen.conf
 de_CH.UTF-8 UTF-8 >>/etc/locale-gen.conf
 locale-gen.sh
 localectl set-locale LANG="de_CH.UTF-8" LC_CTYPE="de_CH.UTF-8"
-localectl set-keymap de-latin1
+localectl set-keymap de_CH-latin1
+loadkeys de_CH-latin1
 ```
 
 NTP
