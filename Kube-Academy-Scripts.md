@@ -69,3 +69,18 @@ spec:
 kubectl apply -f pod.yaml
 kubectl get pods
 ```
+
+## 6. cleanup
+```
+kubectl delete pod building-apps-pod
+```
+or
+```
+kubectl delete -f pod.yaml
+```
+
+```
+kind get clusters
+kind delete cluster
+```
+Sometimes it has to be tried twice ```kind delete cluster```.
