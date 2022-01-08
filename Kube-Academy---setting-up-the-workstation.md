@@ -44,3 +44,15 @@ curl -Lo skaffold https://storage.googleapis.com/skaffold/releases/latest/skaffo
 sudo install skaffold /usr/bin/
 skaffold version
 ```
+
+## 6. helm
+Install helm.
+```
+curl -J -L -O https://get.helm.sh/helm-v3.7.2-linux-arm64.tar.gz
+tar -xzvf helm-v3.7.2-linux-arm64.tar.gz
+cd ./linux-arm64
+mv ./helm /usr/bin
+cd ..
+rm -r ./linux-arm64
+```
+```
