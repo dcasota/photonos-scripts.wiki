@@ -245,4 +245,17 @@ deploy:
     repository: dcasota/building-apps
 ```
 
-run ``` helm install --generate-name /buildkube --dry-run```.
+run ```helm install --generate-name /buildkube --dry-run``` and check the values.
+
+To run it, now run ```helm install --generate-name /buildkube``` and check with ```kubectl get all```.
+
+Let's say there is an updated version. Hence, we first update Chart.yaml:
+```
+apiVersion: v2
+name: build4kube
+description: Kube Academy Demo
+type: application
+version: 0.1.0
+AppVersion: 0.2
+```
+Now run ```helm upgrade build4kube-<id>```. Use the <id> from ```kubectl get all``` output.
