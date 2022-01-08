@@ -139,3 +139,36 @@ oder man kann auch einen ping ausführen.
 kubectl get pod -o wide
 kubectl exec building-apps-deploy-<id> ping <pod IP>
 ```
+
+## 9. kustomization
+mkdir base
+mkdir overlays/production -p
+in base: deployment.yaml, kustomization.yaml, service.yaml
+kustomization.yaml
+```
+resources:
+- deployment.yaml
+- service.yaml
+```
+
+in overlays/production: kustomization.yaml, replica_count.yaml
+kustomization.yaml:
+```
+namePrefix: prod-
+commonLabels:
+  tier: prod
+bases:
+- ../../base
+patches:
+- replica_count.yaml
+```
+
+replica_count.yaml:
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: building-apps-deploy
+spec:
+  replica: 5
+```
