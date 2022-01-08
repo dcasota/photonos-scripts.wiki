@@ -140,7 +140,7 @@ kubectl get pod -o wide
 kubectl exec building-apps-deploy-<id> ping <pod IP>
 ```
 
-## 9. kustomization
+## 10. kustomization
 mkdir base
 mkdir overlays/production -p
 in base: deployment.yaml, kustomization.yaml, service.yaml
@@ -174,3 +174,7 @@ spec:
 ```
 
 Run ```kustomize build overlays/production ¦ kubectl apply -f -```.
+
+## 11. helm
+
+```helm create build4kube```
