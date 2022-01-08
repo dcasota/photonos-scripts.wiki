@@ -269,3 +269,4 @@ A better way is to edit Charts.yaml, set the previous AppVersion, and rerun helm
 To package the content, use ```helm package ./build4kube```. You will get an output build4kube-0.1.0.tgz.
 If you set 'version' in Charts.yaml let's say to 0.1.1, the zipped file will be named build4kube-0.1.1.tgz.
 
+Cleanup the demo with ```helm uninstall build4kube-<id>``` and ```kubectl delete deployment.apps/prod-building-apps-deploy```.
