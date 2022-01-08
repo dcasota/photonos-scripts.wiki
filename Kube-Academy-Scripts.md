@@ -262,3 +262,10 @@ AppVersion: 0.2
 ```
 
 Now run ```helm upgrade build4kube-<id>```. Use the id from ```kubectl get all``` output. Verify eg. the version with ```kubectl describe deploy```.
+
+To apply a rollback, run ```helm rollback build4kube-<id>``` and check the output of ```kubectl get all``` and ```kubectl describe deploy build4kube-<id>```.
+A better way is to edit Charts.yaml, set the previous AppVersion, and rerun helm upgrade.
+
+To package the content, use ```helm package ./build4kube```. You will get an output build4kube-0.1.0.tgz.
+If you set 'version' in Charts.yaml let's say to 0.1.1, the zipped file will be named build4kube-0.1.1.tgz.
+
