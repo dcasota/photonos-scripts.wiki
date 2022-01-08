@@ -172,3 +172,5 @@ metadata:
 spec:
   replica: 5
 ```
+
+Run ```kustomize build overlays/production ¦ kubectl apply -f -```.
