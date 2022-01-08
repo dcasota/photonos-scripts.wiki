@@ -177,4 +177,64 @@ Run ```kustomize build overlays/production ¦ kubectl apply -f -```.
 
 ## 11. helm
 
-```helm create build4kube```
+run ```helm create build4kube```, and afterwards
+```
+rm build4kube/values.yaml
+rm -rf build4kube/templates/*
+cd build4kube
+```
+edit Chart.yaml and change the description.
+```
+cd templates/
+cp ../../root/base/deployment.yaml .
+cp ../../root/base/service.yaml .
+```
+edit deployment.yaml:
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: "{{ .Release.Name }}-building-apps-deploy
+  labels:
+    app: kubeacademy
+spec:
+  replicas: {{ .Values.deploy.replicas }}
+  selector:
+    matchLabels:
+      app: kubeacademy
+  template:
+    metadata:
+    labels:
+      app: kubeacademy
+    spec:
+      containers:
+      - name: building-apps-container
+        image: "{{ .Values.deploy.image.repository }}:{{ .Chart.AppVersion }}"
+```  
+edit service.yaml:
+```
+apiVersion: v1
+kind: Service
+metadata:
+  name: "{{ .Release.Name }}-building-apps-svc"
+  labels:
+    app: kubeacademy
+spec:
+  selector:
+    app: kubeacademy
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
+```
+
+run ```cd ..```.
+edit values.yaml:
+```
+deploy:
+  replicas: 2
+  image:
+    repository: dcasota/building-apps
+```
+
+run ``` helm install --generate-name /buildkube --dry-run```.
