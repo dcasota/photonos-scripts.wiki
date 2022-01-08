@@ -183,8 +183,16 @@ rm build4kube/values.yaml
 rm -rf build4kube/templates/*
 cd build4kube
 ```
-edit Chart.yaml and change the description.
+edit Chart.yaml:
 ```
+apiVersion: v2
+name: build4kube
+description: Kube Academy Demo
+type: application
+version: 0.1.0
+AppVersion: 0.1
+```
+run ```
 cd templates/
 cp ../../root/base/deployment.yaml .
 cp ../../root/base/service.yaml .
