@@ -261,4 +261,4 @@ version: 0.1.0
 AppVersion: 0.2
 ```
 
-Now run ```helm upgrade build4kube-<id>```. Use the id from ```kubectl get all``` output.
+Now run ```helm upgrade build4kube-<id>```. Use the id from ```kubectl get all``` output. Verify eg. the version with ```kubectl describe deploy```.
