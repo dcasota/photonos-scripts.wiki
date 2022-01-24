@@ -104,6 +104,12 @@ systemctl enable ntpd
 systemctl start ntpd
 ```
 
+It is also necessary to configure the timezone.
+```
+set Europe/Zurich timezone
+ln -sf /usr/share/zoneinfo/Europe/Zurich /etc/localtime
+```
+
 Virtualhere
 -
 ```
