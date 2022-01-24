@@ -2,7 +2,7 @@ Here a code snippet on how to install and configure the ntp service (using local
 
 ```tdnf install -y ntp```
 
-Add server entries (Here in Switzerland metas.ch)
+Add server entries (Here in Switzerland eg. server ntp11.metas.ch, ntp12.metas.ch, ntp13.metas.ch)
 ```vi /etc/ntp.conf```
 
 ```
@@ -12,9 +12,9 @@ restrict 127.0.0.1
 restrict -6 ::1
 driftfile /var/lib/ntp/drift/ntp.drift
 
-server ntp11.metas.ch
-server ntp12.metas.ch
-server ntp13.metas.ch
+server <your time server 1>
+server <your time server 2>
+server <your time server 3>
 ```
 
 Configure iptables, enable and start ntp daemon. Hint: After a Photon OS upgrade this step has to be enforced again.
