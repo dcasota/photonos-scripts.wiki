@@ -71,6 +71,10 @@ echo de_CH ISO-8859-1 >>/etc/locale-gen.conf
 echo de_CH.UTF-8 UTF-8 >>/etc/locale-gen.conf
 locale-gen.sh
 localectl set-locale LANG="de_CH.UTF-8" LC_CTYPE="de_CH.UTF-8"
+```
+
+To switch between maps, this might be useful as well.
+```
 localectl set-keymap de_CH-latin1
 loadkeys de_CH-latin1
 ```
@@ -79,7 +83,7 @@ NTP
 -
 ```tdnf install -y ntp```
 
-Add server entries (Here in Switzerland metas.ch) vi /etc/ntp.conf
+Add server entries (Here in Switzerland eg. server ntp11.metas.ch, ntp12.metas.ch, ntp13.metas.ch) vi /etc/ntp.conf
 ```
 tinker panic 0
 restrict default kod nomodify notrap nopeer noquery
@@ -87,9 +91,9 @@ restrict 127.0.0.1
 restrict -6 ::1
 driftfile /var/lib/ntp/drift/ntp.drift
 
-server ntp11.metas.ch
-server ntp12.metas.ch
-server ntp13.metas.ch
+server <your ntp server 1>
+server <your ntp server 2>
+server <your ntp server 3>
 ```
 
 ```
