@@ -35,3 +35,9 @@ ntpq -p
  ntp12.metas.ch  .MRS.            1 u   45   64    1    3.521   +4.729   0.000
  ntp13.metas.ch  .MRS.            1 u   42   64    1    3.791   +4.695   0.000
 ```
+
+It is also necessary to configure the timezone.
+```
+set Europe/Zurich timezone
+ln -sf /usr/share/zoneinfo/Europe/Zurich /etc/localtime
+```
