@@ -41,3 +41,8 @@ It is also necessary to configure the timezone.
 set Europe/Zurich timezone
 ln -sf /usr/share/zoneinfo/Europe/Zurich /etc/localtime
 ```
+
+Sync the RTC clock to system clock:
+```
+hwclock --systohc --localtime
+```
