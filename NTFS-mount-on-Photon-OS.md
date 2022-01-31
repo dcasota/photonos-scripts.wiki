@@ -1,6 +1,7 @@
 The installation is quite simple.
 
 ```
+tdnf install -y wget tar build-essential
 wget https://tuxera.com/opensource/ntfs-3g_ntfsprogs-2021.8.22.tgz
 tar -xzvf ntfs-3g_ntfsprogs-2021.8.22.tgz
 cd ntfs-3g_ntfsprogs-2021.8.22/
