@@ -1,7 +1,7 @@
 
 installation
 ```
-tdnf install -y wget unzip util-linux-devel
+tdnf install -y wget unzip util-linux-devel build-essential
 wget https://github.com/weafon/vmfs6-tool/archive/refs/heads/vmfs6-64.zip
 unzip vmfs6-64.zip
 cd vmfs6-tool-vmfs6-64/
