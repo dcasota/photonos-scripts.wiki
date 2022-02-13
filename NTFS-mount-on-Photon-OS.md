@@ -14,3 +14,5 @@ Have a look to ```fdisk -l``` which partition you want to mount. Assuming /dev/s
 mkdir /mnt/windows
 ntfs-3g /dev/sda1 /mnt/windows
 ```
+
+If the last shutdown wasn't properly processed, ntfs-3g mounts the disk read-only. Use ```ntfsfix``` to clean up the state of the ntfs disk.
