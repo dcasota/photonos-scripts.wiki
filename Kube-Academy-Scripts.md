@@ -177,7 +177,8 @@ Run ```kustomize build overlays/production ¦ kubectl apply -f -```.
 
 ## 11. helm
 
-run ```helm create build4kube```, and afterwards
+run ```helm create build4kube```.
+You should get a directory ```./build4kube```. Run afterwards
 ```
 rm build4kube/values.yaml
 rm -rf build4kube/templates/*
@@ -247,7 +248,8 @@ deploy:
     repository: dcasota/building-apps
 ```  
 
-run ```helm install --generate-name /build4kube --dry-run``` and check the values.
+run ```cd ..```. 
+run ```helm install --generate-name ./build4kube --dry-run``` and check the values.
 
 To run it, now run ```helm install --generate-name /build4kube``` and check with ```kubectl get all```.
 ![Helm output](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/helm1.png)
