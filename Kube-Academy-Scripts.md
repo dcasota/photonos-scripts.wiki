@@ -267,7 +267,7 @@ version: 0.1.0
 AppVersion: 0.2
 ```
 
-Now run ```helm upgrade build4kube-<id>```. Use the id from ```kubectl get all``` output. Verify eg. the version with ```kubectl describe deploy```.
+Now run ```helm upgrade build4kube-<id> ./build4kube```. Use the id from ```kubectl get all``` output. Verify eg. the version with ```kubectl describe deploy```.
 
 To apply a rollback, run ```helm rollback build4kube-<id>``` and check the output of ```kubectl get all``` and ```kubectl describe deploy build4kube-<id>```.
 A better way is to edit Charts.yaml, set the previous AppVersion, and rerun helm upgrade.
