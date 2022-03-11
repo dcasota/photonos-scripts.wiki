@@ -180,9 +180,9 @@ Run ```kustomize build overlays/production ¦ kubectl apply -f -```.
 run ```helm create build4kube```.
 You should get a directory ```./build4kube```. Run afterwards
 ```
-rm build4kube/values.yaml
-rm -rf build4kube/templates/*
-cd build4kube
+rm ./build4kube/values.yaml
+rm -rf ./build4kube/templates/*
+cd ./build4kube
 ```  
 edit Chart.yaml:
 ```
