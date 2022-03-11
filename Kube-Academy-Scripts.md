@@ -278,3 +278,8 @@ If you set 'version' in Charts.yaml let's say to 0.1.1, the zipped file will be 
 Cleanup the demo with ```helm uninstall build4kube-<id>``` and
 ```kubectl delete deployment.apps/build4kube-<id>-building-apps-deploy```, then
 ```kubectl delete service/build4kube-<id>-building-apps-svc```.
+
+## 12. Improving developer workflow
+Scaffold automizes the build, push and deployment steps.
+
+Run ```scaffold init```.
