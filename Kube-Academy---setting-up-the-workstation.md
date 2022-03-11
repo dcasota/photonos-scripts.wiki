@@ -38,11 +38,19 @@ kustomize version
 ```
 
 ## 5. skaffold
-Install skaffold.
+Install skaffold including Jib.
 ```
 curl -Lo skaffold https://storage.googleapis.com/skaffold/releases/latest/skaffold-linux-arm64 && \
 sudo install skaffold /usr/bin/
 skaffold version
+
+# todo
+tdnf install -y openjdk8
+curl -J -L -O https://github.com/GoogleContainerTools/jib/archive/refs/tags/v3.2.0-maven.tar.gz
+tar -xzvf jib-3.2.0-maven.tar.gz
+cd jib-3.2.0-maven
+./gradlew jib-cli:installDist
+cp ./jib-cli/build/install/jib/bin/jib /usr/bin
 ```
 
 ## 6. helm
