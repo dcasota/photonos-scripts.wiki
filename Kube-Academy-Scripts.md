@@ -249,7 +249,7 @@ deploy:
 
 run ```helm install --generate-name /build4kube --dry-run``` and check the values.
 
-To run it, now run ```helm install --generate-name /buildkube``` and check with ```kubectl get all```.
+To run it, now run ```helm install --generate-name /build4kube``` and check with ```kubectl get all```.
 
 Let's say there is an updated app version to be packaged. We first update Chart.yaml:
 ```
