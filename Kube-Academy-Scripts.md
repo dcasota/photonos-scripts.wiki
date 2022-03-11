@@ -204,7 +204,7 @@ edit deployment.yaml:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: "{{ .Release.Name }}-building-apps-deploy
+  name: "{{ .Release.Name }}-building-apps-deploy"
   labels:
     app: kubeacademy
 spec:
@@ -247,7 +247,7 @@ deploy:
     repository: dcasota/building-apps
 ```  
 
-run ```helm install --generate-name /buildkube --dry-run``` and check the values.
+run ```helm install --generate-name /build4kube --dry-run``` and check the values.
 
 To run it, now run ```helm install --generate-name /buildkube``` and check with ```kubectl get all```.
 
