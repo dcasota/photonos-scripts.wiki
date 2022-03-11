@@ -197,8 +197,8 @@ AppVersion: 0.1
 run
 ```
 cd templates/
-cp ../../root/base/deployment.yaml .
-cp ../../root/base/service.yaml .
+cp ../../base/deployment.yaml .
+cp ../../base/service.yaml .
 ```  
 edit deployment.yaml:
 ```
