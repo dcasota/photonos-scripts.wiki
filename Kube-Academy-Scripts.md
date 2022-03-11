@@ -255,6 +255,7 @@ To run it, now run ```helm install --generate-name ./build4kube``` and check wit
 ![Helm output](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/helm1.png)
 
 The picture above shows that the Containercreating has failed. Go back to the 'kind create cluster' step until you do not get any errors (ImagePullBackOff, ErrImagePull, ...).
+![Helm output](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/helm2.png)
 
 Let's say there is an updated app version to be packaged. We first update Chart.yaml:
 ```
