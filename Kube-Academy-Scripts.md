@@ -250,6 +250,7 @@ deploy:
 run ```helm install --generate-name /build4kube --dry-run``` and check the values.
 
 To run it, now run ```helm install --generate-name /build4kube``` and check with ```kubectl get all```.
+![Helm output](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/helm1.png)
 
 Let's say there is an updated app version to be packaged. We first update Chart.yaml:
 ```
