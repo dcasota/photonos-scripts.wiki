@@ -291,3 +291,8 @@ Now run ```skaffold dev```. In this defecting iteration step we see that the pla
 After having corrected these, the process works.  
 In addition, in deployment.yaml I've changed the replica value from 1 to 2. Instantly, the additional replica is created.
 ![Skaffold output](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/skaffold4.png)
+
+Also, a modified main.go is detected and the process hooks in by created a new dockerfile image.
+
+Stop the process (ctrl-c) and restart it with ```skaffold dev --port-forward```.
+![Skaffold output](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/skaffold5.png)
