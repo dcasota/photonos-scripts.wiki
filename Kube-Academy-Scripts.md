@@ -298,5 +298,5 @@ Add for instance ```const version = "1.1"``` and modify the ```log.Println``` to
 Stop the process (ctrl-c) and restart it with ```skaffold dev --port-forward```.
 ![Skaffold output](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/skaffold5.png)
 
-Now run ```curl localhost:4503```. You should see your customized output ```Starting: Building Apps for K8s app 1.1```!
+Now run ```curl localhost:4503```. You should see your customized output ```Building Apps 1.1 for K8s app says Hi```!
 
