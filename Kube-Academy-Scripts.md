@@ -285,3 +285,5 @@ Copy all the files (main.go, Dockerfile, deployment.yaml, etc.) from the previou
 
 ![Skaffold output](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/skaffold2.png)
 
+Now run ```skaffold dev```. In this defecting iteration step we see that the placeholder syntax in service.yaml (and deployment.yaml) aren't recognized, and the process exits with status 1.
+![Skaffold output](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/skaffold3.png)
