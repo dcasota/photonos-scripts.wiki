@@ -280,10 +280,10 @@ Cleanup the demo with ```helm uninstall build4kube-<id>``` and
 ```kubectl delete service/build4kube-<id>-building-apps-svc```.
 
 ## 12. Improving developer workflow
-Scaffold automizes the build, push and deployment steps.
+Scaffold automizes the build, push and deployment steps.  
 Copy all the files (main.go, Dockerfile, deployment.yaml, etc.) from the previous 'building-applications-for-kubernetes chapter into a new directory myapp, and started there skaffold init --generate-manifests.
 
 ![Skaffold output](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/skaffold2.png)
 
-Now run ```skaffold dev```. In this defecting iteration step we see that the placeholder syntax in service.yaml (and deployment.yaml) aren't recognized, and the process exits with status 1.
+Now run ```skaffold dev```. In this defecting iteration step we see that the placeholder syntax in service.yaml (and deployment.yaml) hasn't been accepted, and the process exits with status 1.
 ![Skaffold output](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/skaffold3.png)
