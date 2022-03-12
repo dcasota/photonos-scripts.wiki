@@ -287,3 +287,7 @@ Copy all the files (main.go, Dockerfile, deployment.yaml, etc.) from the previou
 
 Now run ```skaffold dev```. In this defecting iteration step we see that the placeholder syntax in service.yaml (and deployment.yaml) hasn't been accepted, and the process exits with status 1.
 ![Skaffold output](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/skaffold3.png)
+
+After having corrected these, the process works.  
+In addition, in deployment.yaml I've changed the replica value from 1 to 2. Instantly, the additional replica is created.
+![Skaffold output](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/skaffold4.png)
