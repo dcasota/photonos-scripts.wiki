@@ -281,5 +281,7 @@ Cleanup the demo with ```helm uninstall build4kube-<id>``` and
 
 ## 12. Improving developer workflow
 Scaffold automizes the build, push and deployment steps.
+Copy all the files (main.go, Dockerfile, deployment.yaml, etc.) from the previous 'building-applications-for-kubernetes chapter into a new directory myapp, and started there skaffold init --generate-manifests.
 
-Run ```scaffold init```.
+![Skaffold output](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/skaffold2.png)
+
