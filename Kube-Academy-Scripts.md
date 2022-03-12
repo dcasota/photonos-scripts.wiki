@@ -293,7 +293,7 @@ In addition, in deployment.yaml I've changed the replica value from 1 to 2. Inst
 ![Skaffold output](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/skaffold4.png)
 
 Also good to know, a modified main.go is detected and the process hooks in by creating a new dockerfile image.
-Add for instance ```const version = "1.1"``` and modify the ```log.Println``` to echo the version.
+Add for instance ```const version = "1.1"``` and modify the ```fmt.Fprintf``` to echo the version.
 
 Stop the process (ctrl-c) and restart it with ```skaffold dev --port-forward```.
 ![Skaffold output](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/skaffold5.png)
