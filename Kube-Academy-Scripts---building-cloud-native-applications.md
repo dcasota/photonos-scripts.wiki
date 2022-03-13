@@ -86,3 +86,13 @@ Instead there is an issue:
 docker: Error response from daemon: OCI runtime create failed: container_linux.go:380: starting container process caused: exec: "hello": executable file not found in $PATH: unknown.
 ERRO[0028] error waiting for container: context canceled
 ```
+
+Here some samples about tagging.
+```
+docker tag hello-img hello-img:1
+docker images | grep hello
+root@photon-f72a20e6dbfc [ ~/app ]# docker images | grep hello
+hello-img               1                                                                  fc2322e40876                                                                                        19 minutes ago      807MB
+hello-img               latest                                                             fc2322e40876                                                                                        19 minutes ago      807MB
+root@photon-f72a20e6dbfc [ ~/app ]#
+```
