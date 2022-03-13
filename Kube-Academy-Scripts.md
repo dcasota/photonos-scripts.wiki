@@ -300,3 +300,13 @@ Stop the process (ctrl-c) and restart it with ```skaffold dev --port-forward```.
 
 Now run ```curl localhost:4503```. You should see your customized output ```Building Apps 1.1 for K8s app says Hi```!
 
+## 13. Troubleshooting
+### ```skaffold dev``` terminates with "unable to connect to Kubernetes"
+workaround:
+```
+kind delete cluster
+kind create cluster
+docker login
+cd ./myapp
+skaffold dev
+```
