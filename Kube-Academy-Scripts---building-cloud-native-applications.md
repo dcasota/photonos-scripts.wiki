@@ -66,7 +66,7 @@ Run ```go mod init example.com/hello-img```, and create a dockerfile.
 
 ```
 FROM golang
-LABEL maintainer="dcasota@gmail.com"
+LABEL maintainer="your e-mail"
 WORKDIR /workspace
 COPY . .
 RUN go install
