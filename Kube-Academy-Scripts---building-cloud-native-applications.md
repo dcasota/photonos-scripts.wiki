@@ -217,6 +217,6 @@ root@photon-f72a20e6dbfc [ ~/app ]#
 ```
 
 To inspect each layer, we use ```dive```.
-(Actually I didn't find ```dive``` in Photon OS.)
+Actually I didn't find ```dive``` in Photon OS.
 
 
