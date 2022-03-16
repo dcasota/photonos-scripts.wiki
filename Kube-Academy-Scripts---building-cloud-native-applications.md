@@ -108,3 +108,87 @@ total 12
 root@photon-f72a20e6dbfc [ ~/app ]#
 ```
 
+# Dockerfile: Part 2
+How to shutdown an app?
+We need PID 1 trap/forward, and there are two options: exec or tini
+
+```
+docker exec <container> ps -ef
+docker stop <container>
+ENTRYPOINT ["sh","-c", "exec hello \"${0} ${*}\""]
+```
+
+Unfortunately I didn't found out how to use tini on Photon OS (```tdnf install tini``` did not work).
+
+How to measure docker.
+```time docker build . -t hello -f Dockerfile --no-cache```
+
+# Dockerfile: Part 3
+
+Three objectives:
+- Runtime user
+- Image size
+- Inspecting images
+
+How to find out the runtime user.
+```
+root@photon-f72a20e6dbfc [ ~/app ]# docker run --rm --entrypoint /bin/sh hello -c "id"
+uid=0(root) gid=0(root) groups=0(root)
+root@photon-f72a20e6dbfc [ ~/app ]#
+```
+
+Root user in the container isn't secure. We should follow the principle of least privileges.
+
+Reduce the surface of attack by optimizing the size.
+To eliminate unecessary data, we separate the object and runtime image.
+
+Content Dockerfile-6`.
+```
+FROM golang AS build
+LABEL maintainer="me@example.com"
+WORKDIR /workspace
+COPY go.mod go.sum ./
+RUN go mod download -json
+COPY hello.go .
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+    go build -a -installsuffix cfgo -o hello
+
+FROM scratch
+COPY --from=build /workspace/hello /
+USER 1001
+ENTRYPOINT ["/hello"]
+CMD ["world"]
+```
+
+```docker build . -t hello -f Dockerfile-6```
+This didn't work yet (Copy failed: file not found in the build conxt or excluded by .dockerignore: stat go.sum: file does not exist).
+
+With ```docker inspect``` we can inspect the docker image internal keys. First, we need to install ```jq``` with ```tdnf install jq```.
+
+```
+root@photon-f72a20e6dbfc [ ~/app ]# docker inspect hello -f '{{json .}}' | jq keys
+[
+  "Architecture",
+  "Author",
+  "Comment",
+  "Config",
+  "Container",
+  "ContainerConfig",
+  "Created",
+  "DockerVersion",
+  "GraphDriver",
+  "Id",
+  "Metadata",
+  "Os",
+  "Parent",
+  "RepoDigests",
+  "RepoTags",
+  "RootFS",
+  "Size",
+  "VirtualSize"
+]
+root@photon-f72a20e6dbfc [ ~/app ]#
+```
+
+
+
