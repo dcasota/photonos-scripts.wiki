@@ -96,3 +96,15 @@ hello-img               1                                                       
 hello-img               latest                                                             fc2322e40876                                                                                        19 minutes ago      807MB
 root@photon-f72a20e6dbfc [ ~/app ]#
 ```
+Minimize build conext with .dockerignore.
+
+Examine the build context.
+```
+root@photon-f72a20e6dbfc [ ~/app ]# docker run --rm --entrypoint /bin/sh hello -c "ls -l"
+total 12
+-rw-r----- 1 root root 137 Mar 16 17:33 Dockerfile
+-rw-r----- 1 root root  38 Mar 13 14:22 go.mod
+-rw-r----- 1 root root 220 Mar 13 14:20 hello.go
+root@photon-f72a20e6dbfc [ ~/app ]#
+```
+
