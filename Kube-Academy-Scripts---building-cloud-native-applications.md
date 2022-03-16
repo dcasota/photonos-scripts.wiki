@@ -217,6 +217,18 @@ root@photon-f72a20e6dbfc [ ~/app ]#
 ```
 
 To inspect each layer, we use ```dive```.
-Actually I didn't find ```dive``` in Photon OS.
+
+The tool is maintained on https://github.com/wagoodman/dive.
+```
+wget https://github.com/wagoodman/dive/archive/refs/tags/v0.10.0.tar.gz
+tar -xzvf v0.10.0.tar.gz
+ cd dive-0.10.0
+make
+cd dist
+cd dive_linux_amd64/
+cp ./dive /usr/bin
+```
+
+Now run ```docker images```, and use the <id> in ```dive <id>```.
 
 
