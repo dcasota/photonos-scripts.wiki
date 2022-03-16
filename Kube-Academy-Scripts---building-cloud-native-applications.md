@@ -232,4 +232,6 @@ cp ./dive /usr/bin
 
 Now run ```docker images```, and use the <id> in ```dive <id>```.
 
+# Building images for Java Applications with JIB
+
 
