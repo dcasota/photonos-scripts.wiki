@@ -190,5 +190,33 @@ root@photon-f72a20e6dbfc [ ~/app ]# docker inspect hello -f '{{json .}}' | jq ke
 root@photon-f72a20e6dbfc [ ~/app ]#
 ```
 
+And you can list the subkeys, eg. from the .Config section:
+```
+root@photon-f72a20e6dbfc [ ~/app ]# docker inspect hello -f '{{json .Config}}' | jq keys
+[
+  "AttachStderr",
+  "AttachStdin",
+  "AttachStdout",
+  "Cmd",
+  "Domainname",
+  "Entrypoint",
+  "Env",
+  "Hostname",
+  "Image",
+  "Labels",
+  "OnBuild",
+  "OpenStdin",
+  "StdinOnce",
+  "Tty",
+  "User",
+  "Volumes",
+  "WorkingDir"
+]
+root@photon-f72a20e6dbfc [ ~/app ]#
+
+```
+
+To inspect each layer, we use ```dive```.
+(Actually I didn't find ```dive``` in Photon OS.)
 
 
