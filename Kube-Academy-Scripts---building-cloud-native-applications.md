@@ -276,3 +276,34 @@ cd jib-3.2.0-maven
 ./gradlew jib-cli:installDist
 ./jib-cli/build/install/jib/bin/jib --version
 ```
+
+# Building images with Buildpacks: The Cloud Native Buildpacks Project
+The Cloud Native Buildpacks project provides a simple though sophisticated approach for building images in a way that can be easily scaled and operationalized.
+- Conceived by Heroku in 2011
+- turn source code or artifact into an application that can be run in the cloud (Primarily on Heroku and Cloud Foundry), also gitlab, knative, deis, dokku and drie
+- language support and product integration: heroku/cloud foundry emphasized language support
+many community buildpacks provide integration of commodity products
+- Early generations: app -> push -> detect + stage + run
+
+Limitations: Can't run buildpacks off platform
+- Can't deploy to another runtime
+restricted to heroku, CF
+- Difficult to modularize buildpacks
+- no single API standard
+
+Cloud Native Buildpacks (CNB)
+CNCF Sandbox project initiated by Pivotal and Heroku in 2018, contributors including Google, Microsoft, and others
+- Well-defined platform-to-buildpack contract to take source code and output OCI images
+- Unified standard to enable ecosystem of platforms and modular buildpacks
+- focus on how to orchestrate builds, not how to run an app
+
+Platform: tool that make buildpack functionality available to end-users
+Buildpacks: components that provide runtime support for applications
+
+Platform API <-> ? <-> Buildpack API
+THe implementation of "?" is Lifecycle.
+
+First Build:
+Platform -> detect, build, lifecycle is executed on a build image, run image (layers) --> export: cache
+The analyze phase includes metadata -> if cache is consistent -> there is the possibility for restore. export -> push to registriy
+
