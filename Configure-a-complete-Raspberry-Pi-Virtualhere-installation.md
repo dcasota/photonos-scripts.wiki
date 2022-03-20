@@ -110,8 +110,11 @@ set Europe/Zurich timezone
 ln -sf /usr/share/zoneinfo/Europe/Zurich /etc/localtime
 ```
 
-Sync the RTC clock to system clock:
+Sync now and sync the RTC clock to system clock:
 ```
+systemctl stop ntpd
+ntpdate -s <your ntp server>
+systemctl start ntpd
 hwclock --systohc --localtime
 ```
 
