@@ -320,3 +320,22 @@ Platform Ecosystem:
 ![platformecosystem](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/platformecosystem.png)
 
 # Building images with Buildpacks: pack, Spring Boot, kpack, and Paketo buildpacks
+
+- Platform and Buildpacks: pack, kpack, Spring Boot + Paketo Buildpacks
+- Building images
+- Inspecting images and builders
+- rebasing images
+- Using custom buildpacks
+- configuration
+- benefits
+
+First, install the tools. The following recipe works on aarch64 as well.
+```
+# pack
+git clone https://github.com/buildpacks/pack.git
+cd pack
+make make install
+/usr/bin/pack --version
+# kpack
+kubectl apply -f https://github.com/pivotal/kpack/releases/download/v0.5.1/release-0.5.1.yaml
+```
