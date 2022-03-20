@@ -309,3 +309,10 @@ The analyze phase includes metadata -> if cache is consistent -> there is the po
 
 Rebuilds:
 ![Rebuilds](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/rebuilds.png)
+
+Rebase phase eg. for OS CVE Patches:
+![Rebase](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/rebase.png)
+
+Cloud Native Buildpacks by Example:
+![cnb-example](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/cnb-example.png)
+
