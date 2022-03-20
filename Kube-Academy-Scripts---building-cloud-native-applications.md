@@ -334,7 +334,8 @@ First, install the tools. The following recipe works on aarch64 as well.
 # pack
 git clone https://github.com/buildpacks/pack.git
 cd pack
-make make install
+make
+make install
 /usr/bin/pack --version
 # kpack
 kubectl apply -f https://github.com/pivotal/kpack/releases/download/v0.5.1/release-0.5.1.yaml
