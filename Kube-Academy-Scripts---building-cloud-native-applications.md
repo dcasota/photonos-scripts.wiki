@@ -341,3 +341,8 @@ make install
 # kpack
 kubectl apply -f https://github.com/pivotal/kpack/releases/download/v0.5.1/release-0.5.1.yaml
 ```
+
+The pods have to be on status 'ready'. This can take quite some time.
+```
+kubectl get pods --namespace kpack --watch
+```
