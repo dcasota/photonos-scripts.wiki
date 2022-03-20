@@ -329,7 +329,8 @@ Platform Ecosystem:
 - configuration
 - benefits
 
-First, install the tools. The following recipe works on aarch64 as well.
+As prerequisites you must kind and kubectl must have been installed. Have a look to [Setting up the workstation](https://github.com/dcasota/photonos-scripts/wiki/Kube-Academy---setting-up-the-workstation). Make sure that you have a functioning kind/kubectl cluster.
+Now install the tools. The following recipe works on aarch64 as well.
 ```
 # pack
 git clone https://github.com/buildpacks/pack.git
