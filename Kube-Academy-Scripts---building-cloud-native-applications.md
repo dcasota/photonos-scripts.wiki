@@ -233,5 +233,46 @@ cp ./dive /usr/bin
 Now run ```docker images```, and use the <id> in ```dive <id>```.
 
 # Building images for Java Applications with JIB
+Jib is a tool for building images from Java applications without using Docker or Dockerfiles.
+Benefits of Jib:
+simple
+- does not require a Dockerfile
+- does not require having Docker daaemon or Docker CLI installed
+fast
+- optimizes for build speed (leverages layering in Docker images)
+- optimizes for application startup
+reproducible
+- same app + same build metadata -> identical image every time
 
+Build to image registry (does not require Docker daemon or CLI)
+mvn compile com.google.cloud.tools:jib-maven-plugin:2.2.0:build -Dimage=$REG/$REPO/$IMG:$TAG
+Build to Docker daemon (default image name $artifactId:$version)
+mvn compile com.google.cloud.tools:jib-maven-plugin:2.2.0:dockerBuild [ -Dimage=$IMG:$TAG ]
+Build as tar (default image name $artifactId:$version)
+mvn compile com.google.cloud.tools:jib-maven-plugin:2.2.0:buildTar
+docker load --input target/jib-image.tar
 
+Add Plugin to POM:
+mvn compile jib:build
+mvn compile jib:dockerBuild
+mvn compile jib:buildTar
+mvn package
+
+Jib introduces some performance optimizations. -> "What would a Dockerfile for a Jib-built image look like?"
+
+Reproducible Builds -> Jib guarantees same Image ID even that the build process has been done in different times.
+
+Base Image Configuration & Debug Option:
+docker run -it --entrypoint /busybox/sh <image name>
+
+Container Configuration Tags: Labels, User, Command arguments, Ports, JVM Flags, Agents (src/main/jib), and more
+
+Install Jib on Photon OS:
+```
+tdnf install -y openjdk8
+curl -J -L -O https://github.com/GoogleContainerTools/jib/archive/refs/tags/v3.2.0-maven.tar.gz
+tar -xzvf jib-3.2.0-maven.tar.gz
+cd jib-3.2.0-maven
+./gradlew jib-cli:installDist
+./jib-cli/build/install/jib/bin/jib --version
+```
