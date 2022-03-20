@@ -2,11 +2,13 @@
 Recently ```kind create cluster``` failed with an error 'failed to init node with kubeadm' on a rpi4 (arm64) installation.
 [issue.txt](https://github.com/dcasota/photonos-scripts/files/8311253/issue.txt)
 
-Before that I've reinstalled an older ca-certificates package. After having re-updated it to the latest version, the issue still persisted.
-Further findings were that ```systemctl status kubelet``` showed that the service died with an error "Error getting node" err="node \"127.0.0.1\" not found". A restart didn't help.
+Before that I've reinstalled an older ca-certificates package. Also, the rpi4 has booted several times.
 
+I didn't investigate too much time, because the setup is a homelab installation, and thought that downgrading the ca-certificates package was the root cause. Hence I've updated it to the latest version, but the issue still persisted.
+
+```systemctl status kubelet``` showed that the service died with an error "Error getting node" err="node \"127.0.0.1\" not found". A restart didn't help.
 I've uninstalled kubernetes, and installed it again, without luck.
-I've noticed that ```kind get clusters```showed up with the cluster ```kind```. I've deleted it. Not ```kind get clusters```displayed 'no kind clusters found.'.
+I've noticed that ```kind get clusters```showed up with the cluster ```kind```. I've deleted it. This time ```kind get clusters```displayed 'no kind clusters found.'.
 
 Kubelet still had the issue of error getting node.
 ```
@@ -40,5 +42,27 @@ rm /usr/libexec/kubernetes
 rm -rf /usr/share/gocode/pkg/mod/github.com/
 rm -rf /usr/share/gocode/pkg/mod/cache/download/k8s.io/kubernetes
 ```
+I've deleted all docker images, containers and volumes and removed docker.
 
-After that, I've installed kubernetes again.
+After that, I've installed kubernetes and docker again. Now the installation worked.
+```
+root@photon-f72a20e6dbfc [ / ]# kind create cluster
+Creating cluster "kind" ...
+ ✓ Ensuring node image (kindest/node:v1.21.1) 🖼
+ ✓ Preparing nodes 📦
+ ✓ Writing configuration 📜
+ ✓ Starting control-plane 🕹️
+ ✓ Installing CNI 🔌
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-kind"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-kind
+
+Thanks for using kind! 😊
+root@photon-f72a20e6dbfc [ / ]#
+```
+
+Nevertheless, this kind of fixing is okay in a homelab, but not for a productive environment. I haven't the experience yet, to drill down more efficient the root cause and to fix it with minimal impact.
+
+
