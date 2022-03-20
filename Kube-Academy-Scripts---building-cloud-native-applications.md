@@ -307,3 +307,5 @@ First Build:
 Platform -> detect, build, lifecycle is executed on a build image, run image (layers) --> export: cache
 The analyze phase includes metadata -> if cache is consistent -> there is the possibility for restore. export -> push to registriy
 
+Rebuilds:
+![Rebuilds](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/rebuilds.png)
