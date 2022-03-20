@@ -316,3 +316,4 @@ Rebase phase eg. for OS CVE Patches:
 Cloud Native Buildpacks by Example:
 ![cnb-example](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/cnb-example.png)
 
+![platformecosystem](https://github.com/dcasota/photonos-scripts/blob/master/kube.academy/platformecosystem.png)
