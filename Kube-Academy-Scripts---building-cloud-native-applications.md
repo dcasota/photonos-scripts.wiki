@@ -423,9 +423,11 @@ Inspections                                Benefits
 
 
 # Top takeaways from the Building images Course
-Weblink: https://kube.academy/courses/building-images/lessons/top-takeaways-from-the-building-images-course
-Dockerfile
-Jib
-Cloud Native Buildpacks
-  with Paketo Buildpacks
+Weblink: https://kube.academy/courses/building-images/lessons/top-takeaways-from-the-building-images-course  
+
+Building Images:
+- Dockerfile
+- Jib
+- Cloud Native Buildpacks
+    with Paketo Buildpacks
 
