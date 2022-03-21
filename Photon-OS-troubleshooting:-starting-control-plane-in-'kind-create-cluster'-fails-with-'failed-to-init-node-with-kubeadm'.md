@@ -63,9 +63,8 @@ Thanks for using kind! 😊
 root@photon-f72a20e6dbfc [ / ]#
 ```
 
-Nevertheless, this kind of fixing is okay in a homelab, but not for a productive environment. I haven't the experience yet, to drill down more efficient the root cause and to fix it with minimal impact.
-
-In addition, this was only one part. The kubelet issue still persisted.
+The kubelet issue still persisted. ```kubeadm certs check-expiration``` resulted that all certificates were missing.
+I haven't the experience yet, to drill down more efficient the root cause and to fix it with minimal impact. For now, in the homelab, I redeployed the setup.
 
 
 
