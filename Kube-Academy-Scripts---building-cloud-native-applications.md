@@ -346,3 +346,79 @@ The pods have to be on status 'ready'. This can take quite some time.
 ```
 kubectl get pods --namespace kpack --watch
 ```
+
+# Hands On with Paketo & Cloud Native Buildpacks
+```
+pack set-default-builder gcr.io/paketo-buildpacks/builder:base
+docker images
+pack build go-img
+
+pack inspect-image go-img
+docker run --rm --entrypoint /bin/sh go-img -c "id"
+pack rebase go-img --run-imae gcr.io/paketo-buildpacks/run:0.0.17-base-cnb
+
+pack build go-img --buildpack from=builder --buildpack ../sample-buildpack
+```
+
+Java example:
+```
+./mvnw spring-boot:build-image -DskipTests
+```
+
+Inspect the java image:
+```
+pack inspect-image hello-java:1.0.0 --bom | jq '.local[].name' -r
+```
+
+kpack:
+```
+kubectl api-resources --api-group build.pivotal.io
+cat kpack/builder.yaml
+```
+tag -> destination of the image
+
+more information about the image, builds:
+```
+kubectl describe image hello-go | more
+```
+
+reason for the build:
+```
+LAST_BUILD=$(kubectl describe image hello-go | grep "Latest Build Ref" | sed 's/.* //')
+kubectl get build $LAST_BUILD -o json | jq .metadata.annotations
+```
+
+build log:
+```
+logs -namespace kpack-builds -image hello-go
+```
+
+
+Benefits of Cloud Native Buildpacks:
+* Provides an easy way to build images from source code
+* Enables an ecosystem of platforms and buildpacks for different use cases
+* Minimizes rebuild time and data transfer through use of cache and optimized reuse of layers
+* Provide a simple and nearly-instant 'rebase' method of patching OS vulnerabilities
+* Enables modularization of build functionality
+* - Enable simple standrdization and re-use
+* - Enables plugging in support for integrations (APMs, scanners, etc...)
+* Enables inspections into the contents of images to provide transparency
+
+Benefits of Paketo Buildpacks:
+* Polyglot support with best practices in each language ecosystem
+* include base images for build and run
+* Actively updated to provide the latest patches and releases in upstream languages runtime and OS packages
+* Reproducible: same app + same build metadata -> identical image every time
+* Modularized build functionality
+* Configuration through buildpack.yml or environment variables
+
+Summary:
+Using platforms & buildpacks               OS Rebase
+ pack, kpack, Spring Boot                  Custom buildpacks
+ Paketo buildpacks                         Paketo Configuration
+Building images                              buildpack.yml
+Caching and reusing layers                   env vars
+Inspections                                Benefits
+  Builder, Image
+
+
