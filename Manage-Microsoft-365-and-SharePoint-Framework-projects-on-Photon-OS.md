@@ -1,4 +1,6 @@
-In engineering companies the collaboration with external partners is a key factor. To life-cycle sharepoint sites or to manage projects in Microsoft 365, there are some solutions Sharegate, Avepoint, etc. on the market.
+In companies the collaboration with external partners is a key factor.
+
+To life-cycle sharepoint sites or to manage projects in Microsoft 365, there are some solutions Sharegate, Avepoint, etc. on the market.
 
 In this project, VMware Photon OS is combined with open source cmdline tools for managing Microsoft 365 and Sharepoint Framework projects.
 The modules used are MS Powershell pnp.powershell and Nodejs cli-microsoft365.
