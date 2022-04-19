@@ -1,9 +1,15 @@
-In companies the collaboration with external partners is a key factor.
+Collaboration with internal and external teams is a key factor. Utilizing Microsoft 365 promises collaboration flexibility. To life-cycle MS sharepoint sites however is time consuming.
 
-To life-cycle sharepoint sites or to manage projects in Microsoft 365, there are some solutions Sharegate, Avepoint, etc. on the market.
+There are some solutions on the market, most focussing on migration projects.
+- Sharegate Desktop
+- Kernel Migrator for Sharepoint
+- Fly Migration tool from Avepoint
+- Quest Migration Solution
+- Dockit Migrator from Vyapin software
 
-In this project, VMware Photon OS is combined with open source cmdline tools for managing Microsoft 365 and Sharepoint Framework projects.
-The modules used are MS Powershell pnp.powershell and Nodejs cli-microsoft365.
+How to handle best onboarding/offboarding/mutations of virtual teams, files, users and the collaboration tools?
+
+In this tooling concept project, VMware Photon OS is combined with open source cmdline tools for managing Microsoft 365 and Sharepoint Framework projects. The modules used are MS Powershell pnp.powershell and Nodejs cli-microsoft365. 
 
 
 Hardware
