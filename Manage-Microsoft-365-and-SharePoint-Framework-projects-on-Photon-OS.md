@@ -19,6 +19,38 @@ Installation
   ```
   sudo docker run -p 80:80/tcp -it $(sudo docker build -q .)
   ```
-- Here a screenshot of a web browser window with the powershell console.
+
+Known issues
+-
+- Installing the bits with ```tdnf install cli-microsoft365``` would be super easy.
+- ttyd shows up with ttyd 1.6.3-2b4dbac (libwebsockets 4.2.1-unknown), it would be helpful to avoid libwebsockets culprits. There seems no package libwebsockets?
+- the webconsole created with ttyd+tini doesn't seem to allow bash history. The output just is "OA" (up) and not the last bash command. Any idea how to fix this on Photon?
+- Securing the docker container with a non-root user fails (permission denied) when creating the file ~/.bash_profile. I couldn't figure out why. The dockerfile had two additional entries
+  ```
+  RUN useradd --system cli-microsoft365-on-photon
+  USER cli-microsoft365-on-photon
+  ```
+with a workdir specified as ```/home/cli-microsoft365-on-photon```.
+
+Here some screenshots of a web browser window with the powershell console
+-
+
+  Connect to the powershell web console  
+
   ![ManageM365onPhoton](https://user-images.githubusercontent.com/14890243/163961353-9a5b686f-5d47-4400-9ca7-6f83613a8aea.png)
 
+  Login with m365 login  
+
+  ![Sharepoint1](https://user-images.githubusercontent.com/14890243/164018219-d57a0551-fd92-477f-b222-b429599860fe.png)
+
+  Create a Sharepoint Team Site  
+
+  ![sharepoint2](https://user-images.githubusercontent.com/14890243/164018233-2420f661-bf2c-4fc2-b6bf-9cada0737eb3.png)
+
+
+Research web links
+-
+https://github.com/vmware/photon/issues/1094  
+https://github.com/vmware/photon/issues/1319  
+https://pnp.github.io/cli-microsoft365  
+https://docs.microsoft.com/en-us/sharepoint/dev/solution-guidance/modern-experience-customizations-provisioning-sites  
