@@ -7,7 +7,7 @@ There are some solutions on the market, most focussing on migration projects.
 - Quest Migration Solution
 - Dockit Migrator from Vyapin software
 
-How to handle best onboarding/offboarding/mutations of virtual teams, files, users and the collaboration tools?
+Without fullblown subscriptions, how to handle best onboarding/offboarding/mutations of virtual teams, files, users and the collaboration tools?
 
 In this tooling concept project, VMware Photon OS is combined with open source cmdline tools for managing Microsoft 365 and Sharepoint Framework projects. The modules used are MS Powershell pnp.powershell and Nodejs cli-microsoft365. 
 
