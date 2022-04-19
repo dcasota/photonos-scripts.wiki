@@ -41,11 +41,11 @@ Here some screenshots of a web browser window with the powershell console
 
   Login with m365 login  
 
-  ![Sharepoint1](https://user-images.githubusercontent.com/14890243/164018219-d57a0551-fd92-477f-b222-b429599860fe.png)
+  ![Sharepoint1](https://user-images.githubusercontent.com/14890243/164022192-577dba7a-53de-4718-9752-efdbad6d6052.png)
 
   Create a Sharepoint Team Site  
 
-  ![sharepoint2](https://user-images.githubusercontent.com/14890243/164018233-2420f661-bf2c-4fc2-b6bf-9cada0737eb3.png)
+  ![sharepoint2](https://user-images.githubusercontent.com/14890243/164022262-af4d482d-2571-46a4-a5aa-89eff0cedb8e.png)
 
 
 Research web links
