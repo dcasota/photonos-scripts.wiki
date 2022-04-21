@@ -20,7 +20,8 @@ Hardware
 Installation
 -
 - Configure Photon OS environment to allow a specific communication port eg. port 80.
-- [Dockerfile](https://github.com/dcasota/photonos-scripts/files/8511322/Dockerfile.1.txt)
+- [Dockerfile](https://github.com/dcasota/photonos-scripts/files/8530905/Dockerfile.txt)
+
 - run
   ```
   sudo docker run -p 80:80/tcp -it $(sudo docker build -q .)
