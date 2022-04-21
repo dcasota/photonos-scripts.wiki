@@ -38,6 +38,8 @@ Known issues
   USER cli-microsoft365-on-photon
   ```
 with a workdir specified as ```/home/cli-microsoft365-on-photon```.
+- Sharegate cmdlets do not work on Linux as they need Windows assemblies of the .NET framework. [List of cmdlets](https://github.com/dcasota/photonos-scripts/files/8531084/sharegatecmdlets.csv)
+
 
 Here some screenshots of a web browser window with the powershell console
 -
