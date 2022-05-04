@@ -67,3 +67,29 @@ Press any key to end (1).
 ```
 
 If an older .net sdk and runtime are necessary, one modification is the docker container images location, see [here](https://github.com/dotnet/announcements/issues/197).
+
+
+In addition, on a MS windows client with temporarily deactivated software firewall, run in a powershell window:
+```
+PS C:\Users\local> $ssdpFinder = New-Object -ComObject 'UPnP.UPnPDeviceFinder'
+PS C:\Users\local> $ssdpFinder.FindByType('ssdp:all', 0)
+
+IsRootDevice     : True
+RootDevice       : System.__ComObject
+ParentDevice     :
+HasChildren      : True
+Children         : System.__ComObject
+UniqueDeviceName : uuid:xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+FriendlyName     : Compal Broadband Networks, Inc xxxxxxxx
+Type             : urn:schemas-upnp-org:device:InternetGatewayDevice:1
+PresentationURL  : http://192.168.0.1/
+ManufacturerName : Compal Broadband Networks, Inc
+ManufacturerURL  : http://www.icbn.com.tw/
+ModelName        : xxxxxxxx
+ModelNumber      : xxxxxxxx
+Description      : xxxxxxxx
+ModelURL         : http://www.icbn.com.tw/
+UPC              :
+SerialNumber     : xxxxxxxxxxxx
+Services         : System.__ComObject
+```
