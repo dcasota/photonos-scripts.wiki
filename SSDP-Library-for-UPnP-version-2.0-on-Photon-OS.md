@@ -66,4 +66,4 @@ Press any key to end (1).
  root@ph4 [ ~/SSDP.UPnP.PCL/src ]#
 ```
 
-If older .net sdk and runtime are necessary, one modification is the docker container images location, see [here](https://github.com/dotnet/announcements/issues/197).
+If an older .net sdk and runtime are necessary, one modification is the docker container images location, see [here](https://github.com/dotnet/announcements/issues/197).
