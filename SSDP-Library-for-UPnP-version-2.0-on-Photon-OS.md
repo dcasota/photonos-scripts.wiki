@@ -1,7 +1,7 @@
 Lately I came across this repo https://github.com/1iveowl/SSDP.UPnP.PCL, and tried to make it run on Photon OS.
 
 Here's a first-try-run-recipe.
-The repo contains a [dockerfile](https://raw.githubusercontent.com/1iveowl/SSDP.UPnP.PCL/master/src/Dockerfile) which contains dotnet 2.1 prerequisites. On Photon OS 4.0 actually with dotnet-sdk 6 it is necessary to modify the dockerfile. Here's the modified dockerfile content.
+The repo contains a [dockerfile](https://raw.githubusercontent.com/1iveowl/SSDP.UPnP.PCL/master/src/Dockerfile) with dotnet 2.1 prerequisites. On Photon OS 4.0 actually with dotnet-sdk 6 it is necessary to modify the dockerfile. Here's the modified dockerfile content.
 
 ```
 FROM mcr.microsoft.com/dotnet/sdk:6.0.100 AS build
