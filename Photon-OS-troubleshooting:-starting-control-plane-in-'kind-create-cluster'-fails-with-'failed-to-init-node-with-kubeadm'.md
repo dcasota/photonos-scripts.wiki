@@ -4,7 +4,7 @@ Recently ```kind create cluster``` failed with an error 'failed to init node wit
 
 Before that I've reinstalled an older ca-certificates package. Also, the rpi4 has booted several times.
 
-I didn't investigate too much time, because the setup is a homelab installation, and thought that downgrading the ca-certificates package was the root cause. Hence I've updated it to the latest version, but the issue still persisted.
+I didn't investigate too much time, because the setup is a homelab installation, and I've thought that downgrading the ca-certificates package was the root cause. Hence I've updated it to the latest version, but the issue still persisted.
 
 ```systemctl status kubelet``` showed that the service died with an error "Error getting node" err="node \"127.0.0.1\" not found". A restart didn't help.
 I've uninstalled kubernetes, and installed it again, without luck.
