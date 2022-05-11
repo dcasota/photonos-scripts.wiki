@@ -56,6 +56,72 @@ Here some screenshots of a web browser window with the powershell console
 
   ![sharepoint2](https://user-images.githubusercontent.com/14890243/164022262-af4d482d-2571-46a4-a5aa-89eff0cedb8e.png)
 
+Azure Active Directory User administration
+-
+
+CLI for Microsoft 365 supports actually a few user administration tasks. 
+```
+CLI for Microsoft 365 v5.2.0
+Manage Microsoft 365 and SharePoint Framework projects on any platform
+
+Commands:
+
+  aad user get [options]   Gets information about the specified user
+  aad user hibp [options]  Allows you to retrieve all accounts that have been pwned with the specified username
+  aad user list [options]  Lists users matching specified criteria
+  aad user set [options]   Updates information about the specified user
+
+Commands groups:
+
+  aad user password *  1 command
+  aad user signin *    1 command
+```
+
+Create an AAD user
+--
+Creating an AAD user per CLI-Microsoft365 isn't built-in available as ```m365 aad user create``` command, however it can be accomplished using Microsoft Graph. Here an example.
+
+```
+install-module Microsoft.Graph.Users
+
+$tenant="yourtenant"
+
+Connect-MgGraph -Scopes "User.ReadWrite.All","Group.ReadWrite.All"
+
+$params = @{
+	AccountEnabled = $true
+	DisplayName = "first name last name"
+	MailNickname = "firstlast"
+	UserPrincipalName = "first.last''yourcompany.com''@$($tenant).onmicrosoft.com"
+	PasswordProfile = @{
+		ForceChangePasswordNextSignIn = $true
+		Password = "VMware1!"
+	}
+}
+
+New-MgUser -BodyParameter $params
+
+Id                                   DisplayName          Mail UserPrincipalName                                          UserType
+--                                   -----------          ---- -----------------                                          --------
+2e7db79e-b156-4a9a-a0ee-974c3be8314b first name last name      first.last''yourcompany.com''@yourtenant.onmicrosoft.com
+
+```
+An AAD user creation task requires readwrite access and has to been specified as scope parameter value in Connect-MgGraph.
+The Microsoft Graph ```New-MgUser``` command requires a param Bodyparameter. In the example above a user with UserPrincipalName ```first.last''yourcompany.com''@yourtenant.sharepoint.com``` has been specified. The created user hasn't any license assigned but it is fully functioning for basic Microsoft 365 collaboration activities.
+
+List aad users
+--
+filter functionality and listing user properties is already implemented.
+```
+m365 aad user list
+[
+  {
+    "userPrincipalName": "first.last''yourcompany.com''@danielcasota.onmicrosoft.com",
+    "displayName": "first name last name"
+  }
+]
+```
+
 
 Research web links
 -
