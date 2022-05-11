@@ -75,7 +75,7 @@ Commands groups:
 ```
 
 Create an AAD user
---
+--  
 Creating an AAD user per CLI-Microsoft365 isn't built-in available as ```m365 aad user create``` command, however it can be accomplished using Microsoft Graph. Here an example.
 
 ```
