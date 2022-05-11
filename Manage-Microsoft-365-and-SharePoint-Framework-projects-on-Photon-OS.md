@@ -116,6 +116,7 @@ List aad users
 filter functionality and listing user properties is already implemented.
 ```
 m365 aad user list
+
 [
   {
     "userPrincipalName": "first.last''yourcompany.com''@danielcasota.onmicrosoft.com",
