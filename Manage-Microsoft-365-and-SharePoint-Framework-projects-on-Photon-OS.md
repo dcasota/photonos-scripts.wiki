@@ -61,6 +61,8 @@ Azure Active Directory User administration
 
 CLI for Microsoft 365 supports actually a few user administration tasks. 
 ```
+m365 aad user --help
+
 CLI for Microsoft 365 v5.2.0
 Manage Microsoft 365 and SharePoint Framework projects on any platform
 
