@@ -1,24 +1,17 @@
-Collaboration with internal and external teams is a key factor. Utilizing Microsoft 365 promises collaboration flexibility. To life-cycle MS sharepoint sites however is time consuming.
+Collaboration with internal and external teams is a key factor. Utilizing Microsoft 365 promises collaboration flexibility. 
 
-There are some solutions on the market, most focussing on migration projects.
-- Sharegate Desktop
-- Kernel Migrator for Sharepoint
-- Fly Migration tool from Avepoint
-- Quest Migration Solution
-- Dockit Migrator from Vyapin software
+In this wiki, VMware Photon OS is combined with open source cmdline tools for managing Microsoft 365 and Sharepoint Framework projects. The modules used are MS Powershell pnp.powershell and Nodejs cli-microsoft365. 
 
-Without fullblown subscriptions, how to handle best onboarding/offboarding/mutations of virtual teams, files, users and the collaboration tools?
-
-In this tooling concept project, VMware Photon OS is combined with open source cmdline tools for managing Microsoft 365 and Sharepoint Framework projects. The modules used are MS Powershell pnp.powershell and Nodejs cli-microsoft365. 
-
+Lab-Environment
+-  
 
 Hardware
--
+--  
 - a Photon OS 4.0 bare metal or virtual machine
 
 
 Installation
--
+--  
 - Configure Photon OS environment to allow a specific communication port eg. port 80.
 - [Dockerfile](https://github.com/dcasota/photonos-scripts/files/8530905/Dockerfile.txt)
 
@@ -28,7 +21,7 @@ Installation
   ```
 
 Known issues
--
+--  
 - Installing the bits with ```tdnf install cli-microsoft365``` would be super easy.
 - ttyd shows up with ttyd 1.6.3-2b4dbac (libwebsockets 4.2.1-unknown), it would be helpful to avoid libwebsockets culprits. There seems no package libwebsockets?
 - the webconsole created with ttyd+tini doesn't seem to allow bash history. The output just is "OA" (up) and not the last bash command. Any idea how to fix this on Photon?
@@ -42,7 +35,7 @@ with a workdir specified as ```/home/cli-microsoft365-on-photon```.
 
 
 Here some screenshots of a web browser window with the powershell console
--
+--  
 
   Connect to the powershell web console  
 
@@ -55,6 +48,8 @@ Here some screenshots of a web browser window with the powershell console
   Create a Sharepoint Team Site  
 
   ![sharepoint2](https://user-images.githubusercontent.com/14890243/164022262-af4d482d-2571-46a4-a5aa-89eff0cedb8e.png)
+
+
 
 Azure Active Directory User administration
 -
@@ -124,6 +119,17 @@ m365 aad user list
   }
 ]
 ```
+
+
+life-cycle onprem MS sharepoint sites to Sharepoint Online
+-
+There are some solutions on the market, most focussing on migration projects.
+- Sharegate Desktop
+- Kernel Migrator for Sharepoint
+- Fly Migration tool from Avepoint
+- Quest Migration Solution
+- Dockit Migrator from Vyapin software
+
 
 
 Research web links
