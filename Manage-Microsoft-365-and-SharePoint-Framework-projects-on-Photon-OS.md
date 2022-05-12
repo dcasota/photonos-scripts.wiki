@@ -114,7 +114,7 @@ m365 aad user list
 
 [
   {
-    "userPrincipalName": "first.last''yourcompany.com''@danielcasota.onmicrosoft.com",
+    "userPrincipalName": "first.last''yourcompany.com''@yourtenant.onmicrosoft.com",
     "displayName": "first name last name"
   }
 ]
