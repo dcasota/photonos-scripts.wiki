@@ -2,7 +2,7 @@ The configuration of a lightwave domain controller on latest Photon OS has some 
 
 For the original build instructions, see [lightwave build](https://github.com/vmware/lightwave#build).
 
-Here's a recipe. Be warned - the build takes a while.
+This lab tries to make it run.
 
 # Photon OS 3.0 rev2
 It starts with a Photon OS 3.0 rev2 release, see [Download URL](https://github.com/vmware/photon/wiki/Downloading-Photon-OS#photon-os-30-revision-2-binaries)
@@ -37,14 +37,10 @@ cd ./lightwave/build
 ./build_photon.sh
 ```
 
-Upgrade to Photon OS 4.0
-```
-tdnf -y install photon-upgrade
-photon-upgrade.sh
-```
+The build process completes with all lightwave rpm packages.
 
-Install the rpm packages.
-
+A first attempt to install the packages failed because prerequisites e.g. libsasl2, openssl, etc. conflicts.
+(to be continued)
 ```
 cd ./lightwave/build
 rpm -ivh ./rpmbuild/RPMS/x86_64/lightwave-client-1.3.1-35.lwph2.x86_64.rpm
@@ -57,14 +53,4 @@ rpm -ivh ./rpmbuild/RPMS/x86_64/lightwave-1.3.1-35.lwph2.x86_64.rpm
 # rpm -ivh ./rpmbuild/RPMS/x86_64/lightwave-devel-1.3.1-35.lwph2.x86_64.rpm
 # rpm -ivh ./rpmbuild/RPMS/x86_64/lightwave-samples-1.3.1-35.lwph2.x86_64.rpm
 # rpm -ivh ./rpmbuild/RPMS/x86_64/lightwave-mutentca-1.3.1-35.lwph2.x86_64.rpm
-```
-
-Configure the local system for lightwave.
-
-```
-export VM_HOSTNAME=<hostname>
-export VM_DOMAIN_NAME=<domain name>
-echo -e "127.0.0.1\tlocalhost" > /etc/hosts
-echo -e "${VM_IP}\t${VM_HOSTNAME}.${VM_DOMAIN_NAME} ${VM_HOSTNAME}" >> /etc/hosts
-hostnamectl set-hostname --static ${VM_HOSTNAME}
 ```
