@@ -1,9 +1,13 @@
 The configuration of a lightwave domain controller on latest Photon OS has some culprits with the prebuild packages, see discussion [PhotonOS-4-and-Lightwave-DC](https://communities.vmware.com/t5/Photon-OS-Discussions/PhotonOS-4-and-Lightwave-DC/m-p/2905599).
 
-Here a recipe 
+For the original build instructions, see [lightwave build](https://github.com/vmware/lightwave#build).
 
+Here's a recipe. Be warned - the build takes a while.
 
-On Photon OS 3.0 rev2 the building of the lightwave packages was successful. The following code snippet builds the rpm packages.
+# Photon OS 3.0 rev2
+It starts with a Photon OS 3.0 rev2 release, see [Download URL](https://github.com/vmware/photon/wiki/Downloading-Photon-OS#photon-os-30-revision-2-binaries)
+
+# Build the rpm packages
 
 ```
 # Photon OS 3.0 rev 2
