@@ -1,6 +1,6 @@
-Adding an ESXi PCI device to a Photon OS vm makes e.g. a PCIe Wireless Ethernet Adapter available to the vm operating system.
+In ESXi, adding a PCI device to a vm makes e.g. a PCIe Wireless Ethernet Adapter available to the vm operating system.
 
-Here a short recipe how to configure the wirless network adapter in Photon OS.
+Here a short recipe how to configure a Realtek wireless network adapter in Photon OS.
 
 1. Install the prerequisites to make the additional drivers. With Photon OS 5.0 more and more drivers are built-in included.
 ```
