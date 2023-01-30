@@ -2,7 +2,7 @@ In ESXi, adding a PCI device to a vm makes e.g. a PCIe Wireless Ethernet Adapter
 
 Here a short recipe how to configure a Realtek wireless network adapter in Photon OS.
 
-1. Install the prerequisites to make the additional drivers. With Photon OS 5.0 more and more drivers are built-in included.
+1. Install the prerequisites to install additional drivers. With Photon OS 5.0, more drivers will be built-in included.
 ```
 tdnf install usbutils pciutils wpa_supplicant git make build-essential linux-api-headers linux-devel linux-firmware dkms
 
@@ -22,7 +22,7 @@ cd ./rtl8821ce
 lsmod | grep 8821
 ```
 
-2. Enable wpa_supplicant and configure the wifi network scan settings
+2. Enable wpa_supplicant and configure the wifi network scan settings (wlan0)
 ```
 systemctl enable wpa_supplicant@wlan0.service
 wpa_supplicant -B -i wlan0 -c /etc/wpa_supplicant/wpa_supplicant-wlan0.conf
