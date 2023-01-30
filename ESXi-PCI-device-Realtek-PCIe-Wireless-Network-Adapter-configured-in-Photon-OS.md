@@ -8,15 +8,16 @@ tdnf install usbutils pciutils wpa_supplicant git make build-essential linux-api
 
 #realtek 8852
 git clone https://github.com/lwfinger/rtw89.git
-cd rtw89
+cd ./rtw89
 make
 make install
 modprobe -v rtw_8852ae
 lsmod | grep 8852
 
 # realtek8821
+cd ../
 git clone https://github.com/tomaspinho/rtl8821ce
-cd rtl8821ce
+cd ./rtl8821ce
 ./dkms-install.sh
 lsmod | grep 8821
 ```
