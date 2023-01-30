@@ -36,12 +36,12 @@ wpa_cli
 > quit
 ```
 
-3. Configure the wifi network ip settings
+3. Configure the wifi network ip settings e.g. for dhcp
 ```
-cd /etc/systemd/networkd/
+cd /etc/systemd/network/
 cp 99-dhcp-en.network 98-dhcp-wl.network
 chmod 644 98-dhcp-wl.network
-# change e* to w* in 98-dhcp-wl.network
+sed "s/Name=e/Name=wlan/" 99-dhcp-en.network > 98-dhcp-wl.network
 systemctl restart systemd-networkd
 
 networkctl status wlan0
