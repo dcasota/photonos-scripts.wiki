@@ -27,3 +27,11 @@ Sometimes the process breaks and has to be restarted. Here some troubleshooting 
 This occured eg. on 'Building rpm is failed /usr/src/photon/SPECS/kafka.spec'. The workaround is to restart the process with less parallel threads.
 ```make -j4 image IMG_NAME=iso THREADS=4```
 
+# "error: metadata-generation-failed"
+This version conflict caused issue occured on `pip3 install photon-os-installer.git` and ended with `error: invalid command 'egg_info'`.
+Try this:
+```
+python -m pip install --upgrade pip
+pip3 install --upgrade pip
+pip3 install setuptools ez_setup
+```
