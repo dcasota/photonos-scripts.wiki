@@ -36,6 +36,7 @@ pip3 install --upgrade pip
 pip3 install setuptools ez_setup
 ```
 
+# update sources
 To update the source, run the following commands:
 ```
 cd /photon
