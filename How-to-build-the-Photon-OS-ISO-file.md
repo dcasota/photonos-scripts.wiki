@@ -35,3 +35,10 @@ python -m pip install --upgrade pip
 pip3 install --upgrade pip
 pip3 install setuptools ez_setup
 ```
+
+To update the source, run the following commands:
+```
+cd /photon
+git fetch
+git merge origin/4.0
+```
