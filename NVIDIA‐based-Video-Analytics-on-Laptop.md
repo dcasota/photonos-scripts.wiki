@@ -161,6 +161,13 @@ Insight the container, install additional prerequisites.
 /opt/nvidia/deepstream/deepstream# ./user_additional_install.sh
 ```
 
+## TODO Modify Deepstream app configuration
+```
+cd samples
+# todo
+deepstream-app -c configs/deepstream-app/source30_1080p_dec_infer-resnet_tiled_display_int8.txt
+```
+
 
 
 ## Used research weblinks
