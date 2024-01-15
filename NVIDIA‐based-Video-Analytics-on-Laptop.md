@@ -1,0 +1,102 @@
+This recipe shows how to configure a Laptop for NVidia-based video-analytics.
+
+Weblinks:
+- https://www.nvidia.com/en-us/autonomous-machines/intelligent-video-analytics-platform/
+- https://developer.nvidia.com/deepstream-sdk
+
+Prerequisites:
+- Laptop Lenovo Yoga Pro i9 with installed drivers (for NVIDIA RTX4070 GPU on Microsoft Windows 11
+- [Install Photon OS on WSL2](https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2) on the laptop
+- check configuration: `nvidia-smi` on WSL2 must be fully functional
+
+Setup:
+- Install and configure usbipd
+
+
+```
+# Open Powershell Terminal (Administrator) and check 
+wsl -u localuser -e /bin/bash
+
+localuser [ /mnt/c/Users/dcaso ]$ cat /etc/os-release
+NAME="VMware Photon OS"
+VERSION="5.0"
+ID=photon
+VERSION_ID=5.0
+PRETTY_NAME="VMware Photon OS/Linux"
+ANSI_COLOR="1;34"
+HOME_URL="https://vmware.github.io/photon/"
+BUG_REPORT_URL="https://github.com/vmware/photon/issues"
+
+# exit
+exit
+
+# update wsl
+wsl --update
+
+# installation of usbipd
+winget install usbipd --force
+
+# close Powershell Terminal (Administrator)
+
+# In Docker Desktop > Settings > Resources > WSL integration > Enable integration with additional distros: Ph5 > Apply & restart
+
+# reopen Powershell Terminal (Administrator)
+
+# find busid
+PS C:\Users\youruser> usbipd list
+Connected:
+BUSID  VID:PID    DEVICE                                                        STATE
+2-4    04f2:b7c1  Integrated Camera, Integrated IR Camera, APP Mode             Not shared
+2-10   8087:0033  Intel(R) Wireless Bluetooth(R)                                Not shared
+3-2    0bda:8153  Realtek USB GbE Family Controller                             Not shared
+4-1    046d:c046  USB-Eingabegerät                                              Not shared
+4-3    046d:c316  USB-Eingabegerät                                              Not shared
+
+Persisted:
+GUID                                  DEVICE
+
+# bind the preferred device by busid
+usbipd bind -b 2-4
+
+# start wsl and exit to background
+wsl -u localuser -e /bin/bash
+# enter exit
+
+# attach
+usbipd attach --wsl -b 2-4
+
+# enter wsl again
+wsl -u localuser -e /bin/bash
+
+# install utils
+sudo tdnf install -y usbutils
+
+localuser [ /mnt/c/Users/youruser ]# lsusb
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 001 Device 002: ID 04f2:b7c1 Chicony Electronics Co., Ltd Integrated Camera
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+```
+
+- Install Nvidia Container Toolkit
+```
+sudo tdnf install -y curl gpg
+sudo curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dearmor -o /etc/pki/rpm-gpg/nvidia-container-toolkit-keyring.gpg
+sudo curl -s -L https://nvidia.github.io/libnvidia-container/stable/rpm/nvidia-container-toolkit.repo |sudo tee /etc/yum.repos.d/nvidia-container-toolkit.repo
+sudo tdnf makecache
+sudo tdnf install -y nvidia-container-toolkit nvidia-docker2
+sudo systemctl restart docker
+```
+
+- Pull and configure the deepstream docker container
+  See https://catalog.ngc.nvidia.com/orgs/nvidia/containers/deepstream
+
+```
+sudo docker login nvcr.io
+sudo docker pull nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
+sudo docker run --gpus all -it --rm -p 8554:8554 nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
+```
+
+Insight the container, install additional prerequisites.
+```
+/opt/nvidia/deepstream/deepstream# ./user_additional_install.sh
+```
