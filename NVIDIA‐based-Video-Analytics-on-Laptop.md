@@ -38,6 +38,7 @@ sudo make install -j$(nproc)
 
 sudo cp /usr/local/src/${tag}-microsoft-standard/vmlinux /mnt/c/Users/dcaso/
 
+# in [wsl2]
 echo "kernel=C:\\Users\\dcaso\\vmlinux" | sudo tee /mnt/c/users/dcaso/.wslconfig
 ```
 
