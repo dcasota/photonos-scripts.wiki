@@ -12,18 +12,25 @@ Prerequisites:
 Modify kernel to enable usb on WSL2:
 
 ```
-sudo tdnf install -y git ncurses-devel openssl-devel bc build-essential unzip elfutils-devel
+sudo tdnf install -y git ncurses-devel openssl-devel bc build-essential unzip
 cd /usr/local/src
-TAGVERNUM="5.15.137.3"
-TAGVER=linux-msft-wsl-${TAGVERNUM}
-sudo git clone -b ${TAGVER} https://github.com/microsoft/WSL2-Linux-Kernel.git ${TAGVERNUM}-microsoft-standard
-
-cd ${TAGVERNUM}-microsoft-standard
+tag="5.15.137.3"
+tagname=linux-msft-wsl-${tag}
+sudo git clone --depth 1 -b ${tagname} https://github.com/microsoft/WSL2-Linux-Kernel.git ${tag}-microsoft-standard
+cd ${tag}-microsoft-standard
 sudo cp /proc/config.gz config.gz
 sudo gunzip config.gz
 sudo mv config .config
 
 export TERM=linux
+
+sudo chmod 777 .config
+sudo make clean
+
+
+sudo make -j$(nproc) KCONFIG_CONFIG=.config
+sudo make modules_install -j$(nproc)
+sudo make install -j$(nproc)
 ```
 
 Setup:
