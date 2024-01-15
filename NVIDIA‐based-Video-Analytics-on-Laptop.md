@@ -38,9 +38,14 @@ sudo make install -j$(nproc)
 
 sudo cp /usr/local/src/${tag}-microsoft-standard/vmlinux /mnt/c/Users/dcaso/
 
-# in [wsl2]
-echo "kernel=C:\\Users\\dcaso\\vmlinux" | sudo tee /mnt/c/users/dcaso/.wslconfig
 ```
+
+Enable new kernel in .wslconfig.
+```
+# in [wsl2]
+echo "kernel=C:\\Users\\dcaso\\vmlinux" >>"$env:userprofile\.wslconfig"
+```
+
 
 Setup:
 - Install and configure usbipd
