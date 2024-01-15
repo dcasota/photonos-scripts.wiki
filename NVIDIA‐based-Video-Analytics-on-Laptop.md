@@ -11,6 +11,8 @@ Prerequisites:
 
 Modify kernel to enable usb on WSL2:
 
+[config-ubuntu22.04.txt](https://github.com/dcasota/photonos-scripts/files/13942720/config-ubuntu22.04.txt)
+
 ```
 sudo tdnf install -y git ncurses-devel openssl-devel bc build-essential unzip
 cd /usr/local/src
