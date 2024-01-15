@@ -7,12 +7,13 @@ This recipe shows how to configure a Laptop for NVidia-based video-analytics.
 - Check `nvidia-smi` on WSL2, must be fully functional.
 - The following kernel template will be used [config-ubuntu22.04.txt](https://github.com/dcasota/photonos-scripts/files/13942720/config-ubuntu22.04.txt)
 
-## Modify kernel to enable usb on WSL2
+## Modify kernel to enable usb video on WSL2
+By default, usb video is not enabled. Hence, the first step is to recompile the kernel by using the kernel template from above.
 
 ```
 tag="5.15.137.3"
 tagname=linux-msft-wsl-${tag}
-winusername="dcaso"
+winusername="dcaso" # c:\users\yourwindowsusername
 
 sudo tdnf install -y git ncurses-devel openssl-devel bc build-essential unzip
 cd /usr/local/src
