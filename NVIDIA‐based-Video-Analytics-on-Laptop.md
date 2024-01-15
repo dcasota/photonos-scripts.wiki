@@ -5,7 +5,7 @@ This recipe shows how to configure a Laptop for NVidia-based video-analytics.
 - Laptop Lenovo Yoga Pro i9 with installed software drivers for NVIDIA RTX4070 GPU on Microsoft Windows 11
 - [Install Photon OS on WSL2](https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2) on the laptop
 - Check `nvidia-smi` on WSL2, must be fully functional.
-- Kernel template [config-ubuntu22.04.txt](https://github.com/dcasota/photonos-scripts/files/13942720/config-ubuntu22.04.txt)
+- The following kernel template will be used [config-ubuntu22.04.txt](https://github.com/dcasota/photonos-scripts/files/13942720/config-ubuntu22.04.txt)
 
 ## Modify kernel to enable usb on WSL2
 
