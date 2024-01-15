@@ -1,57 +1,58 @@
 This recipe shows how to configure a Laptop for NVidia-based video-analytics.
 
-Weblinks:
+
+## Weblinks
 - https://www.nvidia.com/en-us/autonomous-machines/intelligent-video-analytics-platform/
 - https://developer.nvidia.com/deepstream-sdk
 
-Prerequisites:
+
+## Prerequisites
 - Laptop Lenovo Yoga Pro i9 with installed drivers (for NVIDIA RTX4070 GPU on Microsoft Windows 11
 - [Install Photon OS on WSL2](https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2) on the laptop
 - check configuration: `nvidia-smi` on WSL2 must be fully functional
 - Template [config-ubuntu22.04.txt](https://github.com/dcasota/photonos-scripts/files/13942720/config-ubuntu22.04.txt)
 
-Modify kernel to enable usb on WSL2:
 
+
+## Modify kernel to enable usb on WSL2
 
 ```
-sudo tdnf install -y git ncurses-devel openssl-devel bc build-essential unzip
-cd /usr/local/src
 tag="5.15.137.3"
 tagname=linux-msft-wsl-${tag}
+winusername="dcaso"
+
+sudo tdnf install -y git ncurses-devel openssl-devel bc build-essential unzip
+cd /usr/local/src
 sudo git clone --depth 1 -b ${tagname} https://github.com/microsoft/WSL2-Linux-Kernel.git ${tag}-microsoft-standard
 cd ${tag}-microsoft-standard
 sudo cp /proc/config.gz config.gz
 sudo gunzip config.gz
-# sudo mv config .config
-
-# make changes
-curl -J -L -O https://github.com/dcasota/photonos-scripts/files/13942720/config-ubuntu22.04.txt
-mv config-ubuntu22.04.txt .config
 
 export TERM=linux
-
+# sudo mv config .config
+# make changes
+# sudo make menuconfig
+curl -J -L -O https://github.com/dcasota/photonos-scripts/files/13942720/config-ubuntu22.04.txt
+mv config-ubuntu22.04.txt .config
 sudo chmod 777 .config
+
 sudo make clean
-
-
 sudo make -j$(nproc) KCONFIG_CONFIG=.config
 sudo make modules_install -j$(nproc)
 sudo make install -j$(nproc)
 
-sudo cp /usr/local/src/${tag}-microsoft-standard/vmlinux /mnt/c/Users/dcaso/
+sudo cp /usr/local/src/${tag}-microsoft-standard/vmlinux /mnt/c/Users/$winusername/
 exit
 ```
 
-Enable new kernel in .wslconfig.
+## Enable new kernel in .wslconfig
 ```
 # in [wsl2]
 echo "kernel=C:\\Users\\$env:username\\vmlinux" >>"$env:userprofile\.wslconfig"
 ```
 
 
-Setup:
-- Install and configure usbipd
-
+## Setup usbip
 
 ```
 # Open Powershell Terminal (Administrator) and check 
@@ -117,21 +118,44 @@ localuser [ /mnt/c/Users/youruser ]# lsusb
 Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
 Bus 001 Device 002: ID 04f2:b7c1 Chicony Electronics Co., Ltd Integrated Camera
 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+
+# video0 must be present
+ls /dev/video0
 ```
 
-- Install Nvidia Container Toolkit
+## install v4l-utils
+```
+sudo tdnf install -y git meson build-essential which clang doxygen cmake libgssglue json-c systemd-devel libjpeg-turbo libjpeg-turbo-devel libgudev alsa-lib alsa-lib-devel alsa-utils json-c-devel libgssglue-devel libXcursor-devel libXi-devel libXinerama-devel libXrandr-devel ninja-build
+
+sudo tdnf install -y gstreamer gstreamer-devel gstreamer-plugins-base gstreamer-plugins-base-devel libtiff libtiff-devel lttng-tools lttng-ust lttng-ust-devel libglvnd-devel libglvnd-opengl mesa
+
+git clone https://github.com/gjasny/v4l-utils.git
+cd v4l-utils
+
+sudo meson setup build/ # sudo meson build/ --reconfigure
+sudo ninja -C build install
+sudo ninja -C build/
+sudo ninja -C build/ install
+cd ./build/utils/v4l2-ctl
+sudo ./v4l2-ctl --all
+```
+
+Here a [sample ](https://github.com/dcasota/photonos-scripts/files/13943056/v4l2-ctl.output.txt) output.
+
+## Install Nvidia Container Toolkit
+
+Configure the Nvidia repository.
 ```
 sudo tdnf install -y curl gpg
 sudo curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dearmor -o /etc/pki/rpm-gpg/nvidia-container-toolkit-keyring.gpg
 sudo curl -s -L https://nvidia.github.io/libnvidia-container/stable/rpm/nvidia-container-toolkit.repo |sudo tee /etc/yum.repos.d/nvidia-container-toolkit.repo
 sudo tdnf makecache
 sudo tdnf install -y nvidia-container-toolkit nvidia-docker2
-sudo systemctl restart docker
+sudo systemctl stop docker
+sudo systemctl start docker
 ```
 
-- Pull and configure the deepstream docker container
-  See https://catalog.ngc.nvidia.com/orgs/nvidia/containers/deepstream
-
+Pull and configure the deepstream docker container. See https://catalog.ngc.nvidia.com/orgs/nvidia/containers/deepstream.
 ```
 sudo docker login nvcr.io
 sudo docker pull nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
