@@ -35,6 +35,8 @@ wsl --update
 
 # installation of usbipd
 winget install usbipd --force
+# this seems to be necessary for the usbip client tool
+winget install --interactive --exact dorssel.usbipd-win
 
 # close Powershell Terminal (Administrator)
 
