@@ -8,10 +8,10 @@ Prerequisites:
 - Laptop Lenovo Yoga Pro i9 with installed drivers (for NVIDIA RTX4070 GPU on Microsoft Windows 11
 - [Install Photon OS on WSL2](https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2) on the laptop
 - check configuration: `nvidia-smi` on WSL2 must be fully functional
+- Template [config-ubuntu22.04.txt](https://github.com/dcasota/photonos-scripts/files/13942720/config-ubuntu22.04.txt)
 
 Modify kernel to enable usb on WSL2:
 
-[config-ubuntu22.04.txt](https://github.com/dcasota/photonos-scripts/files/13942720/config-ubuntu22.04.txt)
 
 ```
 sudo tdnf install -y git ncurses-devel openssl-devel bc build-essential unzip
@@ -22,9 +22,11 @@ sudo git clone --depth 1 -b ${tagname} https://github.com/microsoft/WSL2-Linux-K
 cd ${tag}-microsoft-standard
 sudo cp /proc/config.gz config.gz
 sudo gunzip config.gz
-sudo mv config .config
+# sudo mv config .config
 
 # make changes
+curl -J -L -O https://github.com/dcasota/photonos-scripts/files/13942720/config-ubuntu22.04.txt
+mv config-ubuntu22.04.txt .config
 
 export TERM=linux
 
