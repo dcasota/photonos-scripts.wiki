@@ -9,6 +9,23 @@ Prerequisites:
 - [Install Photon OS on WSL2](https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2) on the laptop
 - check configuration: `nvidia-smi` on WSL2 must be fully functional
 
+Modify kernel to enable usb on WSL2:
+
+```
+sudo tdnf install -y git ncurses-devel openssl-devel bc build-essential unzip elfutils-devel
+cd /usr/local/src
+TAGVERNUM="5.15.137.3"
+TAGVER=linux-msft-wsl-${TAGVERNUM}
+sudo git clone -b ${TAGVER} https://github.com/microsoft/WSL2-Linux-Kernel.git ${TAGVERNUM}-microsoft-standard
+
+cd ${TAGVERNUM}-microsoft-standard
+sudo cp /proc/config.gz config.gz
+sudo gunzip config.gz
+sudo mv config .config
+
+export TERM=linux
+```
+
 Setup:
 - Install and configure usbipd
 
