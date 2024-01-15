@@ -22,6 +22,8 @@ sudo cp /proc/config.gz config.gz
 sudo gunzip config.gz
 sudo mv config .config
 
+# make changes
+
 export TERM=linux
 
 sudo chmod 777 .config
@@ -31,6 +33,10 @@ sudo make clean
 sudo make -j$(nproc) KCONFIG_CONFIG=.config
 sudo make modules_install -j$(nproc)
 sudo make install -j$(nproc)
+
+sudo cp /usr/local/src/${tag}-microsoft-standard/vmlinux /mnt/c/Users/dcaso/
+
+echo "kernel=C:\\Users\\dcaso\\vmlinux" | sudo tee /mnt/c/users/dcaso/.wslconfig
 ```
 
 Setup:
