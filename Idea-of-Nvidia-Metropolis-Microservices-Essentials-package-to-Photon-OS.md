@@ -21,19 +21,20 @@ Old (proprietary) labs e.g. [Video Processing on Photon OS-sig.pdf](https://gith
 - nvidia container toolkit
   ```
   # Since 1.14, spec file https://github.com/NVIDIA/libnvidia-container/blob/main/pkg/rpm/SPECS/libnvidia-container.spec
-  tdnf install -y curl gpg
-  curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | gpg --dearmor -o /etc/pki/rpm-gpg/nvidia-container-toolkit-keyring.gpg
-  curl -s -L https://nvidia.github.io/libnvidia-container/stable/rpm/nvidia-container-toolkit.repo > /etc/yum.repos.d/nvidia-container-toolkit.repo
-  tdnf makecache
-  tdnf install -y nvidia-container-toolkit
+  sudo tdnf install -y curl gpg
+  sudo curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dearmor -o /etc/pki/rpm-gpg/nvidia-container-toolkit-keyring.gpg
+  sudo curl -s -L https://nvidia.github.io/libnvidia-container/stable/rpm/nvidia-container-toolkit.repo |sudo tee /etc/yum.repos.d/nvidia-container-toolkit.repo
+  sudo tdnf makecache
+  sudo tdnf install -y nvidia-container-toolkit nvidia-docker2
+  sudo systemctl restart docker
   ```
 - ngc-cli
   ```
-  tdnf install -y unzip
+  sudo tdnf install -y unzip
   cd /usr/local/bin
-  curl -J -L -O https://ngc.nvidia.com/downloads/ngccli_cat_linux.zip
-  unzip ngccli_cat_linux.zip
-  chmod u+x ngc-cli/ngc
-  rm ngccli_cat_linux.zip ngc-cli.md5
-  echo "no-apikey\nascii\n" | ngc-cli/ngc config set
+  sudo curl -J -L -O https://ngc.nvidia.com/downloads/ngccli_cat_linux.zip
+  sudo unzip ngccli_cat_linux.zip
+  sudo chmod u+x ngc-cli/ngc
+  sudo rm ngccli_cat_linux.zip ngc-cli.md5
+  echo "no-apikey\nascii\n" | sudo ngc-cli/ngc config set
   ```
