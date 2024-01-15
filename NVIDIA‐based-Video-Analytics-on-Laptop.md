@@ -39,13 +39,13 @@ sudo make modules_install -j$(nproc)
 sudo make install -j$(nproc)
 
 sudo cp /usr/local/src/${tag}-microsoft-standard/vmlinux /mnt/c/Users/dcaso/
-
+exit
 ```
 
 Enable new kernel in .wslconfig.
 ```
 # in [wsl2]
-echo "kernel=C:\\Users\\dcaso\\vmlinux" >>"$env:userprofile\.wslconfig"
+echo "kernel=C:\\Users\\$env:username\\vmlinux" >>"$env:userprofile\.wslconfig"
 ```
 
 
