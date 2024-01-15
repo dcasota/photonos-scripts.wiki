@@ -175,3 +175,4 @@ deepstream-app -c configs/deepstream-app/source30_1080p_dec_infer-resnet_tiled_d
 - https://developer.nvidia.com/deepstream-sdk
 - https://github.com/PINTO0309/wsl2_linux_kernel_usbcam_enable_conf/tree/main
 - https://infohub.delltechnologies.com/p/nvidia-metropolis-and-deepstream-sdk-the-fast-lane-to-vision-ai-solutions/
+- https://developer.nvidia.com/video-encode-and-decode-gpu-support-matrix-new
