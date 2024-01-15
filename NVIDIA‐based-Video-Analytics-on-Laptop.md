@@ -1,11 +1,6 @@
 This recipe shows how to configure a Laptop for NVidia-based video-analytics.
 
 
-## Weblinks
-- https://www.nvidia.com/en-us/autonomous-machines/intelligent-video-analytics-platform/
-- https://developer.nvidia.com/deepstream-sdk
-
-
 ## Prerequisites
 - Laptop Lenovo Yoga Pro i9 with installed drivers (for NVIDIA RTX4070 GPU on Microsoft Windows 11
 - [Install Photon OS on WSL2](https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2) on the laptop
@@ -166,3 +161,11 @@ Insight the container, install additional prerequisites.
 ```
 /opt/nvidia/deepstream/deepstream# ./user_additional_install.sh
 ```
+
+
+
+## Used research weblinks
+- https://www.nvidia.com/en-us/autonomous-machines/intelligent-video-analytics-platform/
+- https://developer.nvidia.com/deepstream-sdk
+- https://github.com/PINTO0309/wsl2_linux_kernel_usbcam_enable_conf/tree/main
+- https://infohub.delltechnologies.com/p/nvidia-metropolis-and-deepstream-sdk-the-fast-lane-to-vision-ai-solutions/
