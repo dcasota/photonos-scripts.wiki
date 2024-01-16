@@ -78,6 +78,7 @@ Useful weblinks:
 - https://medium.com/@benjamin.botto/opengl-and-cuda-applications-in-docker-af0eece000f1
 - https://medium.com/@renaldaszioma/how-to-run-unity-rendering-on-amazon-cloud-or-without-monitor-699eed0ce963
 - https://stackoverflow.com/questions/69671382/how-to-run-chrome-in-xvfb-with-gpu-nvidia-supported
+- https://boygiandi.medium.com/ch%E1%BA%A1y-chrome-v%E1%BB%9Bi-gpu-tr%C3%AAn-instance-ec2-aws-69369d73235a
 
 Afaik, Photon OS does not include a xvfb package. The following recipe installs packages from Fedora repository.
 ```
