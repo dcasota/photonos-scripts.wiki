@@ -1,4 +1,4 @@
- See https://github.com/vmware/photon/issues/1532
+To make run various Nvidia tutorials directly on a user laptop, the idea came up to use Photon OS on WSL2. The initiative has been specified at https://github.com/vmware/photon/issues/1532. The following content is a url content copy.
 
 ### Is your feature request related to a problem? Please describe.
 
@@ -17,132 +17,250 @@ seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
 ### Describe alternatives you've considered
 
 Actually the following x86_64 quick'n'dirty recipe serves to install photon:latest as a (unmanaged) WSL2 distro.
-```
-# Open a Powershell Terminal (Administrator)
 
-dism /Online /Enable-Feature /All /FeatureName:Microsoft-Hyper-V # reboot
-dism /Online /Enable-Feature /All /FeatureName:Microsoft-Windows-Subsystem-Linux # reboot
-bcdedit /set hypervisorlaunchtype auto # reboot
+1) Import Photon OS docker container  
+    ```
+    # Open a Powershell Terminal (Administrator)
+    
+    dism /Online /Enable-Feature /All /FeatureName:Microsoft-Hyper-V # reboot
+    dism /Online /Enable-Feature /All /FeatureName:Microsoft-Windows-Subsystem-Linux # reboot
+    bcdedit /set hypervisorlaunchtype auto # reboot
+    
+    invoke-webrequest https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe -outfile "$env:userprofile\Docker Desktop Installer.exe"
+    $oprocess = start-process "$env:userprofile\Docker Desktop Installer.exe" -passthru
+    # reboot
+    
+    start-process "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe"
+    Start-Sleep 30
+    
+    docker pull photon:latest # docker pull photon release from https://hub.docker.com/_/photon/
+    docker run -it -d photon:latest # run container in background
+    
+    # get docker container id
+    $ID = (docker container list --format "{{json .}}" | convertfrom-json | where-object -Property image -eq "photon:latest" | select ID).ID
+    
+    docker export -o "$env:userprofile\photon.tar" $ID # docker export
+    docker container stop $ID # docker container stop and prune
+    docker container prune --force # docker container stop and prune
+    
+    # As option: uninstall Windows Docker Desktop here if unneeded.
+    
+    wsl --set-default-version 2 # set wsl version
+    wsl --import Ph5 "$env:userprofile" "$env:userprofile\photon.tar" # wsl import to a target directory e.g. $env:userprofile
+    wsl --set-default Ph5 # set wsl default
+    
+    # configure .wslconfig . If needed, change debugConsole=true
+    echo "[wsl2]">"$env:userprofile\.wslconfig"
+    echo "nestedVirtualization=true">>"$env:userprofile\.wslconfig"
+    echo "debugConsole=false">>"$env:userprofile\.wslconfig"
+    echo "localhostforwarding=true">>"$env:userprofile\.wslconfig"
+    echo "guiApplications = true # needed to start properly user-runtime-dir@0.service ">>"$env:userprofile\.wslconfig"
+    
+    # start and login as root
+    wsl -u root -e /bin/bash # Keep calm as it starts with "ERROR: UtilTranslatePathList". time settings will fix this.
+    ```
 
-invoke-webrequest https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe -outfile "$env:userprofile\Docker Desktop Installer.exe"
-$oprocess = start-process "$env:userprofile\Docker Desktop Installer.exe" -passthru
-# reboot
+2) With the first boot, configure the following steps.
+    ```
+    # https://forums.developer.nvidia.com/t/wsl2-libcuda-so-and-libcuda-so-1-should-be-symlink/236301
+    cd /usr/lib/wsl/lib
+    rm libcuda.so libcuda.so.1
+    ln -s libcuda.so.1.1 libcuda.so.1
+    ln -s libcuda.so.1 libcuda.so
+    ldconfig
+    
+    # This snippet solves the issue "ERROR: UtilTranslatePathList".
+    # ntpd does not work yet in WSL2 because systemd isn't the booted init system.
+    tdnf install -y ntp iptables tzdata
+    iptables -A INPUT -i eth0 -p udp --dport 123 -j ACCEPT
+    iptables-save >/etc/systemd/scripts/ip4save
+    ip6tables-save >/etc/systemd/scripts/ip6save
+    ZONEINFO="Europe/Zurich"
+    set $ZONEINFO timezone
+    ln -sf /usr/share/zoneinfo/$ZONEINFO /etc/localtime
+    ntpdate -u pool.ntp.org
+    hwclock --systohc --localtime
+    
+    # install dbus as prerequisite to use systemd on boot
+    tdnf install -y sudo dbus-user-session systemd-udev
+    
+    # this is a preparation to run Photon OS on WSL2 with a user. In addition, the user is used for docker rootless.
+    ROOTLESS_USER="localuser"
+    uid="524288"
+    useradd $ROOTLESS_USER --uid $uid -m -g users -G sudo,wheel
+    echo "$ROOTLESS_USER:$uid:65536" >> /etc/subuid # systemd-managed https://rootlesscontaine.rs/getting-started/common/subuid/
+    echo "$ROOTLESS_USER:$uid:65536" >> /etc/subgid
+    echo "kernel.unprivileged_userns_clone = 1" >> /etc/sysctl.d/50-rootless.conf
+    chmod 644 /etc/subuid /etc/subgid /etc/sysctl.d/50-rootless.conf
+    
+    mkdir -p /run/user/0 # seems a wsl2 bug
+    mkdir -p /run/user/$uid # seems a wsl2 bug
+    
+    # /etc/wsl.conf contains the configuration to run Photon OS on WSL2 and to boot as systemd. 
+    # In addition, to boot systemd it seems to be necessary to preserve the dhcp address as static ip with no new resolv.conf.
+    echo "[user]"> /etc/wsl.conf
+    echo "default = $ROOTLESS_USER">> /etc/wsl.conf
+    echo "">> /etc/wsl.conf
+    echo "[boot]">> /etc/wsl.conf
+    echo "systemd=true">> /etc/wsl.conf
+    echo "">> /etc/wsl.conf
+    echo "[network]">> /etc/wsl.conf
+    echo "generateResolvConf = false">> /etc/wsl.conf
+    
+    # install docker, also docker-rootless
+    tdnf install -y runc containerd shadow fuse slirp4netns libslirp docker docker-rootless usbutils pciutils
+    systemctl disable docker # disable docker first to not conflict with system services
+    
+    # preserve the dhcp address as static ip
+    IPADDRESS=`ifconfig -S | grep eth0 | awk '{print $2}'`
+    NAMESERVER=`cat /etc/resolv.conf | grep nameserver | awk '{print $2}'`
+    echo "[Match]"> /etc/systemd/network/10-static-en.network
+    echo "Name=eth0">> /etc/systemd/network/10-static-en.network
+    echo "[Network]">> /etc/systemd/network/10-static-en.network
+    echo "Address=$IPADDRESS">> /etc/systemd/network/10-static-en.network
+    echo "Gateway=$NAMESERVER">> /etc/systemd/network/10-static-en.network
+    echo "DNS=$NAMESERVER">> /etc/systemd/network/10-static-en.network
+    
+    # change password of localuser
+    passwd $ROOTLESS_USER
+    
+    exit
+    ```
 
-start-process "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe"
-Start-Sleep 30
+3) Shutdown Photon OS on WSL2, restart and login as localuser. Configure docker.
+    ```
+    wsl --shutdown
+    wsl -u localuser -e /bin/bash
+    ```
+  
+    Start ntpd and docker.
+    ```
+    sudo systemctl list-jobs # should be empty. no queued jobs
+    sudo systemctl enable ntpd
+    sudo systemctl start ntpd
+    sudo systemctl enable docker
+    sudo systemctl start docker
+    
+    sudo docker run -it hello-world # check docker functionality
+    ```
 
-docker pull photon:latest # docker pull photon release from https://hub.docker.com/_/photon/
-docker run -it -d photon:latest # run container in background
+4) Recompile kernel
+    By default, usb video is not enabled. Hence, the first step is to recompile the kernel by using the kernel template e.g. [this](https://github.com/vmware/photon/files/13945737/config-ubuntu22.04.txt). It has been adopted from Ubuntu and works for Photon OS.
+    Change the windows username variable winusername.
+    ```
+    tag="5.15.137.3"
+    tagname=linux-msft-wsl-${tag}
+    winusername="dcaso" # c:\users\yourwindowsusername
+    
+    sudo tdnf install -y git ncurses-devel openssl-devel bc build-essential unzip
+    cd /usr/local/src
+    sudo git clone --depth 1 -b ${tagname} https://github.com/microsoft/WSL2-Linux-Kernel.git ${tag}-microsoft-standard
+    cd ${tag}-microsoft-standard
+    sudo cp /proc/config.gz config.gz
+    sudo gunzip config.gz
+    
+    export TERM=linux
+    # sudo mv config .config
+    # Configure kernel by `sudo make menuconfig` or use the kernel template
+    curl -J -L -O https://github.com/vmware/photon/files/13945737/config-ubuntu22.04.txt
+    mv config-ubuntu22.04.txt .config
+    sudo chmod 777 .config
+    
+    sudo make clean
+    sudo make -j$(nproc) KCONFIG_CONFIG=.config
+    sudo make modules_install -j$(nproc)
+    sudo make install -j$(nproc)
+    
+    sudo cp /usr/local/src/${tag}-microsoft-standard/vmlinux /mnt/c/Users/$winusername/
+    exit
+    ```
 
-# get docker container id
-$ID = (docker container list --format "{{json .}}" | convertfrom-json | where-object -Property image -eq "photon:latest" | select ID).ID
+5) Make use of the new kernel in .wslconfig.
+    ```
+    # in [wsl2]
+    echo "kernel=C:\\Users\\$env:username\\vmlinux" >>"$env:userprofile\.wslconfig"
+    ```
+    
+    Open a Powershell Terminal (Administrator) .
+    ```
+    wsl -u localuser -e /bin/bash
+    ```
+    
+    Check the date of the kernel.
+    ```
+    uname -a
+    Linux yourcomputer 5.15.137.3-microsoft-standard-WSL2+ #2 SMP Mon Jan 15 20:56:55 CET 2024 x86_64 GNU/Linux
+    
+    exit
+    ```
 
-docker export -o "$env:userprofile\photon.tar" $ID # docker export
-docker container stop $ID # docker container stop and prune
-docker container prune --force # docker container stop and prune
+6) Install and configure usbip to redirect and use usb devices in wsl2.
+    ```
+    # update wsl
+    wsl --update
+    
+    # installation of usbipd
+    winget install usbipd --force
+    # this seems to be necessary for the usbip client tool
+    winget install --interactive --exact dorssel.usbipd-win
+    
+    # close Powershell Terminal (Administrator)
+    
+    # In Docker Desktop > Settings > Resources > WSL integration > Enable integration with additional distros: Ph5 > Apply & restart, if needed,
+    
+    # reopen Powershell Terminal (Administrator)
+    
+    # find busid
+    PS C:\Users\youruser> usbipd list
+    Connected:
+    BUSID  VID:PID    DEVICE                                                        STATE
+    2-4    04f2:b7c1  Integrated Camera, Integrated IR Camera, APP Mode             Not shared
+    2-10   8087:0033  Intel(R) Wireless Bluetooth(R)                                Not shared
+    3-2    0bda:8153  Realtek USB GbE Family Controller                             Not shared
+    4-1    046d:c046  USB-Eingabegerät                                              Not shared
+    4-3    046d:c316  USB-Eingabegerät                                              Not shared
+    
+    Persisted:
+    GUID                                  DEVICE
+    
+    # bind the preferred device by busid
+    usbipd bind -b 2-4
+    
+    # start wsl and exit to background
+    wsl -u localuser -e /bin/bash
+    # enter exit
+    
+    # attach
+    usbipd attach --wsl -b 2-4
+    
+    # enter wsl again
+    wsl -u localuser -e /bin/bash
+    
+    # install utils
+    sudo tdnf install -y usbutils
+    
+    localuser [ /mnt/c/Users/youruser ]# lsusb
+    Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+    Bus 001 Device 002: ID 04f2:b7c1 Chicony Electronics Co., Ltd Integrated Camera
+    Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+    
+    # video0 must be present
+    ls /dev/video0
+    ```
 
-# As option: uninstall Windows Docker Desktop here if unneeded.
-
-wsl --set-default-version 2 # set wsl version
-wsl --import Ph5 "$env:userprofile" "$env:userprofile\photon.tar" # wsl import to a target directory e.g. $env:userprofile
-wsl --set-default Ph5 # set wsl default
-
-# configure .wslconfig . If needed, change debugConsole=true
-echo "[wsl2]">"$env:userprofile\.wslconfig"
-echo "nestedVirtualization=true">>"$env:userprofile\.wslconfig"
-echo "debugConsole=false">>"$env:userprofile\.wslconfig"
-echo "localhostforwarding=true">>"$env:userprofile\.wslconfig"
-echo "guiApplications = true # needed to start properly user-runtime-dir@0.service ">>"$env:userprofile\.wslconfig"
-
-# start and login as root
-wsl -u root -e /bin/bash # Keep calm as it starts with "ERROR: UtilTranslatePathList". time settings will fix this.
-```
-
-With the first boot, configure the following steps.
-```
-# https://forums.developer.nvidia.com/t/wsl2-libcuda-so-and-libcuda-so-1-should-be-symlink/236301
-cd /usr/lib/wsl/lib
-rm libcuda.so libcuda.so.1
-ln -s libcuda.so.1.1 libcuda.so.1
-ln -s libcuda.so.1 libcuda.so
-ldconfig
-
-# This snippet solves the issue "ERROR: UtilTranslatePathList".
-# ntpd does not work yet in WSL2 because systemd isn't the booted init system.
-tdnf install -y ntp iptables tzdata
-iptables -A INPUT -i eth0 -p udp --dport 123 -j ACCEPT
-iptables-save >/etc/systemd/scripts/ip4save
-ip6tables-save >/etc/systemd/scripts/ip6save
-ZONEINFO="Europe/Zurich"
-set $ZONEINFO timezone
-ln -sf /usr/share/zoneinfo/$ZONEINFO /etc/localtime
-ntpdate -u pool.ntp.org
-hwclock --systohc --localtime
-
-# install dbus as prerequisite to use systemd on boot
-tdnf install -y sudo dbus-user-session systemd-udev
-
-# this is a preparation to run Photon OS on WSL2 with a user. In addition, the user is used for docker rootless.
-ROOTLESS_USER="localuser"
-uid="524288"
-useradd $ROOTLESS_USER --uid $uid -m -g users -G sudo,wheel
-echo "$ROOTLESS_USER:$uid:65536" >> /etc/subuid # systemd-managed https://rootlesscontaine.rs/getting-started/common/subuid/
-echo "$ROOTLESS_USER:$uid:65536" >> /etc/subgid
-echo "kernel.unprivileged_userns_clone = 1" >> /etc/sysctl.d/50-rootless.conf
-chmod 644 /etc/subuid /etc/subgid /etc/sysctl.d/50-rootless.conf
-
-mkdir -p /run/user/0 # seems a wsl2 bug
-mkdir -p /run/user/$uid # seems a wsl2 bug
-
-# /etc/wsl.conf contains the configuration to run Photon OS on WSL2 and to boot as systemd. 
-# In addition, to boot systemd it seems to be necessary to preserve the dhcp address as static ip with no new resolv.conf.
-echo "[user]"> /etc/wsl.conf
-echo "default = $ROOTLESS_USER">> /etc/wsl.conf
-echo "">> /etc/wsl.conf
-echo "[boot]">> /etc/wsl.conf
-echo "systemd=true">> /etc/wsl.conf
-echo "">> /etc/wsl.conf
-echo "[network]">> /etc/wsl.conf
-echo "generateResolvConf = false">> /etc/wsl.conf
-
-# install docker, also docker-rootless
-tdnf install -y runc containerd shadow fuse slirp4netns libslirp docker docker-rootless usbutils pciutils
-systemctl disable docker # disable docker first to not conflict with system services
-
-# preserve the dhcp address as static ip
-IPADDRESS=`ifconfig -S | grep eth0 | awk '{print $2}'`
-NAMESERVER=`cat /etc/resolv.conf | grep nameserver | awk '{print $2}'`
-echo "[Match]"> /etc/systemd/network/10-static-en.network
-echo "Name=eth0">> /etc/systemd/network/10-static-en.network
-echo "[Network]">> /etc/systemd/network/10-static-en.network
-echo "Address=$IPADDRESS">> /etc/systemd/network/10-static-en.network
-echo "Gateway=$NAMESERVER">> /etc/systemd/network/10-static-en.network
-echo "DNS=$NAMESERVER">> /etc/systemd/network/10-static-en.network
-
-# change password of localuser
-passwd $ROOTLESS_USER
-
-exit
-```
-
-Shutdown Photon OS on WSL2, restart and login as localuser.
-```
-wsl --shutdown
-wsl -u localuser -e /bin/bash
-```
-
-start ntpd and docker.
-```
-sudo systemctl list-jobs # should be empty. no queued jobs
-sudo systemctl enable ntpd
-sudo systemctl start ntpd
-sudo systemctl enable docker
-sudo systemctl start docker
-
-sudo docker run -it hello-world # check docker functionality
-```
-
-
+7) Install video 4 linux.
+    ```
+    sudo tdnf install -y git meson build-essential which clang doxygen cmake libgssglue json-c systemd-devel libjpeg-turbo libjpeg-turbo-devel libgudev alsa-lib alsa-lib-devel alsa-utils json-c-devel libgssglue-devel libXcursor-devel libXi-devel libXinerama-devel libXrandr-devel ninja-build
+    sudo tdnf install -y gstreamer gstreamer-devel gstreamer-plugins-base gstreamer-plugins-base-devel libtiff libtiff-devel lttng-tools lttng-ust lttng-ust-devel libglvnd-devel libglvnd-opengl mesa
+    git clone https://github.com/gjasny/v4l-utils.git
+    cd v4l-utils
+    
+    sudo meson setup build/ # sudo meson build/ --reconfigure
+    sudo ninja -C build/
+    sudo ninja -C build/ install
+    cd ./build/utils/v4l2-ctl
+    sudo ./v4l2-ctl --all
+    ```
 
 ### Additional context
 
