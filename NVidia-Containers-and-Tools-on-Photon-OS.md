@@ -1,6 +1,6 @@
 
 
-## NVIDIA Isaac ROS
+## Isaac ROS
 
 To make run Nvidia Isaac ROS, first prepare on Photon OS on WSL2 as described in https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2.
 Then use the code snippets below.
@@ -47,7 +47,7 @@ cd isaac_ros_common/
 ./scripts/run_dev.sh
 ```
 
-## vulkansdk
+## Vulkansdk
 See Nvidia VulkanSDK https://developer.nvidia.com/vulkan.
 
 ```
