@@ -77,6 +77,7 @@ To make run GPU supported in docker container for 3D rendering, the nvidia conta
 Useful weblinks:
 - https://medium.com/@benjamin.botto/opengl-and-cuda-applications-in-docker-af0eece000f1
 - https://medium.com/@renaldaszioma/how-to-run-unity-rendering-on-amazon-cloud-or-without-monitor-699eed0ce963
+- https://stackoverflow.com/questions/69671382/how-to-run-chrome-in-xvfb-with-gpu-nvidia-supported
 
 Afaik, Photon OS does not include a xvfb package. The following recipe installs packages from Fedora repository.
 ```
