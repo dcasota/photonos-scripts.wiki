@@ -146,11 +146,14 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
 
 4) Recompile kernel
     By default, usb video is not enabled. Hence, the first step is to recompile the kernel by using the kernel template e.g. [this](https://github.com/dcasota/photonos-scripts/files/13948054/config-ubuntu22.04.txt). It has been adopted from Ubuntu and works for Photon OS.
-    Change the windows username variable winusername.
     ```
     tag="5.15.137.3"
     tagname=linux-msft-wsl-${tag}
-    winusername="dcaso" # c:\users\yourwindowsusername
+
+    # extract winusername from /mnt/c/Users/winusername
+    winusername=`ls -t -d /mnt/c/Users/*/.wslconfig`
+    winusername="${winusername/'/mnt/c/Users/'/""}"
+    winusername="${winusername/'/.wslconfig'/""}"
     
     sudo tdnf install -y git ncurses-devel openssl-devel bc build-essential unzip
     cd /usr/local/src
