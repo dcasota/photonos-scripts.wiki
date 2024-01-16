@@ -145,7 +145,7 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     ```
 
 4) Recompile kernel
-    By default, usb video is not enabled. Hence, the first step is to recompile the kernel by using the kernel template e.g. [this](https://github.com/vmware/photon/files/13945737/config-ubuntu22.04.txt). It has been adopted from Ubuntu and works for Photon OS.
+    By default, usb video is not enabled. Hence, the first step is to recompile the kernel by using the kernel template e.g. [this](https://github.com/dcasota/photonos-scripts/files/13948054/config-ubuntu22.04.txt). It has been adopted from Ubuntu and works for Photon OS.
     Change the windows username variable winusername.
     ```
     tag="5.15.137.3"
@@ -261,6 +261,8 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     cd ./build/utils/v4l2-ctl
     sudo ./v4l2-ctl --all
     ```
+    You should get a similar [sample output](https://github.com/dcasota/photonos-scripts/files/13948048/v4l2-ctl.output.txt).
+
 
 ### Additional context
 
