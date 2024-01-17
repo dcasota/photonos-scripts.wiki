@@ -230,8 +230,7 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     usbipd bind -b 2-4
     
     # start wsl and exit to background
-    wsl -u localuser -e /bin/bash
-    # enter exit
+    wsl -u localuser -e /bin/bash -c "echo 'wsl running in background..';exit"
     
     # attach
     usbipd attach --wsl -b 2-4
