@@ -155,7 +155,7 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     winusername="${winusername/'/mnt/c/Users/'/""}"
     winusername="${winusername/'/.wslconfig'/""}"
     
-    sudo tdnf install -y git ncurses-devel openssl-devel bc build-essential unzip
+    sudo tdnf install -y git ncurses-devel openssl-devel bc build-essential unzip elfutils-devel
     cd /usr/local/src
     sudo git clone --depth 1 -b ${tagname} https://github.com/microsoft/WSL2-Linux-Kernel.git ${tag}-microsoft-standard
     cd ${tag}-microsoft-standard
