@@ -98,3 +98,57 @@ sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/xorg-x11-server/1.20.
 /bin/Xvfb --help
 ```
 
+
+## Triton Inference server
+See https://github.com/triton-inference-server/server.
+
+Accordingly to https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/customization_guide/build.html#building-without-docker, you can make build triton.
+```
+sudo tdnf install -y python3-pip
+sudo pip3 install requests
+# todo /usr/local/lib/docker/cli-plugins/docker-buildx
+git clone https://github.com/triton-inference-server/server
+cd server
+sudo ./build.py -v --enable-all
+```
+
+
+```
+# Step 1: Create the example model repository
+git clone -b r23.12 https://github.com/triton-inference-server/server.git
+cd server/docs/examples
+sudo ./fetch_models.sh
+
+# Step 2: Launch triton from the NGC Triton container
+docker run --gpus=1 --rm --net=host -v ${PWD}/model_repository:/models nvcr.io/nvidia/tritonserver:23.12-py3 tritonserver --model-repository=/models
+
+# Step 3: Sending an Inference Request
+# In a separate console, launch the image_client example from the NGC Triton SDK container
+docker run -it --rm --net=host nvcr.io/nvidia/tritonserver:23.12-py3-sdk
+/workspace/install/bin/image_client -m densenet_onnx -c 3 -s INCEPTION /workspace/images/mug.jpg
+
+# Inference should return the following
+Image '/workspace/images/mug.jpg':
+    15.346230 (504) = COFFEE MUG
+    13.224326 (968) = CUP
+    10.422965 (505) = COFFEEPOT
+```
+
+
+
+## deepstream-yolo3-gige application
+See https://github.com/NVIDIA-AI-IOT/deepstream-yolo3-gige-apps
+The application idea can be extended into many applications, such as the highway trafic follow monitoring, industrial production line for quality control, supermarket safety control, etc.
+The application takes advantages of Nvidia DeepStream-5.1 SDK on the Yolo3 Object Detection Libraries - no training is needed but can be added as well.
+
+```
+sudo tdnf install -y meson glib-devel libxml2-devel libusb-devel gobject-introspection-devel gtk3-devel gstreamer-devel gstreamer-plugins-base-devel
+git clone https://github.com/AravisProject/aravis
+cd aravis
+sudo meson build # sudo meson build --reconfigure
+cd build
+sudo ninja
+sudo ninja install
+
+
+```
