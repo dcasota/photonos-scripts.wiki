@@ -165,8 +165,8 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     export TERM=linux
     # sudo mv config .config
     # Configure kernel by `sudo make menuconfig` or use the kernel template
-    curl -J -L -O https://github.com/dcasota/photonos-scripts/files/13948054/config-ubuntu22.04.txt
-    mv config-ubuntu22.04.txt .config
+    sudo curl -J -L -O https://github.com/dcasota/photonos-scripts/files/13948054/config-ubuntu22.04.txt
+    sudo mv config-ubuntu22.04.txt .config
     sudo chmod 777 .config
     
     sudo make clean
