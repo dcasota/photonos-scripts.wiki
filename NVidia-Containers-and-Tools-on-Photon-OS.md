@@ -106,6 +106,7 @@ Accordingly to https://docs.nvidia.com/deeplearning/triton-inference-server/user
 ```
 sudo tdnf install -y python3-pip
 sudo pip3 install requests
+sudo pip3 install psutil
 # todo /usr/local/lib/docker/cli-plugins/docker-buildx
 git clone https://github.com/triton-inference-server/server
 cd server
