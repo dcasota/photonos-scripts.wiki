@@ -178,11 +178,11 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     exit
     ```
 
-5) Shutdown wsl2 and make use of the new kernel in .wslconfig.
+5) Shutdown wsl and make use of the new kernel in .wslconfig.
     ```
     wsl --shutdown
     # wait a few seconds
-    # add vmlinux location to [wsl2]
+    # add vmlinux location to [wsl2] section in .wslconfig
     echo "kernel=C:\\Users\\$env:username\\vmlinux" >>"$env:userprofile\.wslconfig"
     ```
     
