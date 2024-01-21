@@ -113,6 +113,8 @@ cd server
 sudo ./build.py -v --enable-all
 
 # TODO / UNFINISHED
+# ./build.py stops with nvcc error : 'cicc' died due to signal 9 (Kill signal)
+# https://github.com/microsoft/onnxruntime/issues/18579
 ```
 
 This sample is with docker container.
