@@ -102,7 +102,7 @@ sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/xorg-x11-server/1.20.
 ## Triton Inference server
 See https://github.com/triton-inference-server/server.
 
-Accordingly to https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/customization_guide/build.html#building-without-docker, you can make build triton.
+Accordingly to https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/customization_guide/build.html#building-without-docker, you can make build triton without docker container.
 ```
 sudo tdnf install -y python3-pip
 sudo pip3 install requests
@@ -110,9 +110,11 @@ sudo pip3 install requests
 git clone https://github.com/triton-inference-server/server
 cd server
 sudo ./build.py -v --enable-all
+
+# TODO / UNFINISHED
 ```
 
-
+This sample is with docker container.
 ```
 # Step 1: Create the example model repository
 git clone -b r23.12 https://github.com/triton-inference-server/server.git
@@ -150,5 +152,5 @@ cd build
 sudo ninja
 sudo ninja install
 
-
+# TODO / UNFINISHED
 ```
