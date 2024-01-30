@@ -402,5 +402,5 @@ How to use Photon OS kernel instead of cbl mariner as default ? (and not only th
   rm "$env:userprofile\.wslconfig"
   rm "$env:userprofile\vmlinux"
   rm "$env:userprofile\photon.tar"
-  # rem "$env:userprofile/.ssh/known_hosts"
+  # rm "$env:userprofile/.ssh/known_hosts"
   ```
