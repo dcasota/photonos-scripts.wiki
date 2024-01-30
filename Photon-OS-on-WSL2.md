@@ -127,20 +127,83 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     exit
     ```
 
-3) Shutdown Photon OS on WSL2, restart and login as localuser. Configure docker.
+3) Shutdown Photon OS on WSL2, restart and login as localuser. 
     ```
     wsl --shutdown
     wsl -u localuser -e /bin/bash
     ```
   
-    Start ntpd and docker.
+    Configure Photon OS system.
     ```
-    sudo systemctl list-jobs # should be empty. no queued jobs
-    sudo systemctl enable ntpd
-    sudo systemctl start ntpd
-    sudo systemctl enable docker
-    sudo systemctl start docker
+    sudo cat <<EOFInstall | sudo tee $HOME/install.sh
+
+    # remove oot password expiration
+    chage -m 0 root
     
+    # configure iptables, ntp, ssh and VMware vCenter Converter
+    
+    # delete all of the rules in the INPUT,FORWARD and OUTPUT chain
+    iptables -F INPUT
+    iptables -F FORWARD
+    iptables -F OUTPUT
+    
+    # set default in the INPUT,FORWARD and OUTPUT chain
+    iptables -P INPUT ACCEPT
+    iptables -P FORWARD ACCEPT
+    iptables -P OUTPUT ACCEPT
+    
+    # ntp
+    iptables -A INPUT -i eth0 -p udp --dport 123 -j ACCEPT
+    # dns
+    iptables -A INPUT -i eth0 -p udp --dport 53 -j ACCEPT
+    # ping
+    iptables -A INPUT -i eth0 -p icmp -j ACCEPT
+    # ssh and https
+    iptables -A INPUT -i eth0 -p tcp --dport 22 -j ACCEPT
+    iptables -A INPUT -i eth0 -p tcp --dport 443 -j ACCEPT
+    # VMware vCenter Converter source Windows machine
+    iptables -A INPUT -i eth0 -p udp --dport 137 -j ACCEPT
+    iptables -A INPUT -i eth0 -p udp --dport 138 -j ACCEPT
+    iptables -A INPUT -i eth0 -p tcp --dport 139 -j ACCEPT
+    iptables -A INPUT -i eth0 -p tcp --dport 9089 -j ACCEPT
+    iptables -A INPUT -i eth0 -p tcp --dport 445 -j ACCEPT
+    # VMware vCenter Converter connectivity
+    iptables -A INPUT -i eth0 -p tcp --dport 902 -j ACCEPT
+    #
+    iptables-save >/etc/systemd/scripts/ip4save
+    
+    # enable daemons
+    systemctl enable ntpd.service
+    systemctl restart ntpd
+    systemctl enable docker.socket
+    systemctl enable docker
+    systemctl restart docker
+    systemctl enable containerd.service
+    systemctl restart containerd
+    systemctl enable debug-shell.service
+    systemctl restart debug-shell
+    
+    # install and configure openssh
+    tdnf remove -y openssh openssh-server openssh-clients
+    rm -r -f /etc/ssh
+    sleep 5
+    tdnf install -y openssh
+    sleep 5
+    sed -i "s/#PermitRootLogin no/PermitRootLogin yes/" /etc/ssh/sshd_config
+    sed -i "s/#PermitRootLogin yes/PermitRootLogin yes/" /etc/ssh/sshd_config
+    sed -i "s/PermitRootLogin no/PermitRootLogin yes/" /etc/ssh/sshd_config
+    sed -i "s/#PasswordAuthentication no/PasswordAuthentication yes/" /etc/ssh/sshd_config
+    sed -i "s/#PasswordAuthentication yes/PasswordAuthentication yes/" /etc/ssh/sshd_config
+    sed -i "s/PasswordAuthentication no/PasswordAuthentication yes/" /etc/ssh/sshd_config
+    sed -i "s/#LoginGraceTime/LoginGraceTime/" /etc/ssh/sshd_config
+    sed -i "s/#Port /Port /" /etc/ssh/sshd_config
+    sed -i "s/#ListenAddress 0.0.0.0/ListenAddress 0.0.0.0/" /etc/ssh/sshd_config
+    systemctl restart sshd
+    EOFInstall
+    
+    sudo chmod a+x $HOME/install.sh
+    sudo /bin/bash $HOME/install.sh
+        
     sudo docker run -it hello-world # check docker functionality
     ```
 
