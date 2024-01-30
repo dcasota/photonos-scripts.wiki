@@ -141,8 +141,12 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     ```
     sudo cat <<EOFInstall | sudo tee $HOME/install.sh
 
-    # remove oot password expiration
+    # remove root password expiration
     chage -m 0 root
+
+    # add localuser to visudo
+    export localuser=`whoami`
+    echo "$localuser ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
     
     # configure iptables, ntp, ssh and VMware vCenter Converter
     
