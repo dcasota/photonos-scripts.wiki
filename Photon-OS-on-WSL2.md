@@ -131,6 +131,9 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
 3) Shutdown Photon OS on WSL2, restart and login as localuser. 
     ```
     wsl --shutdown
+    ```
+    Boot, and login as localuser.
+    ```
     wsl -u localuser -e /bin/bash
     ```
   
@@ -201,7 +204,10 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     sed -i "s/#ListenAddress 0.0.0.0/ListenAddress 0.0.0.0/" /etc/ssh/sshd_config
     systemctl restart sshd
     EOFInstall
+    ```
     
+    Run the install script.
+    ```
     sudo chmod a+x $HOME/install.sh
     sudo /bin/bash $HOME/install.sh
         
