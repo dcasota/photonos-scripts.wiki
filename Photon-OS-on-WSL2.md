@@ -53,9 +53,9 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     echo "[wsl2]">"$env:userprofile\.wslconfig"
     echo "nestedVirtualization=true">>"$env:userprofile\.wslconfig"
     echo "guiApplications = true # needed to start properly user-runtime-dir@0.service ">>"$env:userprofile\.wslconfig"
-    echo "debugConsole=false">>"$env:userprofile\.wslconfig"
-    echo "localhostforwarding=false">>"$env:userprofile\.wslconfig"
+    echo "localhostforwarding=false">>"$env:userprofile\.wslconfig" # make path /mnt/c/... visible
     echo "networkingMode=NAT">>"$env:userprofile\.wslconfig"
+    echo "debugConsole=false">>"$env:userprofile\.wslconfig"
     
     # start and login as root
     wsl -u root -e /bin/bash # Keep calm as it starts with "ERROR: UtilTranslatePathList". time settings will fix this.
