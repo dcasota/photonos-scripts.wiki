@@ -86,7 +86,11 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     tdnf install -y sudo dbus-user-session systemd-udev
     
     # this is a preparation to run Photon OS on WSL2 with a user. In addition, the user is used for docker rootless.
-    ROOTLESS_USER="localuser"
+    # extract winusername from /mnt/c/Users/winusername
+    ROOTLESS_USER=`ls -t -d /mnt/c/Users/*/.wslconfig`
+    ROOTLESS_USER="${ROOTLESS_USER/'/mnt/c/Users/'/""}"
+    ROOTLESS_USER="${ROOTLESS_USER/'/.wslconfig'/""}"
+
     uid="524288"
     useradd $ROOTLESS_USER --uid $uid -m -g users -G sudo,wheel
     echo "$ROOTLESS_USER:$uid:65536" >> /etc/subuid # systemd-managed https://rootlesscontaine.rs/getting-started/common/subuid/
