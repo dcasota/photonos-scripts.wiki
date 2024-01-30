@@ -38,7 +38,7 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     
     # get docker container id
     $ID = (docker container list --format "{{json .}}" | convertfrom-json | where-object -Property image -eq "photon:latest" | select ID).ID
-    if [ $ID != "" ]; then
+    if ( $ID -ne "" ); then
     docker export -o "$env:userprofile\photon.tar" $ID # docker export
     docker container stop $ID # docker container stop and prune
     docker container prune --force # docker container stop and prune
