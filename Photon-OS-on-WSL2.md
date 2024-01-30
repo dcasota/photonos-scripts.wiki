@@ -38,9 +38,9 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     
     # get docker container id
     $ID = (docker container list --format "{{json .}}" | convertfrom-json | where-object -Property image -eq "photon:latest" | select ID).ID
-    if ( $ID -ne "" )
+    if ( $ID -eq "" )
     {
-      read -p "Error occurred."
+      echo "Error occurred."
       pause
     }
     else
