@@ -87,10 +87,7 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
 
     # remove root password expiration
     chage -m 0 root
-
-    # add ROOTLESS_USE to visudo
-    echo "$ROOTLESS_USER ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
-    
+   
     # this is a preparation to run Photon OS on WSL2 with a user. In addition, the user is used for docker rootless.
     # extract winusername from /mnt/c/Users/winusername
     ROOTLESS_USER=`ls -t -d /mnt/c/Users/*/.wslconfig`
@@ -106,6 +103,10 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     
     mkdir -p /run/user/0 # seems a wsl2 bug
     mkdir -p /run/user/$uid # seems a wsl2 bug
+
+    chage -m 0 $ROOTLESS_USER
+    # add ROOTLESS_USE to visudo
+    echo "$ROOTLESS_USER ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
     
     # /etc/wsl.conf contains the configuration to run Photon OS on WSL2 and to boot as systemd. 
     # In addition, to boot systemd it seems to be necessary to preserve the dhcp address as static ip with no new resolv.conf.
