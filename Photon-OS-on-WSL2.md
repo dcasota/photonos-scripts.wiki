@@ -84,6 +84,12 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     
     # install dbus as prerequisite to use systemd on boot
     tdnf install -y sudo dbus-user-session systemd-udev
+
+    # remove root password expiration
+    chage -m 0 root
+
+    # add ROOTLESS_USE to visudo
+    echo "$ROOTLESS_USER ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
     
     # this is a preparation to run Photon OS on WSL2 with a user. In addition, the user is used for docker rootless.
     # extract winusername from /mnt/c/Users/winusername
@@ -144,13 +150,6 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     Configure Photon OS system.
     ```
     sudo cat <<EOFInstall | sudo tee $HOME/install.sh
-
-    # remove root password expiration
-    chage -m 0 root
-
-    # add localuser to visudo
-    export localuser=`whoami`
-    echo "\$localuser ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
     
     # configure iptables, ntp, ssh and VMware vCenter Converter
     
