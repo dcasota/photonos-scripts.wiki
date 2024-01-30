@@ -146,7 +146,7 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
 
     # add localuser to visudo
     export localuser=`whoami`
-    echo "$localuser ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+    echo "\$localuser ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
     
     # configure iptables, ntp, ssh and VMware vCenter Converter
     
