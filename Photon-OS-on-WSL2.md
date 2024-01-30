@@ -38,7 +38,8 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     
     # get docker container id
     $ID = (docker container list --format "{{json .}}" | convertfrom-json | where-object -Property image -eq "photon:latest" | select ID).ID
-    if ( $ID -ne "" ); then
+    if ( $ID -ne "" )
+    {
     docker export -o "$env:userprofile\photon.tar" $ID # docker export
     docker container stop $ID # docker container stop and prune
     docker container prune --force # docker container stop and prune
@@ -59,7 +60,7 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     
     # start and login as root
     wsl -u root -e /bin/bash # Keep calm as it starts with "ERROR: UtilTranslatePathList". time settings will fix this.
-    endif
+    }
     ```
 
 2) With the first boot, configure the following steps.
