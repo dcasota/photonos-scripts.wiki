@@ -25,10 +25,6 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     bcdedit /set hypervisorlaunchtype auto
     # reboot
     ```
-    After the reboot, open a Powershell Terminal (Administrator).
-    ```
-    wsl --install
-    ```
 
 2) Install Docker Desktop to make use of it importing Photon OS docker in WSL2
     ```
