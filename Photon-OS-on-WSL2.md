@@ -44,17 +44,9 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     
     # get docker container id
     $ID = (docker container list --format "{{json .}}" | convertfrom-json | where-object -Property image -eq "photon:latest" | select ID).ID
-    if ( $ID -eq "" )
-    {
-      echo "Error occurred."
-      pause
-    }
-    else
-    {
-      docker export -o "$env:userprofile\photon.tar" $ID # docker export
-      docker container stop $ID # docker container stop and prune
-      docker container prune --force # docker container stop and prune
-    }
+    docker export -o "$env:userprofile\photon.tar" $ID # docker export
+    docker container stop $ID # docker container stop and prune
+    docker container prune --force # docker container stop and prune
     ```
 
 4) Import Photon OS docker container and configure as WSL2 distro
