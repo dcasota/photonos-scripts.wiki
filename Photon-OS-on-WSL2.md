@@ -107,44 +107,6 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     ln -s libcuda.so.1 libcuda.so
     ldconfig
     
-    # Configure iptables
-    tdnf install -y iptables
-    systemctl enable iptables
- 
-    # delete all of the rules in the INPUT,FORWARD and OUTPUT chain
-    iptables -F INPUT
-    iptables -F FORWARD
-    iptables -F OUTPUT
-    
-    # set default in the INPUT,FORWARD and OUTPUT chain
-    iptables -P INPUT DROP
-    iptables -P FORWARD DROP
-    iptables -P OUTPUT DROP
-    
-    # ntp
-    iptables -A INPUT -i eth0 -p udp --dport 123 -j ACCEPT
-    # dns
-    iptables -A INPUT -i eth0 -p udp --dport 53 -j ACCEPT
-    # dhcp
-    iptables -A INPUT -i eth0 -p udp --dport 67 -j ACCEPT
-
-    # ping
-    iptables -A INPUT -i eth0 -p icmp -j ACCEPT
-    # ssh and https
-    iptables -A INPUT -i eth0 -p tcp --dport 22 -j ACCEPT
-    iptables -A INPUT -i eth0 -p tcp --dport 443 -j ACCEPT
-    # VMware vCenter Converter source Windows machine
-    iptables -A INPUT -i eth0 -p udp --dport 137 -j ACCEPT
-    iptables -A INPUT -i eth0 -p udp --dport 138 -j ACCEPT
-    iptables -A INPUT -i eth0 -p tcp --dport 139 -j ACCEPT
-    iptables -A INPUT -i eth0 -p tcp --dport 9089 -j ACCEPT
-    iptables -A INPUT -i eth0 -p tcp --dport 445 -j ACCEPT
-    # VMware vCenter Converter connectivity
-    iptables -A INPUT -i eth0 -p tcp --dport 902 -j ACCEPT
-
-    iptables-save >/etc/systemd/scripts/ip4save
-    ip6tables-save >/etc/systemd/scripts/ip6save
-
 
     # This snippet solves the issue "ERROR: UtilTranslatePathList".
     # ntpd does not work yet in WSL2 because systemd isn't the booted init system but ntpdate can be triggered at this time.
@@ -229,6 +191,44 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     systemctl restart containerd
     systemctl enable debug-shell.service
     systemctl restart debug-shell
+
+    # Configure iptables
+    tdnf install -y iptables
+    systemctl enable iptables
+ 
+    # delete all of the rules in the INPUT,FORWARD and OUTPUT chain
+    iptables -F INPUT
+    iptables -F FORWARD
+    iptables -F OUTPUT
+    
+    # set default in the INPUT,FORWARD and OUTPUT chain
+    iptables -P INPUT DROP
+    iptables -P FORWARD DROP
+    iptables -P OUTPUT DROP
+    
+    # ntp
+    iptables -A INPUT -i eth0 -p udp --dport 123 -j ACCEPT
+    # dns
+    iptables -A INPUT -i eth0 -p udp --dport 53 -j ACCEPT
+    # dhcp
+    iptables -A INPUT -i eth0 -p udp --dport 67 -j ACCEPT
+
+    # ping
+    iptables -A INPUT -i eth0 -p icmp -j ACCEPT
+    # ssh and https
+    iptables -A INPUT -i eth0 -p tcp --dport 22 -j ACCEPT
+    iptables -A INPUT -i eth0 -p tcp --dport 443 -j ACCEPT
+    # VMware vCenter Converter source Windows machine
+    iptables -A INPUT -i eth0 -p udp --dport 137 -j ACCEPT
+    iptables -A INPUT -i eth0 -p udp --dport 138 -j ACCEPT
+    iptables -A INPUT -i eth0 -p tcp --dport 139 -j ACCEPT
+    iptables -A INPUT -i eth0 -p tcp --dport 9089 -j ACCEPT
+    iptables -A INPUT -i eth0 -p tcp --dport 445 -j ACCEPT
+    # VMware vCenter Converter connectivity
+    iptables -A INPUT -i eth0 -p tcp --dport 902 -j ACCEPT
+
+    iptables-save >/etc/systemd/scripts/ip4save
+    ip6tables-save >/etc/systemd/scripts/ip6save
     
     # install and configure openssh
     tdnf remove -y openssh openssh-server openssh-clients
