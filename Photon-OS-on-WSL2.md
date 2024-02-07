@@ -87,7 +87,7 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     echo "hostAddressLoopback = true">>"$targetdirectory\.wslconfig"
 
     # start and login as root
-    wsl -u root -e /bin/bash # Keep calm as it starts with "ERROR: UtilTranslatePathList". time settings will fix this.
+    wsl -d $distroname -u root -e /bin/bash # Keep calm as it starts with "ERROR: UtilTranslatePathList". time settings will fix this.
     ```
 
 5) With the first boot, configure the following steps.
@@ -208,11 +208,11 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
 
 6) Shutdown Photon OS on WSL2, restart and login as localuser. 
     ```
-    wsl --shutdown
+    wsl -d $distroname --shutdown
     ```
     Boot, and login as <ROOTLESS_USER>.
     ```
-    wsl -u <ROOTLESS_USER> -e /bin/bash
+    wsl -d $distroname -u <ROOTLESS_USER> -e /bin/bash
     ```
   
     Configure Photon OS system.
@@ -294,7 +294,7 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
 
 8) Shutdown wsl and make use of the new kernel in .wslconfig.
     ```
-    wsl --shutdown
+    wsl -d $distroname --shutdown
     # wait a few seconds
     # add vmlinux location to [wsl2] section in .wslconfig
     echo "kernel=C:\\Users\\$env:username\\vmlinux" >>"$env:userprofile\.wslconfig"
@@ -302,7 +302,7 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     
     Open a Powershell Terminal (Administrator) .
     ```
-    wsl -u localuser -e /bin/bash
+    wsl -d $distroname -u <ROOTLESS_USER> -e /bin/bash
     ```
     
     Check the date of the kernel.
@@ -346,13 +346,13 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     usbipd bind -b 2-4
     
     # start wsl and exit to background
-    wsl -u <ROOTLESS_USER> -e /bin/bash -c "echo 'wsl running in background..';exit"
+    wsl -d $distroname -u <ROOTLESS_USER> -e /bin/bash -c "echo 'wsl running in background..';exit"
     
     # attach
     usbipd attach --wsl -b 2-4
     
     # enter wsl again
-    wsl -u <ROOTLESS_USER> -e /bin/bash
+    wsl -d $distroname -u <ROOTLESS_USER> -e /bin/bash
     
     # install utils
     sudo tdnf install -y usbutils
@@ -392,7 +392,7 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
 
 - Login as localuser.
   ```
-  wsl -u localuser -e /bin/bash
+  wsl -d $distroname -u localuser -e /bin/bash
   ```
 
 - Finish rootless setup.
