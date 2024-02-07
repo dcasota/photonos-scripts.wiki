@@ -111,9 +111,9 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     ln -s libcuda.so.1 libcuda.so
     ldconfig
     
-    # This snippet solves the issue "ERROR: UtilTranslatePathList".
-    # ntpd does not work yet in WSL2 because systemd isn't the booted init system.
-    tdnf install -y ntp iptables tzdata
+    # Configure iptables
+    tdnf install -y iptables
+    systemctl enable iptables
  
     # delete all of the rules in the INPUT,FORWARD and OUTPUT chain
     iptables -F INPUT
@@ -149,6 +149,10 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     iptables-save >/etc/systemd/scripts/ip4save
     ip6tables-save >/etc/systemd/scripts/ip6save
 
+
+    # This snippet solves the issue "ERROR: UtilTranslatePathList".
+    # ntpd does not work yet in WSL2 because systemd isn't the booted init system but ntpdate can be triggered at this time.
+    tdnf install -y ntp tzdata
     ZONEINFO="Europe/Zurich"
     set $ZONEINFO timezone
     ln -sf /usr/share/zoneinfo/$ZONEINFO /etc/localtime
