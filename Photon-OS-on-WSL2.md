@@ -62,7 +62,7 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     $distroname="Ph5"
     $targetdirectory="$env:userprofile\$distroname"
     
-    wsl --set-default-version 2 # set wsl version
+    # wsl --set-default-version 2 # set wsl version
     wsl --import $distroname $targetdirectory "$env:userprofile\photon.tar" # wsl import to a target directory
     # wsl --set-default $distroname # set wsl default
     
