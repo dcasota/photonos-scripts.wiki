@@ -12,24 +12,33 @@ Please, consider support for Photon OS on WSL2 managed (install/remove/update/mo
 
 ### Describe the solution you'd like
 
-seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hypervisor optimized, WSL2, generic]
+Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hypervisor optimized, WSL2, generic]
 
 ### Describe alternatives you've considered
 
-Actually the following x86_64 quick'n'dirty recipe serves to install photon:latest as a (unmanaged) WSL2 distro.
-
-1) Import Photon OS docker container  
+1) Ensure WSL2 is installed and configured. Here a recipe to accomplish the installation.
     ```
-    # Open a Powershell Terminal (Administrator)
-    
-    dism /Online /Enable-Feature /All /FeatureName:Microsoft-Hyper-V # reboot
-    dism /Online /Enable-Feature /All /FeatureName:Microsoft-Windows-Subsystem-Linux # reboot
-    bcdedit /set hypervisorlaunchtype auto # reboot
-    
+    # Open a Powershell Terminal (Administrator) 
+    dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart
+    # dism /Online /Enable-Feature /All /FeatureName:Microsoft-Hyper-V /norestart
+    dism /Online /Enable-Feature /All /FeatureName:Microsoft-Windows-Subsystem-Linux
+    bcdedit /set hypervisorlaunchtype auto
+    # reboot
+    ```
+    After the reboot, open a Powershell Terminal (Administrator).
+    ```
+    wsl --install
+    ```
+
+2) Install Docker Desktop to make use of it importing Photon OS docker in WSL2
+    ```
     invoke-webrequest https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe -outfile "$env:userprofile\Docker Desktop Installer.exe"
     $oprocess = start-process "$env:userprofile\Docker Desktop Installer.exe" -passthru
     # reboot
-    
+    ```
+
+3) Prepare Photon OS docker container 
+    ```    
     start-process "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe"
     Start-Sleep 30
     
@@ -45,29 +54,47 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     }
     else
     {
-    docker export -o "$env:userprofile\photon.tar" $ID # docker export
-    docker container stop $ID # docker container stop and prune
-    docker container prune --force # docker container stop and prune
-    
-    # As option: uninstall Windows Docker Desktop here if unneeded.
+      docker export -o "$env:userprofile\photon.tar" $ID # docker export
+      docker container stop $ID # docker container stop and prune
+      docker container prune --force # docker container stop and prune
+    }
+    ```
+
+4) Import Photon OS docker container and configure as WSL2 distro
+    ```
+    $distroname="Ph5"
+    $targetdirectory="$env:userprofile\$distroname"
     
     wsl --set-default-version 2 # set wsl version
-    wsl --import Ph5 "$env:userprofile" "$env:userprofile\photon.tar" # wsl import to a target directory e.g. $env:userprofile
-    wsl --set-default Ph5 # set wsl default
+    wsl --import $distroname $targetdirectory "$env:userprofile\photon.tar" # wsl import to a target directory
+    # wsl --set-default $distroname # set wsl default
     
     # configure .wslconfig . If needed, change debugConsole=true
-    echo "[wsl2]">"$env:userprofile\.wslconfig"
-    echo "nestedVirtualization=true">>"$env:userprofile\.wslconfig"
-    echo "guiApplications = true # needed to start properly user-runtime-dir@0.service ">>"$env:userprofile\.wslconfig"
-    echo "localhostforwarding=true">>"$env:userprofile\.wslconfig" # make path /mnt/c/... visible
-    echo "networkingMode=NAT">>"$env:userprofile\.wslconfig"
-    echo "debugConsole=false">>"$env:userprofile\.wslconfig"
-    }
+    echo "[wsl2]">"$targetdirectory\.wslconfig"
+    echo "# Enable nested virtualization">>"$targetdirectory\.wslconfig"
+    echo "nestedVirtualization=true">>"$targetdirectory\.wslconfig"
+    echo "# networking mode">>"$targetdirectory\.wslconfig"
+    echo "# networkingMode=NAT">>"$targetdirectory\.wslconfig"
+    echo "networkingMode = mirrored">>"$targetdirectory\.wslconfig"
+    echo "# Turn on default connection to bind WSL 2 localhost to Windows localhost">>"$targetdirectory\.wslconfig"
+    echo "localhostforwarding=true">>"$targetdirectory\.wslconfig"
+    echo "# turn off idle timeout">>"$targetdirectory\.wslconfig"
+    echo "vmIdleTimeout = -1">>"$targetdirectory\.wslconfig"
+    echo "# needed to start properly user-runtime-dir@0.service">>"$targetdirectory\.wslconfig"
+    echo "guiApplications = true">>"$targetdirectory\.wslconfig"
+    echo "# debug console" >>"$targetdirectory\.wslconfig"
+    echo "debugConsole=false">>"$targetdirectory\.wslconfig"
+    echo "# Enable experimental features">>"$targetdirectory\.wslconfig"
+    echo "[experimental]">>"$targetdirectory\.wslconfig"
+    echo "firewall = false">>"$targetdirectory\.wslconfig"
+    echo "# use host external Address for host-wsl addressing">>"$targetdirectory\.wslconfig"
+    echo "hostAddressLoopback = true">>"$targetdirectory\.wslconfig"
+
     # start and login as root
     wsl -u root -e /bin/bash # Keep calm as it starts with "ERROR: UtilTranslatePathList". time settings will fix this.
     ```
 
-2) With the first boot, configure the following steps.
+5) With the first boot, configure the following steps.
     ```
     # this is a preparation to run Photon OS on WSL2 with a user. In addition, the user is used for docker rootless.
     # Change here
@@ -87,9 +114,41 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     # This snippet solves the issue "ERROR: UtilTranslatePathList".
     # ntpd does not work yet in WSL2 because systemd isn't the booted init system.
     tdnf install -y ntp iptables tzdata
+ 
+    # delete all of the rules in the INPUT,FORWARD and OUTPUT chain
+    iptables -F INPUT
+    iptables -F FORWARD
+    iptables -F OUTPUT
+    
+    # set default in the INPUT,FORWARD and OUTPUT chain
+    iptables -P INPUT DROP
+    iptables -P FORWARD DROP
+    iptables -P OUTPUT DROP
+    
+    # ntp
     iptables -A INPUT -i eth0 -p udp --dport 123 -j ACCEPT
+    # dns
+    iptables -A INPUT -i eth0 -p udp --dport 53 -j ACCEPT
+    # dhcp
+    iptables -A INPUT -i eth0 -p udp --dport 67 -j ACCEPT
+
+    # ping
+    iptables -A INPUT -i eth0 -p icmp -j ACCEPT
+    # ssh and https
+    iptables -A INPUT -i eth0 -p tcp --dport 22 -j ACCEPT
+    iptables -A INPUT -i eth0 -p tcp --dport 443 -j ACCEPT
+    # VMware vCenter Converter source Windows machine
+    iptables -A INPUT -i eth0 -p udp --dport 137 -j ACCEPT
+    iptables -A INPUT -i eth0 -p udp --dport 138 -j ACCEPT
+    iptables -A INPUT -i eth0 -p tcp --dport 139 -j ACCEPT
+    iptables -A INPUT -i eth0 -p tcp --dport 9089 -j ACCEPT
+    iptables -A INPUT -i eth0 -p tcp --dport 445 -j ACCEPT
+    # VMware vCenter Converter connectivity
+    iptables -A INPUT -i eth0 -p tcp --dport 902 -j ACCEPT
+
     iptables-save >/etc/systemd/scripts/ip4save
     ip6tables-save >/etc/systemd/scripts/ip6save
+
     ZONEINFO="Europe/Zurich"
     set $ZONEINFO timezone
     ln -sf /usr/share/zoneinfo/$ZONEINFO /etc/localtime
@@ -132,14 +191,14 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     systemctl disable docker # disable docker first to not conflict with system services
     
     # preserve the dhcp address as static ip
-    IPADDRESS=`ifconfig -S | grep eth0 | awk '{print $2}'`
-    NAMESERVER=`cat /etc/resolv.conf | grep nameserver | awk '{print $2}'`
-    echo "[Match]"> /etc/systemd/network/10-static-en.network
-    echo "Name=eth0">> /etc/systemd/network/10-static-en.network
-    echo "[Network]">> /etc/systemd/network/10-static-en.network
-    echo "Address=$IPADDRESS">> /etc/systemd/network/10-static-en.network
-    echo "Gateway=$NAMESERVER">> /etc/systemd/network/10-static-en.network
-    echo "DNS=$NAMESERVER">> /etc/systemd/network/10-static-en.network
+    # IPADDRESS=`ifconfig -S | grep eth0 | awk '{print $2}'`
+    # NAMESERVER=`cat /etc/resolv.conf | grep nameserver | awk '{print $2}'`
+    # echo "[Match]"> /etc/systemd/network/10-static-en.network
+    # echo "Name=eth0">> /etc/systemd/network/10-static-en.network
+    # echo "[Network]">> /etc/systemd/network/10-static-en.network
+    # echo "Address=$IPADDRESS">> /etc/systemd/network/10-static-en.network
+    # echo "Gateway=$NAMESERVER">> /etc/systemd/network/10-static-en.network
+    # echo "DNS=$NAMESERVER">> /etc/systemd/network/10-static-en.network
     
     # change password of localuser
     passwd $ROOTLESS_USER
@@ -147,51 +206,19 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     exit
     ```
 
-3) Shutdown Photon OS on WSL2, restart and login as localuser. 
+6) Shutdown Photon OS on WSL2, restart and login as localuser. 
     ```
     wsl --shutdown
     ```
-    Boot, and login as localuser.
+    Boot, and login as <ROOTLESS_USER>.
     ```
-    wsl -u localuser -e /bin/bash
+    wsl -u <ROOTLESS_USER> -e /bin/bash
     ```
   
     Configure Photon OS system.
     ```
     sudo cat <<EOFInstall | sudo tee $HOME/install.sh
-    
-    # configure iptables, ntp, ssh and VMware vCenter Converter
-    
-    # delete all of the rules in the INPUT,FORWARD and OUTPUT chain
-    iptables -F INPUT
-    iptables -F FORWARD
-    iptables -F OUTPUT
-    
-    # set default in the INPUT,FORWARD and OUTPUT chain
-    iptables -P INPUT ACCEPT
-    iptables -P FORWARD ACCEPT
-    iptables -P OUTPUT ACCEPT
-    
-    # ntp
-    iptables -A INPUT -i eth0 -p udp --dport 123 -j ACCEPT
-    # dns
-    iptables -A INPUT -i eth0 -p udp --dport 53 -j ACCEPT
-    # ping
-    iptables -A INPUT -i eth0 -p icmp -j ACCEPT
-    # ssh and https
-    iptables -A INPUT -i eth0 -p tcp --dport 22 -j ACCEPT
-    iptables -A INPUT -i eth0 -p tcp --dport 443 -j ACCEPT
-    # VMware vCenter Converter source Windows machine
-    iptables -A INPUT -i eth0 -p udp --dport 137 -j ACCEPT
-    iptables -A INPUT -i eth0 -p udp --dport 138 -j ACCEPT
-    iptables -A INPUT -i eth0 -p tcp --dport 139 -j ACCEPT
-    iptables -A INPUT -i eth0 -p tcp --dport 9089 -j ACCEPT
-    iptables -A INPUT -i eth0 -p tcp --dport 445 -j ACCEPT
-    # VMware vCenter Converter connectivity
-    iptables -A INPUT -i eth0 -p tcp --dport 902 -j ACCEPT
-    #
-    iptables-save >/etc/systemd/scripts/ip4save
-    
+     
     # enable daemons
     systemctl enable ntpd.service
     systemctl restart ntpd
@@ -230,16 +257,17 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     sudo docker run -it hello-world # check docker functionality
     ```
 
-4) Recompile kernel
+7) Recompile kernel
     By default, usb video is not enabled. Hence, the first step is to recompile the kernel by using the kernel template e.g. [this](https://github.com/dcasota/photonos-scripts/files/13948054/config-ubuntu22.04.txt). It has been adopted from Ubuntu and works for Photon OS.
     ```
+    # change here
     tag="5.15.137.3"
     tagname=linux-msft-wsl-${tag}
-
+    username="dcaso"
     # extract winusername from /mnt/c/Users/winusername
-    winusername=`ls -t -d /mnt/c/Users/*/.wslconfig`
-    winusername="${winusername/'/mnt/c/Users/'/""}"
-    winusername="${winusername/'/.wslconfig'/""}"
+    # winusername=`ls -t -d /mnt/c/Users/*/.wslconfig`
+    # winusername="${winusername/'/mnt/c/Users/'/""}"
+    # winusername="${winusername/'/.wslconfig'/""}"
     
     sudo tdnf install -y git ncurses-devel openssl-devel bc build-essential unzip elfutils-devel
     cd /usr/local/src
@@ -264,7 +292,7 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     exit
     ```
 
-5) Shutdown wsl and make use of the new kernel in .wslconfig.
+8) Shutdown wsl and make use of the new kernel in .wslconfig.
     ```
     wsl --shutdown
     # wait a few seconds
@@ -285,7 +313,7 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     exit
     ```
 
-6) Install and configure usbip to redirect and use usb devices in wsl2.
+9) Install and configure usbip to redirect and use usb devices in wsl2.
     ```
     # update wsl
     wsl --update
@@ -318,13 +346,13 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     usbipd bind -b 2-4
     
     # start wsl and exit to background
-    wsl -u localuser -e /bin/bash -c "echo 'wsl running in background..';exit"
+    wsl -u <ROOTLESS_USER> -e /bin/bash -c "echo 'wsl running in background..';exit"
     
     # attach
     usbipd attach --wsl -b 2-4
     
     # enter wsl again
-    wsl -u localuser -e /bin/bash
+    wsl -u <ROOTLESS_USER> -e /bin/bash
     
     # install utils
     sudo tdnf install -y usbutils
@@ -338,7 +366,7 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
     ls /dev/video0
     ```
 
-7) Install video 4 linux.
+10) Install video 4 linux.
     ```
     sudo tdnf install -y git meson build-essential which clang doxygen cmake libgssglue json-c systemd-devel libjpeg-turbo libjpeg-turbo-devel libgudev alsa-lib alsa-lib-devel alsa-utils json-c-devel libgssglue-devel libXcursor-devel libXi-devel libXinerama-devel libXrandr-devel ninja-build
     sudo tdnf install -y gstreamer gstreamer-devel gstreamer-plugins-base gstreamer-plugins-base-devel libtiff libtiff-devel lttng-tools lttng-ust lttng-ust-devel libglvnd-devel libglvnd-opengl mesa
@@ -409,10 +437,10 @@ How to use Photon OS kernel instead of cbl mariner as default ? (and not only th
 
   Run the following powershell commands.
   ```
-  wsl --shutdown
-  wsl --unregister Ph5
-  rm "$env:userprofile\.wslconfig"
-  rm "$env:userprofile\vmlinux"
-  rm "$env:userprofile\photon.tar"
-  # rm "$env:userprofile/.ssh/known_hosts"
+  wsl -d $distroname --shutdown
+  wsl --unregister $distroname
+  rm "$targetdirectory\.wslconfig"
+  rm "$targetdirectory\vmlinux"
+  rm "$targetdirectory\photon.tar"
+  # rm "$targetdirectory/.ssh/known_hosts"
   ```
