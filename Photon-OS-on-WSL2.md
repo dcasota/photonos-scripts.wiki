@@ -69,6 +69,14 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
 
 2) With the first boot, configure the following steps.
     ```
+    # this is a preparation to run Photon OS on WSL2 with a user. In addition, the user is used for docker rootless.
+    # Change here
+    ROOTLESS_USER="dcaso"
+    # extract winusername from /mnt/c/Users/winusername. Does not work properly in any constellation.
+    # ROOTLESS_USER=`ls -t -d /mnt/c/Users/*/.wslconfig`
+    # ROOTLESS_USER="${ROOTLESS_USER/'/mnt/c/Users/'/""}"
+    # ROOTLESS_USER="${ROOTLESS_USER/'/.wslconfig'/""}"
+
     # https://forums.developer.nvidia.com/t/wsl2-libcuda-so-and-libcuda-so-1-should-be-symlink/236301
     cd /usr/lib/wsl/lib
     rm libcuda.so libcuda.so.1
@@ -93,12 +101,6 @@ Actually the following x86_64 quick'n'dirty recipe serves to install photon:late
 
     # remove root password expiration
     chage -m 0 root
-   
-    # this is a preparation to run Photon OS on WSL2 with a user. In addition, the user is used for docker rootless.
-    # extract winusername from /mnt/c/Users/winusername
-    ROOTLESS_USER=`ls -t -d /mnt/c/Users/*/.wslconfig`
-    ROOTLESS_USER="${ROOTLESS_USER/'/mnt/c/Users/'/""}"
-    ROOTLESS_USER="${ROOTLESS_USER/'/.wslconfig'/""}"
 
     uid="524288"
     useradd $ROOTLESS_USER --uid $uid -m -g users -G sudo,wheel
