@@ -30,11 +30,12 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     ```
     invoke-webrequest https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe -outfile "$env:userprofile\downloads\Docker Desktop Installer.exe"
     $oprocess = start-process "$env:userprofile\downloads\Docker Desktop Installer.exe" -passthru
-    # reboot
     ```
 
 3) Prepare Photon OS docker container 
-    ```    
+
+    ```
+    # Open a new Powershell Terminal (Administrator) 
     start-process "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe"
     Start-Sleep 30
     
