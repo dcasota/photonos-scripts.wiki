@@ -21,15 +21,15 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     # Open a Powershell Terminal (Administrator) 
     dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart
     # dism /Online /Enable-Feature /All /FeatureName:Microsoft-Hyper-V /norestart
-    dism /Online /Enable-Feature /All /FeatureName:Microsoft-Windows-Subsystem-Linux
+    dism /Online /Enable-Feature /All /FeatureName:Microsoft-Windows-Subsystem-Linux /norestart
     bcdedit /set hypervisorlaunchtype auto
     # reboot
     ```
 
 2) Install Docker Desktop to make use of it importing Photon OS docker in WSL2
     ```
-    invoke-webrequest https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe -outfile "$env:userprofile\Docker Desktop Installer.exe"
-    $oprocess = start-process "$env:userprofile\Docker Desktop Installer.exe" -passthru
+    invoke-webrequest https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe -outfile "$env:userprofile\downloads\Docker Desktop Installer.exe"
+    $oprocess = start-process "$env:userprofile\downloads\Docker Desktop Installer.exe" -passthru
     # reboot
     ```
 
