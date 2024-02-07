@@ -72,11 +72,6 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     echo "guiApplications = true">>"$targetdirectory\.wslconfig"
     echo "# debug console" >>"$targetdirectory\.wslconfig"
     echo "debugConsole=false">>"$targetdirectory\.wslconfig"
-    echo "# Enable experimental features">>"$targetdirectory\.wslconfig"
-    echo "[experimental]">>"$targetdirectory\.wslconfig"
-    echo "firewall = false">>"$targetdirectory\.wslconfig"
-    echo "# use host external Address for host-wsl addressing">>"$targetdirectory\.wslconfig"
-    echo "hostAddressLoopback = true">>"$targetdirectory\.wslconfig"
 
     # start and login as root
     wsl -d $distroname -u root -e /bin/bash # Keep calm as it starts with "ERROR: UtilTranslatePathList". time settings will fix this.
