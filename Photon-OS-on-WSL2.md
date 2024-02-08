@@ -16,7 +16,9 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
 
 ### Describe alternatives you've considered
 
-1) Ensure WSL2 is installed and configured. Here a recipe to accomplish the installation.
+Here a recipe to accomplish the installation and configuration.
+
+1) Ensure WSL2 is installed and configured. 
     ```
     # Open a Powershell Terminal (Administrator) 
     # see https://learn.microsoft.com/en-us/windows/wsl/install-manual#step-1---enable-the-windows-subsystem-for-linux
