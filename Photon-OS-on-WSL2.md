@@ -163,7 +163,7 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     exit
     ```
 
-6) Shutdown Photon OS on WSL2, restart and login as localuser. 
+6) Shutdown Photon OS on WSL2. 
     ```
     wsl -d $distroname --shutdown
     ```
