@@ -253,7 +253,7 @@ Here a recipe to accomplish the installation and configuration.
     sudo make modules_install -j$(nproc)
     sudo make install -j$(nproc)
     
-    sudo cp /usr/local/src/${tag}-microsoft-standard/vmlinux /mnt/c/Users/$winusername/$distroname
+    cp /usr/local/src/${tag}-microsoft-standard/vmlinux /mnt/c/Users/$winusername/$distroname/vmlinux
     exit
     ```
 
