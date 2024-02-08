@@ -144,15 +144,16 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     systemctl disable docker # disable docker first to not conflict with system services
     
     # preserve the dhcp address as static ip
-    # IPADDRESS=`ifconfig -S | grep eth0 | awk '{print $2}'`
-    # NAMESERVER=`cat /etc/resolv.conf | grep nameserver | awk '{print $2}'`
-    # echo "[Match]"> /etc/systemd/network/10-static-en.network
-    # echo "Name=eth0">> /etc/systemd/network/10-static-en.network
-    # echo "[Network]">> /etc/systemd/network/10-static-en.network
-    # echo "Address=$IPADDRESS">> /etc/systemd/network/10-static-en.network
-    # echo "Gateway=$NAMESERVER">> /etc/systemd/network/10-static-en.network
-    # echo "DNS=$NAMESERVER">> /etc/systemd/network/10-static-en.network
-    
+    IPADDRESS=`ifconfig -S | grep eth0 | awk '{print $2}'`
+    NAMESERVER=`cat /etc/resolv.conf | grep nameserver | awk '{print $2}'`
+    echo "[Match]"> /etc/systemd/network/10-static-en.network
+    echo "Name=eth0">> /etc/systemd/network/10-static-en.network
+    echo "[Network]">> /etc/systemd/network/10-static-en.network
+    echo "Address=$IPADDRESS">> /etc/systemd/network/10-static-en.network
+    echo "Gateway=$NAMESERVER">> /etc/systemd/network/10-static-en.network
+    echo "DNS=$NAMESERVER">> /etc/systemd/network/10-static-en.network
+    chmod 644 /etc/systemd/network/10-static-en.network
+
     # change password of localuser
     passwd $ROOTLESS_USER
     
