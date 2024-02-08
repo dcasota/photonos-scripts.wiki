@@ -19,9 +19,11 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
 1) Ensure WSL2 is installed and configured. Here a recipe to accomplish the installation.
     ```
     # Open a Powershell Terminal (Administrator) 
-    dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart
-    # dism /Online /Enable-Feature /All /FeatureName:Microsoft-Hyper-V /norestart
+    # see https://learn.microsoft.com/en-us/windows/wsl/install-manual#step-1---enable-the-windows-subsystem-for-linux
     dism /Online /Enable-Feature /All /FeatureName:Microsoft-Windows-Subsystem-Linux /norestart
+    # see https://learn.microsoft.com/en-us/windows/wsl/install-manual#step-3---enable-virtual-machine-feature
+    dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart
+    # dism /Online /Enable-Feature /All /FeatureName:Microsoft-Hyper-V /norestart # not necessary accordingly to prerequisites
     bcdedit /set hypervisorlaunchtype auto
     # reboot
     ```
@@ -54,7 +56,7 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     $distroname="Ph5"
     $targetdirectory="$env:userprofile\$distroname"
     
-    # wsl --set-default-version 2 # set wsl version
+    wsl --set-default-version 2 # set wsl version
     wsl --import $distroname $targetdirectory "$env:userprofile\photon.tar" # wsl import to a target directory
     # wsl --set-default $distroname # set wsl default
     
