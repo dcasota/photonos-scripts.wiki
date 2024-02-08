@@ -222,13 +222,11 @@ Here a recipe to accomplish the installation and configuration.
     By default, usb video is not enabled. Hence, the first step is to recompile the kernel by using the kernel template e.g. [this](https://github.com/dcasota/photonos-scripts/files/13948054/config-ubuntu22.04.txt). It has been adopted from Ubuntu and works for Photon OS.
     ```
     # change here
+    username="dcaso"
+    $distroname="Ph5"
+
     tag="5.15.137.3"
     tagname=linux-msft-wsl-${tag}
-    username="dcaso"
-    # extract winusername from /mnt/c/Users/winusername
-    # winusername=`ls -t -d /mnt/c/Users/*/.wslconfig`
-    # winusername="${winusername/'/mnt/c/Users/'/""}"
-    # winusername="${winusername/'/.wslconfig'/""}"
     
     sudo tdnf install -y git ncurses-devel openssl-devel bc build-essential unzip elfutils-devel
     cd /usr/local/src
@@ -249,7 +247,7 @@ Here a recipe to accomplish the installation and configuration.
     sudo make modules_install -j$(nproc)
     sudo make install -j$(nproc)
     
-    sudo cp /usr/local/src/${tag}-microsoft-standard/vmlinux /mnt/c/Users/$winusername/
+    sudo cp /usr/local/src/${tag}-microsoft-standard/vmlinux /mnt/c/Users/$winusername/$distroname
     exit
     ```
 
@@ -258,7 +256,7 @@ Here a recipe to accomplish the installation and configuration.
     wsl -d $distroname --shutdown
     # wait a few seconds
     # add vmlinux location to [wsl2] section in .wslconfig
-    echo "kernel=C:\\Users\\$env:username\\vmlinux" >>"$env:userprofile\.wslconfig"
+    echo "kernel=C:\\Users\\$env:username\\$distroname\\vmlinux" >>"$env:userprofile\$distroname\.wslconfig"
     ```
     
     Boot and login.
