@@ -174,7 +174,7 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     wsl -d $distroname -u $ROOTLESS_USER -e /bin/bash
     ```
   
-    Configure Photon OS system.
+7)  Option 1: Configure Photon OS system to make use of docker and ssh.
     ```
     sudo cat <<EOFInstall | sudo tee $HOME/install.sh
      
@@ -189,9 +189,41 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     systemctl enable debug-shell.service
     systemctl restart debug-shell
 
+    # install and configure openssh
+    tdnf remove -y openssh openssh-server openssh-clients
+    rm -r -f /etc/ssh
+    sleep 5
+    tdnf install -y openssh
+    sleep 5
+    sed -i "s/#PermitRootLogin no/PermitRootLogin yes/" /etc/ssh/sshd_config
+    sed -i "s/#PermitRootLogin yes/PermitRootLogin yes/" /etc/ssh/sshd_config
+    sed -i "s/PermitRootLogin no/PermitRootLogin yes/" /etc/ssh/sshd_config
+    sed -i "s/#PasswordAuthentication no/PasswordAuthentication yes/" /etc/ssh/sshd_config
+    sed -i "s/#PasswordAuthentication yes/PasswordAuthentication yes/" /etc/ssh/sshd_config
+    sed -i "s/PasswordAuthentication no/PasswordAuthentication yes/" /etc/ssh/sshd_config
+    sed -i "s/#LoginGraceTime/LoginGraceTime/" /etc/ssh/sshd_config
+    sed -i "s/#Port /Port /" /etc/ssh/sshd_config
+    sed -i "s/#ListenAddress 0.0.0.0/ListenAddress 0.0.0.0/" /etc/ssh/sshd_config
+    systemctl restart sshd
+    EOFInstall
+    ```
+    
+    Run the install script.
+    ```
+    sudo chmod a+x $HOME/install.sh
+    sudo /bin/bash $HOME/install.sh
+        
+    sudo docker run -it hello-world # check docker functionality
+    ```
+
+8)  Option 2: Configure Photon OS iptables.
+    ```
+    sudo cat <<EOFInstall2 | sudo tee $HOME/install2.sh
+     
     # Configure iptables
     tdnf install -y iptables
     systemctl enable iptables
+    systemctl restart iptables
  
     # delete all of the rules in the INPUT,FORWARD and OUTPUT chain
     iptables -F INPUT
@@ -226,35 +258,16 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
 
     iptables-save >/etc/systemd/scripts/ip4save
     ip6tables-save >/etc/systemd/scripts/ip6save
-    
-    # install and configure openssh
-    tdnf remove -y openssh openssh-server openssh-clients
-    rm -r -f /etc/ssh
-    sleep 5
-    tdnf install -y openssh
-    sleep 5
-    sed -i "s/#PermitRootLogin no/PermitRootLogin yes/" /etc/ssh/sshd_config
-    sed -i "s/#PermitRootLogin yes/PermitRootLogin yes/" /etc/ssh/sshd_config
-    sed -i "s/PermitRootLogin no/PermitRootLogin yes/" /etc/ssh/sshd_config
-    sed -i "s/#PasswordAuthentication no/PasswordAuthentication yes/" /etc/ssh/sshd_config
-    sed -i "s/#PasswordAuthentication yes/PasswordAuthentication yes/" /etc/ssh/sshd_config
-    sed -i "s/PasswordAuthentication no/PasswordAuthentication yes/" /etc/ssh/sshd_config
-    sed -i "s/#LoginGraceTime/LoginGraceTime/" /etc/ssh/sshd_config
-    sed -i "s/#Port /Port /" /etc/ssh/sshd_config
-    sed -i "s/#ListenAddress 0.0.0.0/ListenAddress 0.0.0.0/" /etc/ssh/sshd_config
-    systemctl restart sshd
-    EOFInstall
+    EOFInstall2
     ```
     
     Run the install script.
     ```
-    sudo chmod a+x $HOME/install.sh
-    sudo /bin/bash $HOME/install.sh
-        
-    sudo docker run -it hello-world # check docker functionality
+    sudo chmod a+x $HOME/install2.sh
+    sudo /bin/bash $HOME/install2.sh
     ```
 
-7) Recompile kernel
+9) Option3: Recompile kernel to make use of usb video connectivity.
     By default, usb video is not enabled. Hence, the first step is to recompile the kernel by using the kernel template e.g. [this](https://github.com/dcasota/photonos-scripts/files/13948054/config-ubuntu22.04.txt). It has been adopted from Ubuntu and works for Photon OS.
     ```
     # change here
@@ -289,7 +302,7 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     exit
     ```
 
-8) Shutdown wsl and make use of the new kernel in .wslconfig.
+    Shutdown wsl and make use of the new kernel in .wslconfig.
     ```
     wsl -d $distroname --shutdown
     # wait a few seconds
@@ -310,7 +323,7 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     exit
     ```
 
-9) Install and configure usbip to redirect and use usb devices in wsl2.
+    Install and configure usbip to redirect and use usb devices in wsl2.
     ```
     # update wsl
     wsl --update
@@ -363,7 +376,7 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     ls /dev/video0
     ```
 
-10) Install video 4 linux.
+    Option: Install video 4 linux.
     ```
     sudo tdnf install -y git meson build-essential which clang doxygen cmake libgssglue json-c systemd-devel libjpeg-turbo libjpeg-turbo-devel libgudev alsa-lib alsa-lib-devel alsa-utils json-c-devel libgssglue-devel libXcursor-devel libXi-devel libXinerama-devel libXrandr-devel ninja-build
     sudo tdnf install -y gstreamer gstreamer-devel gstreamer-plugins-base gstreamer-plugins-base-devel libtiff libtiff-devel lttng-tools lttng-ust lttng-ust-devel libglvnd-devel libglvnd-opengl mesa
