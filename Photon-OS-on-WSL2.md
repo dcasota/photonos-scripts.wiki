@@ -1,4 +1,4 @@
-To make run various Nvidia tutorials directly on a user laptop, the idea came up to use Photon OS on WSL2. The initiative has been specified at https://github.com/vmware/photon/issues/1532. The following content is a url content copy.
+To make run various Nvidia tutorials directly on a user laptop, the idea came up to use Photon OS on WSL2. The initiative has been specified at https://github.com/vmware/photon/issues/1532. The following content is an extended version.
 
 ### Is your feature request related to a problem? Please describe.
 
