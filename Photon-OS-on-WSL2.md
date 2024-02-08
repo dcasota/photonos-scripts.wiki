@@ -187,16 +187,9 @@ Here a recipe to accomplish the installation and configuration.
     ```
     sudo cat <<EOFInstall | sudo tee $HOME/install.sh
      
-    # enable daemons
+    # enable ntpd
     systemctl enable ntpd.service
     systemctl restart ntpd
-    systemctl enable containerd.service
-    systemctl restart containerd
-    systemctl enable docker.socket
-    systemctl enable docker
-    systemctl restart docker
-    systemctl enable debug-shell.service
-    systemctl restart debug-shell
 
     # install and configure openssh
     tdnf remove -y openssh openssh-server openssh-clients
@@ -214,6 +207,18 @@ Here a recipe to accomplish the installation and configuration.
     sed -i "s/#Port /Port /" /etc/ssh/sshd_config
     sed -i "s/#ListenAddress 0.0.0.0/ListenAddress 0.0.0.0/" /etc/ssh/sshd_config
     systemctl restart sshd
+
+    # docker neeeds iptables. Configure docker.
+    tdnf install -y iptables
+    systemctl enable containerd.service
+    systemctl restart containerd
+    systemctl enable docker.socket
+    systemctl enable docker
+    systemctl restart docker
+    systemctl enable debug-shell.service
+    systemctl restart debug-shell  
+    # check docker
+    docker run -it hello-world
     EOFInstall
     ```
     
@@ -221,8 +226,7 @@ Here a recipe to accomplish the installation and configuration.
     ```
     sudo chmod a+x $HOME/install.sh
     sudo /bin/bash $HOME/install.sh
-        
-    sudo docker run -it hello-world # check docker functionality
+     
     ```
 
 8) Option 2: Recompile kernel to make use of usb video connectivity.
