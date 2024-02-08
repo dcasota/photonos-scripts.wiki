@@ -33,13 +33,15 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     invoke-webrequest https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe -outfile "$env:userprofile\downloads\Docker Desktop Installer.exe"
     $oprocess = start-process "$env:userprofile\downloads\Docker Desktop Installer.exe" -passthru
     ```
+    Start Docker Desktop and configure it initially.
+    ```
+    start-process "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe"
+    ```
 
 3) Prepare Photon OS docker container 
 
     ```
     # Open a new Powershell Terminal (Administrator) 
-    start-process "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe"
-    Start-Sleep 30
     
     docker pull photon:latest # docker pull photon release from https://hub.docker.com/_/photon/
     docker run -it -d photon:latest # run container in background
