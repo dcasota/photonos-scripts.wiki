@@ -83,22 +83,10 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
 5) With the first boot, configure the following steps.
     ```
     # this is a preparation to run Photon OS on WSL2 with a user. In addition, the user is used for docker rootless.
-    # Change here
-    ROOTLESS_USER="dcaso"
+    # Change here.
+    ROOTLESS_USER="dcaso"  
 
-    # extract winusername from /mnt/c/Users/winusername. Does not work properly in any constellation.
-    # ROOTLESS_USER=`ls -t -d /mnt/c/Users/*/.wslconfig`
-    # ROOTLESS_USER="${ROOTLESS_USER/'/mnt/c/Users/'/""}"
-    # ROOTLESS_USER="${ROOTLESS_USER/'/.wslconfig'/""}"
-
-    # https://forums.developer.nvidia.com/t/wsl2-libcuda-so-and-libcuda-so-1-should-be-symlink/236301
-    cd /usr/lib/wsl/lib
-    rm libcuda.so libcuda.so.1
-    ln -s libcuda.so.1.1 libcuda.so.1
-    ln -s libcuda.so.1 libcuda.so
-    ldconfig
-    
-
+    # WORKAROUND 1
     # This snippet solves the issue "ERROR: UtilTranslatePathList".
     # ntpd does not work yet in WSL2 because systemd isn't the booted init system but ntpdate can be triggered at this time.
     tdnf install -y ntp tzdata
@@ -111,16 +99,46 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     # install dbus as prerequisite to use systemd on boot
     tdnf install -y sudo dbus-user-session systemd-udev
 
+    # install docker, also docker-rootless
+    tdnf install -y runc containerd shadow fuse slirp4netns libslirp docker docker-rootless usbutils pciutils
+    # disable docker for first boot to not conflict with system services
+    systemctl disable docker
+
+    # WORKAROUND 2
+    # It's not clear why the wsl'ified Photon OS does not get a NAT dhcp ip with the next boot.
+    # As workaround, the actual NAT dhcp ip address is saved and stored as static ip.
+    # This seems to work as long as you don't reconfigure the vswitch settings for WSL.
+    IPADDRESS=`ifconfig -S | grep eth0 | awk '{print $2}'`
+    NAMESERVER=`cat /etc/resolv.conf | grep nameserver | awk '{print $2}'`
+    echo "[Match]"> /etc/systemd/network/10-static-en.network
+    echo "Name=eth0">> /etc/systemd/network/10-static-en.network
+    echo "[Network]">> /etc/systemd/network/10-static-en.network
+    echo "Address=$IPADDRESS">> /etc/systemd/network/10-static-en.network
+    echo "Gateway=$NAMESERVER">> /etc/systemd/network/10-static-en.network
+    echo "DNS=$NAMESERVER">> /etc/systemd/network/10-static-en.network
+    chmod 644 /etc/systemd/network/10-static-en.network
+
+    # WORKAROUND 3
+    # see https://forums.developer.nvidia.com/t/wsl2-libcuda-so-and-libcuda-so-1-should-be-symlink/236301
+    cd /usr/lib/wsl/lib
+    rm libcuda.so libcuda.so.1
+    ln -s libcuda.so.1.1 libcuda.so.1
+    ln -s libcuda.so.1 libcuda.so
+    ldconfig
+
     # remove root password expiration
     chage -m 0 root
 
+    # create and configure ROOTLESS_USER
+    # systemd-managed see https://rootlesscontaine.rs/getting-started/common/subuid/
     uid="524288"
     useradd $ROOTLESS_USER --uid $uid -m -g users -G sudo,wheel
-    echo "$ROOTLESS_USER:$uid:65536" >> /etc/subuid # systemd-managed https://rootlesscontaine.rs/getting-started/common/subuid/
+    echo "$ROOTLESS_USER:$uid:65536" >> /etc/subuid
     echo "$ROOTLESS_USER:$uid:65536" >> /etc/subgid
     echo "kernel.unprivileged_userns_clone = 1" >> /etc/sysctl.d/50-rootless.conf
     chmod 644 /etc/subuid /etc/subgid /etc/sysctl.d/50-rootless.conf
-    
+
+    # WORKAROUND
     mkdir -p /run/user/0 # seems a wsl2 bug
     mkdir -p /run/user/$uid # seems a wsl2 bug
 
@@ -139,22 +157,7 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     echo "[network]">> /etc/wsl.conf
     echo "generateResolvConf = false">> /etc/wsl.conf
     
-    # install docker, also docker-rootless
-    tdnf install -y runc containerd shadow fuse slirp4netns libslirp docker docker-rootless usbutils pciutils
-    systemctl disable docker # disable docker first to not conflict with system services
-    
-    # preserve the dhcp address as static ip
-    IPADDRESS=`ifconfig -S | grep eth0 | awk '{print $2}'`
-    NAMESERVER=`cat /etc/resolv.conf | grep nameserver | awk '{print $2}'`
-    echo "[Match]"> /etc/systemd/network/10-static-en.network
-    echo "Name=eth0">> /etc/systemd/network/10-static-en.network
-    echo "[Network]">> /etc/systemd/network/10-static-en.network
-    echo "Address=$IPADDRESS">> /etc/systemd/network/10-static-en.network
-    echo "Gateway=$NAMESERVER">> /etc/systemd/network/10-static-en.network
-    echo "DNS=$NAMESERVER">> /etc/systemd/network/10-static-en.network
-    chmod 644 /etc/systemd/network/10-static-en.network
-
-    # change password of localuser
+    # change password of $ROOTLESS_USER
     passwd $ROOTLESS_USER
     
     exit
