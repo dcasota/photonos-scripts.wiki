@@ -352,27 +352,55 @@ Here a recipe to accomplish the installation and configuration.
     On Photon OS, install additional packages for vCenter Converter Worker.
     ```
     # install and configure openssh. See steps above.
+    # install additional prerequisites
     sudo tdnf install -y grub2-efi grub2-efi-image dmidecode dracut
     ```
 
     In Powershell Terminal (Administrator) configure the Hyperv firewall.
     ```
-    New-NetFirewallHyperVRule -Name SSH -DisplayName "SSH" -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 22
+    New-NetFirewallHyperVRule -Name SSH -DisplayName "SSH" -Direction Inbound -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Protocol TCP -LocalPorts 22
     New-NetFirewallHyperVRule -Name https -DisplayName "https" -Direction Inbound -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Protocol TCP - 
     LocalPorts 443
     New-NetFirewallHyperVRule -Name Port9089 -DisplayName "Port9089" -Direction Inbound -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Protocol TCP -LocalPorts 9089
+    ```   
+
+10) Option 4: Hardening using Photon OS iptables and Hyperv firewall.
+    DOES NOT WORK YET AS EXPECTED. DO NOT USE.
+
+    port proxy settings.  
+
+    ```
+    netsh interface portproxy reset
+    # In Photon OS run ifconfig -S and determine the ipaddress
+    $connectaddress="172.19.160.222"
+    netsh interface portproxy set v4tov4 listenport=22 listenaddress=0.0.0.0 connectport=22 connectaddress=$connectaddress
+    netsh interface portproxy add v4tov4 listenport=443 listenaddress=0.0.0.0 connectport=443 connectaddress=$connectaddress
+    netsh interface portproxy add v4tov4 listenport=9089 listenaddress=0.0.0.0 connectport=9089 connectaddress=$connectaddress
     ```
 
+    Firewall Hyperv settings.
 
-10)  Option 2: Hardening using Photon OS iptables and Hyperv firewall. DOES NOT WORK YET AS EXPECTED. DO NOT USE.
+    ```
+    get-netfirewallhypervrule | where-object {$_.VMCreatorId -eq "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}"} | remove-netfirewallhypervrule
+    Set-NetFirewallHyperVVMSetting -Name "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -DefaultInboundAction Allow
+    Set-NetFirewallHyperVVMSetting -Name "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -DefaultOutboundAction Allow
+    Set-NetFirewallHyperVVMSetting -Name "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -LoopbackEnabled True
+    Set-NetFirewallHyperVVMSetting -Name "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -AllowHostPolicyMerge True
+    Set-NetFirewallHyperVVMSetting -Name "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Enabled True 
+    New-NetFirewallHyperVRule -Name SSH -DisplayName "SSH" -Direction Inbound -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Protocol TCP -LocalPorts 22
+    New-NetFirewallHyperVRule -Name https -DisplayName "https" -Direction Inbound -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Protocol TCP -LocalPorts 443
+    New-NetFirewallHyperVRule -Name Port9089 -DisplayName "vCenter Converter Port 9089" -Direction Inbound -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Protocol TCP -LocalPorts 9089
+    ```   
+    
+    On Photon OS install and configure iptables.
     ```
     sudo cat <<EOFInstall2 | sudo tee $HOME/install2.sh
-     
+    
     # Configure iptables
     tdnf install -y iptables
     systemctl enable iptables
     systemctl restart iptables
- 
+    
     # delete all of the rules in the INPUT,FORWARD and OUTPUT chain
     iptables -F INPUT
     iptables -F FORWARD
@@ -389,7 +417,7 @@ Here a recipe to accomplish the installation and configuration.
     iptables -A INPUT -i eth0 -p udp --dport 53 -j ACCEPT
     # dhcp
     iptables -A INPUT -i eth0 -p udp --dport 67 -j ACCEPT
-
+    
     # ping
     iptables -A INPUT -i eth0 -p icmp -j ACCEPT
     # ssh and https
@@ -403,7 +431,7 @@ Here a recipe to accomplish the installation and configuration.
     iptables -A INPUT -i eth0 -p tcp --dport 445 -j ACCEPT
     # VMware vCenter Converter connectivity
     iptables -A INPUT -i eth0 -p tcp --dport 902 -j ACCEPT
-
+    
     iptables-save >/etc/systemd/scripts/ip4save
     ip6tables-save >/etc/systemd/scripts/ip6save
     EOFInstall2
@@ -414,30 +442,7 @@ Here a recipe to accomplish the installation and configuration.
     sudo chmod a+x $HOME/install2.sh
     sudo /bin/bash $HOME/install2.sh
     ```
-
-    Hyperv firewall and port proxy settings.
-    ```
-    netsh interface portproxy reset
-    # run ifconfig -S and determine the ipaddress
-    $connectaddress="172.19.160.222"
-    netsh interface portproxy set v4tov4 listenport=22 listenaddress=0.0.0.0 connectport=22 connectaddress=$connectaddress
-    netsh interface portproxy add v4tov4 listenport=443 listenaddress=0.0.0.0 connectport=443 connectaddress=$connectaddress
-    netsh interface portproxy add v4tov4 listenport=9089 listenaddress=0.0.0.0 connectport=9089 connectaddress=$connectaddress
     
-    # FirewallHyperV
-    get-netfirewallhypervrule | where-object {$_.VMCreatorId -eq "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}"} | remove-netfirewallhypervrule
-    Set-NetFirewallHyperVVMSetting -Name "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -DefaultInboundAction Allow
-    Set-NetFirewallHyperVVMSetting -Name "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -DefaultOutboundAction Allow
-    Set-NetFirewallHyperVVMSetting -Name "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -LoopbackEnabled True
-    Set-NetFirewallHyperVVMSetting -Name "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -AllowHostPolicyMerge True
-    Set-NetFirewallHyperVVMSetting -Name "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Enabled True
-    
-    New-NetFirewallHyperVRule -Name SSH -DisplayName "SSH" -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 22
-    New-NetFirewallHyperVRule -Name https -DisplayName "https" -Direction Inbound -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Protocol TCP -LocalPorts 443
-    New-NetFirewallHyperVRule -Name Port9089 -DisplayName "vCenter Converter Port 9089" -Direction Inbound -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Protocol TCP -LocalPorts 9089
-```
-
-
 ### Additional context
 
 #### ISSUE: simply starting wsl does not login localuser.
