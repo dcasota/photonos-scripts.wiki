@@ -130,7 +130,7 @@ Here a recipe to accomplish the installation and configuration.
     rm libcuda.so libcuda.so.1
     ln -s libcuda.so.1.1 libcuda.so.1
     ln -s libcuda.so.1 libcuda.so
-    ldconfig
+    /sbin/ldconfig
 
     # remove root password expiration
     chage -m 0 root
