@@ -218,58 +218,7 @@ Here a recipe to accomplish the installation and configuration.
     sudo docker run -it hello-world # check docker functionality
     ```
 
-8)  Option 2: Configure Photon OS iptables.
-    ```
-    sudo cat <<EOFInstall2 | sudo tee $HOME/install2.sh
-     
-    # Configure iptables
-    tdnf install -y iptables
-    systemctl enable iptables
-    systemctl restart iptables
- 
-    # delete all of the rules in the INPUT,FORWARD and OUTPUT chain
-    iptables -F INPUT
-    iptables -F FORWARD
-    iptables -F OUTPUT
-    
-    # set default in the INPUT,FORWARD and OUTPUT chain
-    iptables -P INPUT DROP
-    iptables -P FORWARD DROP
-    iptables -P OUTPUT DROP
-    
-    # ntp
-    iptables -A INPUT -i eth0 -p udp --dport 123 -j ACCEPT
-    # dns
-    iptables -A INPUT -i eth0 -p udp --dport 53 -j ACCEPT
-    # dhcp
-    iptables -A INPUT -i eth0 -p udp --dport 67 -j ACCEPT
-
-    # ping
-    iptables -A INPUT -i eth0 -p icmp -j ACCEPT
-    # ssh and https
-    iptables -A INPUT -i eth0 -p tcp --dport 22 -j ACCEPT
-    iptables -A INPUT -i eth0 -p tcp --dport 443 -j ACCEPT
-    # VMware vCenter Converter source Windows machine
-    iptables -A INPUT -i eth0 -p udp --dport 137 -j ACCEPT
-    iptables -A INPUT -i eth0 -p udp --dport 138 -j ACCEPT
-    iptables -A INPUT -i eth0 -p tcp --dport 139 -j ACCEPT
-    iptables -A INPUT -i eth0 -p tcp --dport 9089 -j ACCEPT
-    iptables -A INPUT -i eth0 -p tcp --dport 445 -j ACCEPT
-    # VMware vCenter Converter connectivity
-    iptables -A INPUT -i eth0 -p tcp --dport 902 -j ACCEPT
-
-    iptables-save >/etc/systemd/scripts/ip4save
-    ip6tables-save >/etc/systemd/scripts/ip6save
-    EOFInstall2
-    ```
-    
-    Run the install script.
-    ```
-    sudo chmod a+x $HOME/install2.sh
-    sudo /bin/bash $HOME/install2.sh
-    ```
-
-9) Option3: Recompile kernel to make use of usb video connectivity.
+8) Option 2: Recompile kernel to make use of usb video connectivity.
     By default, usb video is not enabled. Hence, the first step is to recompile the kernel by using the kernel template e.g. [this](https://github.com/dcasota/photonos-scripts/files/13948054/config-ubuntu22.04.txt). It has been adopted from Ubuntu and works for Photon OS.
     ```
     # change here
@@ -392,6 +341,75 @@ Here a recipe to accomplish the installation and configuration.
     sudo ./v4l2-ctl --all
     ```
     You should get a similar [sample output](https://github.com/dcasota/photonos-scripts/files/13948048/v4l2-ctl.output.txt).
+
+9)  Option 3: Prepare to make use of vCenter Converter.
+    
+    On Photon OS, install additional packages for vCenter Converter Worker.
+    ```
+    # install and configure openssh. See steps above.
+    sudo tdnf install -y grub2-efi grub2-efi-image dmidecode dracut
+    ```
+
+    In Powershell Terminal (Administrator) configure the Hyperv firewall.
+    ```
+    New-NetFirewallHyperVRule -Name SSH -DisplayName "SSH" -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 22
+    New-NetFirewallHyperVRule -Name https -DisplayName "https" -Direction Inbound -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Protocol TCP - 
+    LocalPorts 443
+    New-NetFirewallHyperVRule -Name Port9089 -DisplayName "Port9089" -Direction Inbound -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Protocol TCP -LocalPorts 9089
+    ```
+
+
+10)  Option 2: Configure Photon OS iptables. DOES NOT WORK YET AS EXPECTED
+    ```
+    sudo cat <<EOFInstall2 | sudo tee $HOME/install2.sh
+     
+    # Configure iptables
+    tdnf install -y iptables
+    systemctl enable iptables
+    systemctl restart iptables
+ 
+    # delete all of the rules in the INPUT,FORWARD and OUTPUT chain
+    iptables -F INPUT
+    iptables -F FORWARD
+    iptables -F OUTPUT
+    
+    # set default in the INPUT,FORWARD and OUTPUT chain
+    iptables -P INPUT DROP
+    iptables -P FORWARD DROP
+    iptables -P OUTPUT DROP
+    
+    # ntp
+    iptables -A INPUT -i eth0 -p udp --dport 123 -j ACCEPT
+    # dns
+    iptables -A INPUT -i eth0 -p udp --dport 53 -j ACCEPT
+    # dhcp
+    iptables -A INPUT -i eth0 -p udp --dport 67 -j ACCEPT
+
+    # ping
+    iptables -A INPUT -i eth0 -p icmp -j ACCEPT
+    # ssh and https
+    iptables -A INPUT -i eth0 -p tcp --dport 22 -j ACCEPT
+    iptables -A INPUT -i eth0 -p tcp --dport 443 -j ACCEPT
+    # VMware vCenter Converter source Windows machine
+    iptables -A INPUT -i eth0 -p udp --dport 137 -j ACCEPT
+    iptables -A INPUT -i eth0 -p udp --dport 138 -j ACCEPT
+    iptables -A INPUT -i eth0 -p tcp --dport 139 -j ACCEPT
+    iptables -A INPUT -i eth0 -p tcp --dport 9089 -j ACCEPT
+    iptables -A INPUT -i eth0 -p tcp --dport 445 -j ACCEPT
+    # VMware vCenter Converter connectivity
+    iptables -A INPUT -i eth0 -p tcp --dport 902 -j ACCEPT
+
+    iptables-save >/etc/systemd/scripts/ip4save
+    ip6tables-save >/etc/systemd/scripts/ip6save
+    EOFInstall2
+    ```
+    
+    Run the install script.
+    ```
+    sudo chmod a+x $HOME/install2.sh
+    sudo /bin/bash $HOME/install2.sh
+    ```
+
 
 
 ### Additional context
