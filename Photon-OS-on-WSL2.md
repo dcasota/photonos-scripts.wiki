@@ -233,6 +233,7 @@ Here a recipe to accomplish the installation and configuration.
     tag="5.15.137.3"
     tagname=linux-msft-wsl-${tag}
     
+    sudo tdnf makecache
     sudo tdnf install -y git ncurses-devel openssl-devel bc build-essential unzip elfutils-devel
     cd /usr/local/src
     sudo git clone --depth 1 -b ${tagname} https://github.com/microsoft/WSL2-Linux-Kernel.git ${tag}-microsoft-standard
