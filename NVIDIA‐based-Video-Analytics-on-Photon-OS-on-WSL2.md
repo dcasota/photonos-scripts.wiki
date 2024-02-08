@@ -20,7 +20,7 @@ sudo docker run --gpus all -it --rm -p 8554:8554 nvcr.io/nvidia/deepstream:6.4-g
 
 Insight the container, install additional prerequisites.
 ```
-/opt/nvidia/deepstream/deepstream# ./user_additional_install.sh
+/opt/nvidia/deepstream/deepstream-6.4/user_additional_install.sh
 ```
 
 ## TODO Modify Deepstream app configuration
