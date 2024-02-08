@@ -228,7 +228,7 @@ Here a recipe to accomplish the installation and configuration.
     ```
     # change here
     username="dcaso"
-    $distroname="Ph5"
+    distroname="Ph5"
 
     tag="5.15.137.3"
     tagname=linux-msft-wsl-${tag}
