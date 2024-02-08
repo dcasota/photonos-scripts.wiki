@@ -54,7 +54,11 @@ Here a recipe to accomplish the installation and configuration.
     docker container prune --force # docker container stop and prune
     ```
 
-4) Import Photon OS docker container and configure as WSL2 distro
+4) Import Photon OS docker container and configure as WSL2 distro. 
+
+    This scenario explicitly uses the default WSL networking setting NAT.
+    The [new networkingMode=mirrored](https://devblogs.microsoft.com/commandline/windows-subsystem-for-linux-september-2023-update/) isn't used because it caused more complexity for debugging and didn't solve a minor NAT issue (see workaround 2).
+
     ```
     $distroname="Ph5"
     $targetdirectory="$env:userprofile\$distroname"
@@ -175,8 +179,9 @@ Here a recipe to accomplish the installation and configuration.
     $ROOTLESS_USER="dcaso"
     wsl -d $distroname -u $ROOTLESS_USER -e /bin/bash
     ```
+    You can use this wsl'ified Photon OS now more or less like a typical installation.
   
-7)  Option 1: Configure Photon OS system to make use of docker and ssh.
+7)  Option 1: Configure Photon OS system to make use of docker and ssh. 
     ```
     sudo cat <<EOFInstall | sudo tee $HOME/install.sh
      
@@ -341,6 +346,8 @@ Here a recipe to accomplish the installation and configuration.
     You should get a similar [sample output](https://github.com/dcasota/photonos-scripts/files/13948048/v4l2-ctl.output.txt).
 
 9)  Option 3: Prepare to make use of vCenter Converter.
+
+    WSL2 afaik isn't supported yet. The following steps are prerequisites.
     
     On Photon OS, install additional packages for vCenter Converter Worker.
     ```
@@ -357,7 +364,7 @@ Here a recipe to accomplish the installation and configuration.
     ```
 
 
-10)  Option 2: Configure Photon OS iptables. DOES NOT WORK YET AS EXPECTED
+10)  Option 2: Hardening using Photon OS iptables and Hyperv firewall. DOES NOT WORK YET AS EXPECTED. DO NOT USE.
     ```
     sudo cat <<EOFInstall2 | sudo tee $HOME/install2.sh
      
@@ -408,6 +415,27 @@ Here a recipe to accomplish the installation and configuration.
     sudo /bin/bash $HOME/install2.sh
     ```
 
+    Hyperv firewall and port proxy settings.
+    ```
+    netsh interface portproxy reset
+    # run ifconfig -S and determine the ipaddress
+    $connectaddress="172.19.160.222"
+    netsh interface portproxy set v4tov4 listenport=22 listenaddress=0.0.0.0 connectport=22 connectaddress=$connectaddress
+    netsh interface portproxy add v4tov4 listenport=443 listenaddress=0.0.0.0 connectport=443 connectaddress=$connectaddress
+    netsh interface portproxy add v4tov4 listenport=9089 listenaddress=0.0.0.0 connectport=9089 connectaddress=$connectaddress
+    
+    # FirewallHyperV
+    get-netfirewallhypervrule | where-object {$_.VMCreatorId -eq "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}"} | remove-netfirewallhypervrule
+    Set-NetFirewallHyperVVMSetting -Name "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -DefaultInboundAction Allow
+    Set-NetFirewallHyperVVMSetting -Name "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -DefaultOutboundAction Allow
+    Set-NetFirewallHyperVVMSetting -Name "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -LoopbackEnabled True
+    Set-NetFirewallHyperVVMSetting -Name "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -AllowHostPolicyMerge True
+    Set-NetFirewallHyperVVMSetting -Name "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Enabled True
+    
+    New-NetFirewallHyperVRule -Name SSH -DisplayName "SSH" -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 22
+    New-NetFirewallHyperVRule -Name https -DisplayName "https" -Direction Inbound -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Protocol TCP -LocalPorts 443
+    New-NetFirewallHyperVRule -Name Port9089 -DisplayName "vCenter Converter Port 9089" -Direction Inbound -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Protocol TCP -LocalPorts 9089
+```
 
 
 ### Additional context
