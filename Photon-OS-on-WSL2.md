@@ -37,12 +37,11 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     ```
     start-process "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe"
     ```
+   Close the Powershell window.
 
-3) Prepare Photon OS docker container 
+3) Open a new Powershell Terminal (Administrator) and prepare Photon OS docker container 
 
-    ```
-    # Open a new Powershell Terminal (Administrator) 
-    
+    ```   
     docker pull photon:latest # docker pull photon release from https://hub.docker.com/_/photon/
     docker run -it -d photon:latest # run container in background
     
