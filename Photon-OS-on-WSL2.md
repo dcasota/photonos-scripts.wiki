@@ -85,6 +85,7 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     # this is a preparation to run Photon OS on WSL2 with a user. In addition, the user is used for docker rootless.
     # Change here
     ROOTLESS_USER="dcaso"
+
     # extract winusername from /mnt/c/Users/winusername. Does not work properly in any constellation.
     # ROOTLESS_USER=`ls -t -d /mnt/c/Users/*/.wslconfig`
     # ROOTLESS_USER="${ROOTLESS_USER/'/mnt/c/Users/'/""}"
@@ -164,7 +165,9 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     ```
     Boot, and login as <ROOTLESS_USER>.
     ```
-    wsl -d $distroname -u <ROOTLESS_USER> -e /bin/bash
+    # Change here
+    $ROOTLESS_USER="dcaso"
+    wsl -d $distroname -u $ROOTLESS_USER -e /bin/bash
     ```
   
     Configure Photon OS system.
@@ -290,9 +293,9 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     echo "kernel=C:\\Users\\$env:username\\vmlinux" >>"$env:userprofile\.wslconfig"
     ```
     
-    Open a Powershell Terminal (Administrator) .
+    Boot and login.
     ```
-    wsl -d $distroname -u <ROOTLESS_USER> -e /bin/bash
+    wsl -d $distroname -u $ROOTLESS_USER -e /bin/bash
     ```
     
     Check the date of the kernel.
@@ -336,13 +339,13 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     usbipd bind -b 2-4
     
     # start wsl and exit to background
-    wsl -d $distroname -u <ROOTLESS_USER> -e /bin/bash -c "echo 'wsl running in background..';exit"
+    wsl -d $distroname -u $ROOTLESS_USER -e /bin/bash -c "echo 'wsl running in background..';exit"
     
     # attach
     usbipd attach --wsl -b 2-4
     
     # enter wsl again
-    wsl -d $distroname -u <ROOTLESS_USER> -e /bin/bash
+    wsl -d $distroname -u $ROOTLESS_USER -e /bin/bash
     
     # install utils
     sudo tdnf install -y usbutils
