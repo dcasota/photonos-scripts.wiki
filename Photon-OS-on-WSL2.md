@@ -208,15 +208,13 @@ Here a recipe to accomplish the installation and configuration.
     sed -i "s/#ListenAddress 0.0.0.0/ListenAddress 0.0.0.0/" /etc/ssh/sshd_config
     systemctl restart sshd
 
-    # docker neeeds iptables. Configure docker.
+    # docker neeeds iptables just installed. Configure docker.
     tdnf install -y iptables
     systemctl enable containerd.service
     systemctl restart containerd
     systemctl enable docker.socket
     systemctl enable docker
     systemctl restart docker
-    systemctl enable debug-shell.service
-    systemctl restart debug-shell  
     # check docker
     docker run -it hello-world
     EOFInstall
