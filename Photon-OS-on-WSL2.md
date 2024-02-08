@@ -181,11 +181,11 @@ Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hype
     # enable daemons
     systemctl enable ntpd.service
     systemctl restart ntpd
+    systemctl enable containerd.service
+    systemctl restart containerd
     systemctl enable docker.socket
     systemctl enable docker
     systemctl restart docker
-    systemctl enable containerd.service
-    systemctl restart containerd
     systemctl enable debug-shell.service
     systemctl restart debug-shell
 
