@@ -68,19 +68,21 @@ Here a recipe to accomplish the installation and configuration.
     # wsl --set-default $distroname # set wsl default
     
     # configure .wslconfig . If needed, change debugConsole=true
-    echo "[wsl2]">"$targetdirectory\.wslconfig"
-    echo "# Enable nested virtualization">>"$targetdirectory\.wslconfig"
-    echo "nestedVirtualization=true">>"$targetdirectory\.wslconfig"
-    echo "# networking mode">>"$targetdirectory\.wslconfig"
-    echo "networkingMode=NAT">>"$targetdirectory\.wslconfig"
-    echo "# Turn on default connection to bind WSL 2 localhost to Windows localhost">>"$targetdirectory\.wslconfig"
-    echo "localhostforwarding=true">>"$targetdirectory\.wslconfig"
-    echo "# turn off idle timeout">>"$targetdirectory\.wslconfig"
-    echo "vmIdleTimeout = -1">>"$targetdirectory\.wslconfig"
-    echo "# needed to start properly user-runtime-dir@0.service">>"$targetdirectory\.wslconfig"
-    echo "guiApplications = true">>"$targetdirectory\.wslconfig"
-    echo "# debug console" >>"$targetdirectory\.wslconfig"
-    echo "debugConsole=false">>"$targetdirectory\.wslconfig"
+    echo "[wsl2]">"$env:userprofile\.wslconfig"
+    echo "# Enable nested virtualization">>"$env:userprofile\.wslconfig"
+    echo "nestedVirtualization=true">>"$env:userprofile\.wslconfig"
+    echo "# networking mode">>"$env:userprofile\.wslconfig"
+    echo "networkingMode=NAT">>"$env:userprofile\.wslconfig"
+    echo "# Turn on default connection to bind WSL 2 localhost to Windows localhost">>"$env:userprofile\.wslconfig"
+    echo "localhostforwarding=true">>"$env:userprofile\.wslconfig"
+    echo "# turn off idle timeout">>"$env:userprofile\.wslconfig"
+    echo "vmIdleTimeout = -1">>"$env:userprofile\.wslconfig"
+    echo "# needed to start properly user-runtime-dir@0.service">>"$env:userprofile\.wslconfig"
+    echo "guiApplications = true">>"$env:userprofile\.wslconfig"
+    echo "# debug console" >>"$env:userprofile\.wslconfig"
+    echo "debugConsole=false">>"$env:userprofile\.wslconfig"
+    # backup the global .wslconfig
+    cp "$env:userprofile\.wslconfig" "$targetdirectory\.wslconfig.bkup"
 
     # start and login as root
     wsl -d $distroname -u root -e /bin/bash # Keep calm as it starts with "ERROR: UtilTranslatePathList". time settings will fix this.
@@ -262,7 +264,7 @@ Here a recipe to accomplish the installation and configuration.
     wsl -d $distroname --shutdown
     # wait a few seconds
     # add vmlinux location to [wsl2] section in .wslconfig
-    echo "kernel=C:\\Users\\$env:username\\$distroname\\vmlinux" >>"$env:userprofile\$distroname\.wslconfig"
+    echo "kernel=C:\\Users\\$env:username\\$distroname\\vmlinux" >>"$env:userprofile\.wslconfig"
     ```
     
     Boot and login.
