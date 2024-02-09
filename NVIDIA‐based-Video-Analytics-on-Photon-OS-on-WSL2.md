@@ -53,6 +53,7 @@ Insight the container, install additional prerequisites.
 ```
 
 ## TODO Modify Deepstream app configuration to make use of the usb camera. DOES NOT WORK YET.
+The sample configuration source1_usb_dec_infer_resnet_int8.txt demonstrates one usb camera as input.
 ```
 cd samples
 export inifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt"
@@ -73,7 +74,8 @@ deepstream-app -c $newinifile
 
 
 ## Used research weblinks
-- https://www.nvidia.com/en-us/autonomous-machines/intelligent-video-analytics-platform/
 - https://developer.nvidia.com/deepstream-sdk
-- https://infohub.delltechnologies.com/p/nvidia-metropolis-and-deepstream-sdk-the-fast-lane-to-vision-ai-solutions/
+- https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_sample_configs_streams.html#contents-of-the-package
 - https://developer.nvidia.com/video-encode-and-decode-gpu-support-matrix-new
+- https://infohub.delltechnologies.com/p/nvidia-metropolis-and-deepstream-sdk-the-fast-lane-to-vision-ai-solutions/
+- https://www.nvidia.com/en-us/autonomous-machines/intelligent-video-analytics-platform/
