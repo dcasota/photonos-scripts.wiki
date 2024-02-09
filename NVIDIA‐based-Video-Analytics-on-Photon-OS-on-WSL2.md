@@ -68,6 +68,20 @@ cuDNN Version: 8.9
 libNVWarp360 Version: 2.0.1d3
 ```
 
+## TODO. I was trying to make run an example from https://github.com/katjasrz/deepstream-test1-usb-people-count, but it does not work yet in Photon OS.
+```
+git clone https://github.com/katjasrz/deepstream-test1-usb-people-count
+cd deepstream-test1-usb-people-count
+wget https://api.ngc.nvidia.com/v2/models/nvidia/tao/peoplenet/versions/deployable_quantized_v2.5/files/resnet34_peoplenet_int8.etlt
+wget https://api.ngc.nvidia.com/v2/models/nvidia/tao/peoplenet/versions/deployable_quantized_v2.5/files/labels.txt
+wget https://api.ngc.nvidia.com/v2/models/nvidia/tao/peoplenet/versions/deployable_quantized_v2.5/files/resnet34_peoplenet_int8.txt
+mv ./resnet34_peoplenet_int8.etlt ./model/resnet34_peoplenet_int8.etlt
+mv ./resnet34_peoplenet_int8.txt ./model/resnet34_peoplenet_int8.txt
+mv ./labels.txt ./model/labels.txt
+make
+./deepstream-test1-usb-people-count camera
+```
+
 ## TODO Modify Deepstream app configuration to make use of the usb camera. DOES NOT WORK YET.
 The sample configuration source1_usb_dec_infer_resnet_int8.txt demonstrates one usb camera as input.
 ```
