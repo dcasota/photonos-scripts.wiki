@@ -5,7 +5,7 @@ This recipe shows how to configure a Laptop for NVidia-based video-analytics.
 - Laptop Lenovo Yoga Pro i9 with installed software drivers for NVIDIA RTX4070 GPU on Microsoft Windows 11
   https://docs.nvidia.com/cuda/wsl-user-guide/index.html#nvidia-compute-software-support-on-wsl-2
 - [Install Photon OS on WSL2](https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2) on the laptop. On Photon OS check `nvidia-smi`, `/dev/video0`, `v4l-utils`, and NVidia Container Toolkit.
-
+- install initool
 
 First install initool to modify ini files.
 ```
@@ -25,7 +25,7 @@ sudo rm mlton-20210117-1.amd64-linux-glibc2.31.tgz
 sudo rm -r -f initool
 ```
 
-
+## DeepStream Docker Container
 
 Pull the deepstream docker container. See https://catalog.ngc.nvidia.com/orgs/nvidia/containers/deepstream.
 ```
@@ -35,15 +35,14 @@ sudo docker login nvcr.io
 sudo docker pull nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
 ```
 
-To make use of the video camera, we have to pass /dev/video0 to the docker container. The following docker run command maps video, v4l-utils, /sbin to make use of initool and map default port 8554 to 443. 
+To make use of the video camera, we have to pass /dev/video0 to the docker container. The following docker run command maps video, v4l2-ctl, initool and it maps the default port 8554 to 443. 
 ```
 # sudo docker run --gpus all -it --rm -p 8554:8554 nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
-sudo docker run --gpus all --privileged -v /dev/video0:/dev/video0 -v $HOME/v4l-utils/build/utils:/v4l-utils -v /sbin:/sbin -it -p 8554:443 nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
+sudo docker run --gpus all --privileged -v /dev/video0:/dev/video0 -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool -it -p 8554:443 nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
 ```
 
 Insight the container, check if the /dev/video0 source still is present.
 ```
-ln -s /v4l-utils/v4l2-ctl/v4l2-ctl /sbin/v4l2-ctl
 v4l2-ctl --all
 ```
 
@@ -52,11 +51,22 @@ Insight the container, install additional prerequisites.
 /opt/nvidia/deepstream/deepstream-6.4/user_additional_install.sh
 ```
 
-## TODO Modify Deepstream app configuration
+## TODO Modify Deepstream app configuration to make use of the usb camera. DOES NOT WORK YET.
 ```
 cd samples
-# todo
-deepstream-app -c configs/deepstream-app/source30_1080p_dec_infer-resnet_tiled_display_int8.txt
+export inifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt"
+export bkupinifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt.bkup"
+export newinifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt.new"
+cp $inifile $bkupinifile
+set -o pipefail
+initool set $inifile tiled-display enable 0 \
+| initool set - source0 camera-width 1280 \
+| initool set - source0 camera-height 720 \
+| initool set - sink0 enable 0 \
+| initool set - sink2 enable 1 \
+| initool set - sink2 enc-type 1 \
+| initool set - primary-gie enable 0 > $newinifile
+deepstream-app -c $newinifile
 ```
 
 
