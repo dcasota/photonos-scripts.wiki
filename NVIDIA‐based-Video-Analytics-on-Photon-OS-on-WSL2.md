@@ -36,10 +36,18 @@ sudo docker login nvcr.io
 sudo docker pull nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
 ```
 
-To make use of the video camera, we have to pass /dev/video0 to the docker container. The following docker run command maps video, v4l2-ctl, initool and it maps the default port 8554 to 443. 
+To make use of the video camera, we have to pass /dev/video0 to the docker container. The following docker run command maps video, v4l2-ctl, initool and it maps the default port 8554 to 443. Inside the container, an additional setup is launched and the docker container is exited.
 ```
 # sudo docker run --gpus all -it --rm -p 8554:8554 nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
-sudo docker run --gpus all --privileged -v /dev/video0:/dev/video0 -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool -it -p 8554:443 nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
+sudo docker run --gpus all --privileged -v /dev/video0:/dev/video0 -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool -it -p 8554:443 nvcr.io/nvidia/deepstream:6.4-gc-triton-devel /bin/bash /opt/nvidia/deepstream/deepstream-6.4/user_additional_install.sh
+```
+
+Commit changes and start docker container again.
+```
+ID=`sudo docker ps -a | grep "nvcr.io/nvidia/deepstream:6.4-gc-triton-devel" -m 1 | awk '{ print $1 }'`
+Name="deepstreammodified" # lowercase
+sudo docker commit $ID $Name
+sudo docker run --gpus all --privileged -v /dev/video0:/dev/video0 -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix -it -p 8554:443 -p 5400:5400 $Name
 ```
 
 Insight the container, check if the /dev/video0 source still is present.
@@ -47,10 +55,6 @@ Insight the container, check if the /dev/video0 source still is present.
 v4l2-ctl --all
 ```
 
-Insight the container, install additional prerequisites.
-```
-/opt/nvidia/deepstream/deepstream-6.4/user_additional_install.sh
-```
 
 Check the deepstream-app functionality. Here a sample output of `deepstream-app --version-all`.
 ```
