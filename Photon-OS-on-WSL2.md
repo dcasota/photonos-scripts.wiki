@@ -510,3 +510,6 @@ How to use Photon OS kernel instead of cbl mariner as default ? (and not only th
   rm "$targetdirectory\photon.tar"
   # rm "$targetdirectory/.ssh/known_hosts"
   ```
+
+#### Weblinks
+  How to recompile the Linux Kernel: - https://github.com/PINTO0309/wsl2_linux_kernel_usbcam_enable_conf/tree/main
