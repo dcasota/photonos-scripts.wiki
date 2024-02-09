@@ -4,26 +4,27 @@ This recipe shows how to configure a Laptop for NVidia-based video-analytics.
 ## Prerequisites
 - Laptop Lenovo Yoga Pro i9 with installed software drivers for NVIDIA RTX4070 GPU on Microsoft Windows 11
   https://docs.nvidia.com/cuda/wsl-user-guide/index.html#nvidia-compute-software-support-on-wsl-2
+
 - [Install Photon OS on WSL2](https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2) on the laptop. On Photon OS check `nvidia-smi`, `/dev/video0`, `v4l-utils`, and NVidia Container Toolkit.
+
 - install initool
 
-First install initool to modify ini files.
-```
-sudo tdnf install -y curl tar git build-essential
-curl -J -L -O https://sourceforge.net/projects/mlton/files/mlton/20210117/mlton-20210117-1.amd64-linux-glibc2.31.tgz
-sudo tar -xzvf mlton-20210117-1.amd64-linux-glibc2.31.tgz
-cd mlton-20210117-1.amd64-linux-glibc2.31
-sudo make
-cd ..
-git clone https://github.com/dbohdan/initool
-cd initool
-sudo make
-sudo cp ./initool /sbin/initool
-cd ..
-sudo rm -r -f mlton-20210117-1.amd64-linux-glibc2.31
-sudo rm mlton-20210117-1.amd64-linux-glibc2.31.tgz
-sudo rm -r -f initool
-```
+  ```
+  sudo tdnf install -y curl tar git build-essential
+  curl -J -L -O https://sourceforge.net/projects/mlton/files/mlton/20210117/mlton-20210117-1.amd64-linux-glibc2.31.tgz
+  sudo tar -xzvf mlton-20210117-1.amd64-linux-glibc2.31.tgz
+  cd mlton-20210117-1.amd64-linux-glibc2.31
+  sudo make
+  cd ..
+  git clone https://github.com/dbohdan/initool
+  cd initool
+  sudo make
+  sudo cp ./initool /sbin/initool
+  cd ..
+  sudo rm -r -f mlton-20210117-1.amd64-linux-glibc2.31
+  sudo rm mlton-20210117-1.amd64-linux-glibc2.31.tgz
+  sudo rm -r -f initool
+  ```
 
 ## DeepStream Docker Container
 
