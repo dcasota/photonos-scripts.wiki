@@ -4,18 +4,28 @@ This recipe shows how to configure a Laptop for NVidia-based video-analytics.
 ## Prerequisites
 - Laptop Lenovo Yoga Pro i9 with installed software drivers for NVIDIA RTX4070 GPU on Microsoft Windows 11
   https://docs.nvidia.com/cuda/wsl-user-guide/index.html#nvidia-compute-software-support-on-wsl-2
-- [Install Photon OS on WSL2](https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2) on the laptop
-- On Photon OS, check `nvidia-smi`, `/dev/video0`, `v4l-utils`, and NVidia Container Toolkit.
+- [Install Photon OS on WSL2](https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2) on the laptop. On Photon OS check `nvidia-smi`, `/dev/video0`, `v4l-utils`, and NVidia Container Toolkit.
 
 
 
-Pull and configure the deepstream docker container. See https://catalog.ngc.nvidia.com/orgs/nvidia/containers/deepstream.
+Pull the deepstream docker container. See https://catalog.ngc.nvidia.com/orgs/nvidia/containers/deepstream.
 ```
 # user = $oauthtoken
 # password = <APIKey>
 sudo docker login nvcr.io 
 sudo docker pull nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
-sudo docker run --gpus all -it --rm -p 8554:8554 nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
+```
+
+To make use of the video camera, we have to pass /dev/video0 to the docker container. The following docker run command maps video, v4l-utils and default port 8554 to 443. 
+```
+# sudo docker run --gpus all -it --rm -p 8554:8554 nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
+sudo docker run --gpus all --privileged -v /dev/video0:/dev/video0 -v $HOME/v4l-utils/build/utils:/v4l-utils -it -p 8554:443 nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
+```
+
+Insight the container, check video.
+```
+ln -s /v4l-utils/v4l2-ctl/v4l2-ctl /sbin/v4l2-ctl
+v4l2-ctl --all
 ```
 
 Insight the container, install additional prerequisites.
