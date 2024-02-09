@@ -7,6 +7,25 @@ This recipe shows how to configure a Laptop for NVidia-based video-analytics.
 - [Install Photon OS on WSL2](https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2) on the laptop. On Photon OS check `nvidia-smi`, `/dev/video0`, `v4l-utils`, and NVidia Container Toolkit.
 
 
+First install initool to modify ini files.
+```
+sudo tdnf install -y curl tar git build-essential
+curl -J -L -O https://sourceforge.net/projects/mlton/files/mlton/20210117/mlton-20210117-1.amd64-linux-glibc2.31.tgz
+sudo tar -xzvf mlton-20210117-1.amd64-linux-glibc2.31.tgz
+cd mlton-20210117-1.amd64-linux-glibc2.31
+sudo make
+cd ..
+git clone https://github.com/dbohdan/initool
+cd initool
+sudo make
+sudo cp ./initool /sbin/initool
+cd ..
+sudo rm -r -f mlton-20210117-1.amd64-linux-glibc2.31
+sudo rm mlton-20210117-1.amd64-linux-glibc2.31.tgz
+sudo rm -r -f initool
+```
+
+
 
 Pull the deepstream docker container. See https://catalog.ngc.nvidia.com/orgs/nvidia/containers/deepstream.
 ```
@@ -16,10 +35,10 @@ sudo docker login nvcr.io
 sudo docker pull nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
 ```
 
-To make use of the video camera, we have to pass /dev/video0 to the docker container. The following docker run command maps video, v4l-utils and default port 8554 to 443. 
+To make use of the video camera, we have to pass /dev/video0 to the docker container. The following docker run command maps video, v4l-utils, /sbin to make use of initool and map default port 8554 to 443. 
 ```
 # sudo docker run --gpus all -it --rm -p 8554:8554 nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
-sudo docker run --gpus all --privileged -v /dev/video0:/dev/video0 -v $HOME/v4l-utils/build/utils:/v4l-utils -it -p 8554:443 nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
+sudo docker run --gpus all --privileged -v /dev/video0:/dev/video0 -v $HOME/v4l-utils/build/utils:/v4l-utils -v /sbin:/sbin -it -p 8554:443 nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
 ```
 
 Insight the container, check if the /dev/video0 source still is present.
