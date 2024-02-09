@@ -71,6 +71,10 @@ initool set $inifile tiled-display enable 0 \
 deepstream-app -c $newinifile
 ```
 
+A similar issue is mentioned in:
+- https://forums.developer.nvidia.com/t/error-main-655-failed-to-set-pipeline-to-paused/199533
+- https://forums.developer.nvidia.com/t/error-in-running-deepstream-test1/199609
+
 
 
 ## Used research weblinks
