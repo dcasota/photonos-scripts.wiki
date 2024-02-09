@@ -22,7 +22,7 @@ To make use of the video camera, we have to pass /dev/video0 to the docker conta
 sudo docker run --gpus all --privileged -v /dev/video0:/dev/video0 -v $HOME/v4l-utils/build/utils:/v4l-utils -it -p 8554:443 nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
 ```
 
-Insight the container, check video.
+Insight the container, check if the /dev/video0 source still is present.
 ```
 ln -s /v4l-utils/v4l2-ctl/v4l2-ctl /sbin/v4l2-ctl
 v4l2-ctl --all
