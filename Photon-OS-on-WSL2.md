@@ -290,7 +290,7 @@ Here a recipe to accomplish the installation and configuration.
     # installation of usbipd
     winget install usbipd --force
     # this seems to be necessary for the usbip client tool
-    winget install --interactive --exact dorssel.usbipd-win
+    winget install --interactive --exact dorssel.usbipd-win --force
     
     # close Powershell Terminal (Administrator)
     
