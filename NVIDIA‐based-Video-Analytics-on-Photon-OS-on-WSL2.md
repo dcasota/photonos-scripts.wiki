@@ -52,6 +52,17 @@ Insight the container, install additional prerequisites.
 /opt/nvidia/deepstream/deepstream-6.4/user_additional_install.sh
 ```
 
+Check the deepstream-app functionality. Here a sample output of `deepstream-app --version-all`.
+```
+deepstream-app version 6.4.0
+DeepStreamSDK 6.4.0
+CUDA Driver Version: 12.4
+CUDA Runtime Version: 12.2
+TensorRT Version: 8.6
+cuDNN Version: 8.9
+libNVWarp360 Version: 2.0.1d3
+```
+
 ## TODO Modify Deepstream app configuration to make use of the usb camera. DOES NOT WORK YET.
 The sample configuration source1_usb_dec_infer_resnet_int8.txt demonstrates one usb camera as input.
 ```
