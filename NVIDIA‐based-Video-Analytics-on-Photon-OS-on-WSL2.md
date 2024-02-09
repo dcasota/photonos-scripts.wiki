@@ -51,7 +51,7 @@ sudo docker commit $ID $Name
 sudo docker run --gpus all --privileged --device /dev/video0 -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix -it -p 8554:443 -p 5400:5400 $Name /bin/bash
 ```
 
-Insight the container, check usb camera. Here a sample output of `v4l2-ctl --list-devices`.
+Insight the container, check the usb camera. Here a sample output of `v4l2-ctl --list-devices`.
 ```
 Integrated Camera: Integrated C (usb-vhci_hcd.0-1):
         /dev/video0
