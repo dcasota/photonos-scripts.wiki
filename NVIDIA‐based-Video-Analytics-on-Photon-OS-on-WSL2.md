@@ -134,4 +134,5 @@ A similar issue is mentioned in:
 - https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_sample_configs_streams.html#contents-of-the-package
 - https://developer.nvidia.com/video-encode-and-decode-gpu-support-matrix-new
 - https://infohub.delltechnologies.com/p/nvidia-metropolis-and-deepstream-sdk-the-fast-lane-to-vision-ai-solutions/
+- https://jetsonhacks.com/2022/02/02/in-practice-usb-cameras-on-jetson/
 - https://www.nvidia.com/en-us/autonomous-machines/intelligent-video-analytics-platform/
