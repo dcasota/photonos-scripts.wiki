@@ -40,7 +40,7 @@ To make use of the video camera, we have to pass /dev/video0 to the docker conta
 ```
 # sudo docker run --gpus all -it --rm -p 8554:8554 nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
 export DISPLAY=:0
-sudo docker run --gpus all --privileged --device /dev/video0 -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool -it -p 8554:443 nvcr.io/nvidia/deepstream:6.4-gc-triton-devel /bin/bash /opt/nvidia/deepstream/deepstream-6.4/user_additional_install.sh
+sudo docker run --gpus all --privileged --device /dev/video0 -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool -it -p 8554:8554/tcp -p 5400:5400/udp nvcr.io/nvidia/deepstream:6.4-gc-triton-devel /bin/bash /opt/nvidia/deepstream/deepstream-6.4/user_additional_install.sh
 ```
 
 Commit changes and start docker container again.
@@ -48,7 +48,7 @@ Commit changes and start docker container again.
 ID=`sudo docker ps -a | grep "nvcr.io/nvidia/deepstream:6.4-gc-triton-devel" -m 1 | awk '{ print $1 }'`
 Name="deepstreammodified" # lowercase
 sudo docker commit $ID $Name
-sudo docker run --gpus all --privileged --device /dev/video0 -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix -it -p 8554:443 -p 5400:5400 $Name /bin/bash
+sudo docker run --gpus all --privileged --device /dev/video0 -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix -it -p 8554:8554/tcp -p 5400:5400/udp $Name /bin/bash
 ```
 
 Insight the container, check the usb camera. Here a sample output of `v4l2-ctl --list-devices`.
