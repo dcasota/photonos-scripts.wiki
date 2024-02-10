@@ -161,3 +161,7 @@ A similar issue is mentioned in:
 - https://jetsonhacks.com/2022/02/02/in-practice-usb-cameras-on-jetson/
 - https://www.nvidia.com/en-us/autonomous-machines/intelligent-video-analytics-platform/
 - https://forum.radxa.com/t/rock-3a-camera-streaming-with-rtsp/19272
+- https://developer.nvidia.com/embedded/learn/tutorials/first-picture-csi-usb-camera
+- https://forums.developer.nvidia.com/t/jetson-nano-faq/82953
+- https://jetsonhacks.com/2022/02/02/in-practice-usb-cameras-on-jetson/
+
