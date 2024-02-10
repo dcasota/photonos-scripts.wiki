@@ -488,8 +488,19 @@ Here a recipe to accomplish the installation and configuration.
   Returning LxGnsMessageResult [131073 - ]
   ```
 
-#### ISSUE: dmesg and journalctl show a few error messages.
-PCI (not supported), hv_vmbus (unknown guid), libcuda.so.1 (not asymbolic link), dxgk (dxgkio_query_adapter_info: Ioctl failed: -22), potentially unexpected fatal signal 11,systemd-coredump (Failed to connect to coredump service: No such file or directory), usr/lib/udev/rules.d/60-block-scheduler.rules (Failed to write ATTR), etc/udev/rules.d/60-ioschedulers.rules (Failed to write ATTR), proc/sys/fs/binfmt_misc/WSLInterop-late (Permission denied), iptables (Module nf_conntrack not found in directory /lib/modules/5.15.133.1-microsoft-standard-WSL2, Module xt_LOG not found in directory /lib/modules/5.15.133.1-microsoft-standard-WSL2), Kernel reports TIME_ERROR: 0x41 (Clock Unsynchronized), ...
+#### ISSUE: dmesg and journalctl show a few error messages. How to avoid these?
+`PCI (not supported)`  
+`hv_vmbus (unknown guid)`  
+`libcuda.so.1 (not asymbolic link)`  
+`dxgk (dxgkio_query_adapter_info: Ioctl failed: -22)`  
+`potentially unexpected fatal signal 11`  
+`systemd-coredump (Failed to connect to coredump service: No such file or directory)`  
+`usr/lib/udev/rules.d/60-block-scheduler.rules (Failed to write ATTR), etc/udev/rules.d/60-ioschedulers.rules (Failed to write ATTR)`  
+`/proc/sys/fs/binfmt_misc/WSLInterop-late (Permission denied)`  
+`iptables (Module nf_conntrack not found in directory /lib/modules/5.15.133.1-microsoft-standard-WSL2`  
+`Module xt_LOG not found in directory /lib/modules/5.15.133.1-microsoft-standard-WSL2)`  
+`Kernel reports TIME_ERROR: 0x41 (Clock Unsynchronized)`  
+
 [dmesg.txt](https://github.com/vmware/photon/files/13855505/dmesg.txt)
 [journal.txt](https://github.com/vmware/photon/files/13855507/journal.txt)
 
