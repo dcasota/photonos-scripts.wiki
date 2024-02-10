@@ -51,7 +51,7 @@ sudo docker commit $ID $Name
 sudo docker run --gpus all --privileged --device /dev/video0 -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix -it -p 8554:8554/tcp -p 5400:5400/udp $Name /bin/bash
 ```
 
-Insight the container, check the usb camera. Here a sample output of `v4l2-ctl --list-devices`.
+Insight the container, check the usb camera functionality. Here a sample output of `v4l2-ctl --list-devices`.
 ```
 Integrated Camera: Integrated C (usb-vhci_hcd.0-1):
         /dev/video0
@@ -62,6 +62,18 @@ Integrated Camera: Integrated C (usb-vhci_hcd.0-1):
         /dev/media1
 ```
 
+`/dev/video0` is our a usb camera source. List a few information about the camera.
+```
+# List all info about a given device
+v4l2-ctl --all -d /dev/video0
+# List the cameras pixel formats, images sizes, frame rates
+v4l2-ctl --list-formats-ext -d /dev/video0
+```
+
+The usb camera light should show on when using gst-launch.
+```
+gst-launch-1.0 v4l2src device=/dev/video0
+```
 
 Check the deepstream-app functionality. Here a sample output of `deepstream-app --version-all`.
 ```
@@ -73,6 +85,8 @@ TensorRT Version: 8.6
 cuDNN Version: 8.9
 libNVWarp360 Version: 2.0.1d3
 ```
+
+
 
 ## TODO Example 1
 I was trying to make run an example from https://github.com/katjasrz/deepstream-test1-usb-people-count, but it does not work yet in Photon OS.
