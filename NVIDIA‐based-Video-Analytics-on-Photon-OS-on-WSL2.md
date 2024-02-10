@@ -87,13 +87,15 @@ libNVWarp360 Version: 2.0.1d3
 ```
 
 ## TODO Remote Display
-Now, as there is no direct attached display, there must be another method. In this [weblink1](https://forums.developer.nvidia.com/t/export-video-stream-from-orin-nano-to-a-remote-display/252813/3) there are two possibilities suggested: RTSP or UDP.
-There is a third option using VNC with a dummy display adapter, but it may not function as described in [weblink2](https://forums.developer.nvidia.com/t/what-is-the-best-way-to-control-the-jetson-orin-gui-remotely/239615/8) because Photon OS does not include any xserver-xorg-video packages. And the path 'WSL2 > Photon OS > DockerContainer' must be engineered.
+Now, as there is no direct attached display, there must be another method. In this [weblink](https://forums.developer.nvidia.com/t/export-video-stream-from-orin-nano-to-a-remote-display/252813/3) there are two possibilities suggested: RTSP or UDP.
+There is a third option using VNC with a dummy display adapter, but it may not function as described [here](https://forums.developer.nvidia.com/t/what-is-the-best-way-to-control-the-jetson-orin-gui-remotely/239615/8) because Photon OS does not include any xserver-xorg-video packages. And the path 'WSL2 > Photon OS > DockerContainer' must be engineered.
 
 
+## TODO Example 1: usb camera picture capture. DOES NOT WORK YET.
+Accordingly to this [weblink](https://forums.developer.nvidia.com/t/some-problems-of-command-nvgstcapture-1-0/78513) the open source utility `nvgstcapture-1.0` is used to capture a camera picture. There are two several sources on the web, [here](https://github.com/KevinZhao/nvgstcapture) and [here](https://developer.download.nvidia.com/embedded/L4T/r32-2_Release_v1.0/Nano-TX1/public_sources.tbz2). The 2nd weblink from Nvidia is for their Jetson Nano device.
 
-## TODO Example 1
-I was trying to make run an example from https://github.com/katjasrz/deepstream-test1-usb-people-count, but it does not work yet in Photon OS.
+## TODO Example 2: usb camera people count. DOES NOT WORK YET.
+Make run an example from https://github.com/katjasrz/deepstream-test1-usb-people-count, but it does not work yet because of missing remote display configuration.
 ```
 git clone https://github.com/katjasrz/deepstream-test1-usb-people-count
 cd deepstream-test1-usb-people-count
@@ -107,9 +109,10 @@ make
 ./deepstream-test1-usb-people-count camera
 ```
 
-## TODO Example 2
-Modify Deepstream app configuration to make use of the usb camera. DOES NOT WORK YET.
-The sample configuration source1_usb_dec_infer_resnet_int8.txt demonstrates one usb camera as input.
+## TODO Example 3: Inference using infer_resnet_int8.txt. DOES NOT WORK YET.
+Modify Deepstream app configuration to make use of the usb camera. It does not work yet because of missing remote display configuration.
+The sample configuration source1_usb_dec_infer_resnet_int8.txt demonstrates an usb camera source0.
+With the initool we can modify the settings of the configuration file.
 ```
 cd samples
 export inifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt"
@@ -130,7 +133,6 @@ deepstream-app -c $newinifile
 A similar issue is mentioned in:
 - https://forums.developer.nvidia.com/t/error-main-655-failed-to-set-pipeline-to-paused/199533
 - https://forums.developer.nvidia.com/t/error-in-running-deepstream-test1/199609
-
 
 
 ## Used research weblinks
