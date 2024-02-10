@@ -90,6 +90,24 @@ libNVWarp360 Version: 2.0.1d3
 Now, as there is no direct attached display, there must be another method. In this [weblink](https://forums.developer.nvidia.com/t/export-video-stream-from-orin-nano-to-a-remote-display/252813/3) there are two possibilities suggested: RTSP or UDP.
 There is a third option using VNC with a dummy display adapter, but it may not function as described [here](https://forums.developer.nvidia.com/t/what-is-the-best-way-to-control-the-jetson-orin-gui-remotely/239615/8) because Photon OS does not include any xserver-xorg-video packages. And the path 'WSL2 > Photon OS > DockerContainer' must be engineered.
 
+### RTSP
+Inside the Deepstream Container, install the rtsp-server.
+```
+curl -J -L -O https://gstreamer.freedesktop.org/src/gst-rtsp-server/gst-rtsp-server-1.20.3.tar.xz
+tar -xf gst-rtsp-server-1.20.3.tar.xz
+cd gst-rtsp-server-1.20.3
+mkdir build
+# apt-get install libgstreamer1.0-0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav gstreamer1.0-tools gstreamer1.0-x gstreamer1.0-alsa gstreamer1.0-gl gstreamer1.0-gtk3 gstreamer1.0-qt5 gstreamer1.0-pulseaudio
+# add-apt-repository universe
+# apt-get install libgstreamer1.0-dev libgstreamer-plugins-bad1.0-dev libgstreamer-plugins-base1.0-dev libgstreamer-plugins-good1.0-dev
+apt install libgirepository1.0-dev
+meson setup build/
+ninja -C build/
+ninja -C build/ install
+cd examples/
+# ./test-launch "( videotestsrc ! video/x-raw,format=NV12,width=1920,height=1080 ! mpph264enc ! rtph264pay name=pay0 pt=96 )"
+./test-launch "( v4l2src device=/dev/video0 io-mode=dmabuf ! video/x-raw,format=NV12,width=1920,height=1080,framerate=30/1 ! mpph264enc ! rtph264pay name=pay0 pt=96 )
+```
 
 ## TODO Example 1: usb camera picture capture. DOES NOT WORK YET.
 Accordingly to this [weblink](https://forums.developer.nvidia.com/t/some-problems-of-command-nvgstcapture-1-0/78513) the open source utility `nvgstcapture-1.0` is used to capture a camera picture. There are two several sources on the web, [here](https://github.com/KevinZhao/nvgstcapture) and [here](https://developer.download.nvidia.com/embedded/L4T/r32-2_Release_v1.0/Nano-TX1/public_sources.tbz2). The 2nd weblink from Nvidia is for their Jetson Nano device.
@@ -142,3 +160,4 @@ A similar issue is mentioned in:
 - https://infohub.delltechnologies.com/p/nvidia-metropolis-and-deepstream-sdk-the-fast-lane-to-vision-ai-solutions/
 - https://jetsonhacks.com/2022/02/02/in-practice-usb-cameras-on-jetson/
 - https://www.nvidia.com/en-us/autonomous-machines/intelligent-video-analytics-platform/
+- https://forum.radxa.com/t/rock-3a-camera-streaming-with-rtsp/19272
