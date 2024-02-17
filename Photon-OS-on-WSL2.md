@@ -85,7 +85,7 @@ Here a recipe to accomplish the installation and configuration.
     # wsl --set-default $distroname # set wsl default
 
     # start and login as root
-    wsl -d $distroname --system -u root -e /bin/bash # Keep calm as it starts with "ERROR: UtilTranslatePathList". time settings will fix this.
+    wsl -d $distroname -u root -e /bin/bash # Keep calm as it starts with "ERROR: UtilTranslatePathList". time settings will fix this.
     ```
 
 5) With the first boot, configure the following steps.
