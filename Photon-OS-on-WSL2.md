@@ -63,10 +63,6 @@ Here a recipe to accomplish the installation and configuration.
     $distroname="Ph5"
     $targetdirectory="$env:userprofile\$distroname"
     
-    wsl --set-default-version 2 # set wsl version
-    wsl --import $distroname $targetdirectory "$env:userprofile\photon.tar" # wsl import to a target directory
-    # wsl --set-default $distroname # set wsl default
-    
     # configure .wslconfig . If needed, change debugConsole=true
     echo "[wsl2]">"$env:userprofile\.wslconfig"
     echo "# Enable nested virtualization">>"$env:userprofile\.wslconfig"
@@ -84,8 +80,12 @@ Here a recipe to accomplish the installation and configuration.
     # backup the global .wslconfig
     cp "$env:userprofile\.wslconfig" "$targetdirectory\.wslconfig.bkup"
 
+    wsl --set-default-version 2 # set wsl version
+    wsl --import $distroname $targetdirectory "$env:userprofile\photon.tar" # wsl import to a target directory
+    # wsl --set-default $distroname # set wsl default
+
     # start and login as root
-    wsl -d $distroname -u root -e /bin/bash # Keep calm as it starts with "ERROR: UtilTranslatePathList". time settings will fix this.
+    wsl -d $distroname --system -u root -e /bin/bash # Keep calm as it starts with "ERROR: UtilTranslatePathList". time settings will fix this.
     ```
 
 5) With the first boot, configure the following steps.
