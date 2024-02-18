@@ -30,7 +30,9 @@ Here a recipe to accomplish the installation and configuration.
     # reboot
     ```
 
-2) Install Docker Desktop to make use of it importing Photon OS docker in WSL2
+   or install latest WSL2 release from https://github.com/microsoft/WSL/releases.
+
+2) Install Docker Desktop to make use of it importing Photon OS docker in WSL2 e.g. x86_64 version.
     ```
     invoke-webrequest https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe -outfile "$env:userprofile\downloads\Docker Desktop Installer.exe"
     $oprocess = start-process "$env:userprofile\downloads\Docker Desktop Installer.exe" -passthru
