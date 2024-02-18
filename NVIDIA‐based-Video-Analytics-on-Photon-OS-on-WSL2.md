@@ -10,7 +10,7 @@ This recipe shows how to configure a Laptop for NVidia-based video-analytics.
 - install initool
 
   ```
-  sudo tdnf install -y curl tar git build-essential
+  sudo tdnf install -y curl tar git build-essential gmp-devel
   curl -J -L -O https://sourceforge.net/projects/mlton/files/mlton/20210117/mlton-20210117-1.amd64-linux-glibc2.31.tgz
   sudo tar -xzvf mlton-20210117-1.amd64-linux-glibc2.31.tgz
   cd mlton-20210117-1.amd64-linux-glibc2.31
