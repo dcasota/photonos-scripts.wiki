@@ -373,8 +373,8 @@ Here a recipe to accomplish the installation and configuration.
     New-NetFirewallHyperVRule -Name Port9089 -DisplayName "Port9089" -Direction Inbound -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Protocol TCP -LocalPorts 9089
     ```   
 
-10) Option 4: Hardening using Photon OS iptables and Hyperv firewall.
-    DOES NOT WORK YET AS EXPECTED. DO NOT USE.
+10) Option 4: DOES NOT WORK YET AS EXPECTED. DO NOT USE.
+    Hardening using Photon OS iptables and Hyperv firewall.
 
     port proxy settings.  
 
@@ -454,15 +454,17 @@ Here a recipe to accomplish the installation and configuration.
     
 ### Additional context
 
-#### ISSUE: simply starting wsl does not login localuser.
-  Didn't find the cause. Use `wsl -u localuser -e /bin/bash` as workaround.
+#### ISSUE: simply starting `wsl` does not login.
+  Didn't find the cause. Use `wsl -u $ROOTLESS_USER -e /bin/bash` as workaround.
 
 #### ISSUE: docker-rootless fails.
   The setup above should be ready to allow docker-rootless, however it fails. See steps below.
 
-- Login as localuser.
+- Login as ROOTLESS_USER.
   ```
-  wsl -d $distroname -u localuser -e /bin/bash
+  $distroname="Ph5"
+  $ROOTLESS_USER="dcaso"
+  wsl -d $distroname -u $ROOTLESS_USER -e /bin/bash
   ```
 
 - Finish rootless setup.
