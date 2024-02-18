@@ -105,9 +105,15 @@ meson setup build/
 ninja -C build/
 ninja -C build/ install
 cd build/examples/
-# ./test-launch "( videotestsrc ! video/x-raw,format=NV12,width=1920,height=1080 ! mpph264enc ! rtph264pay name=pay0 pt=96 )"
-./test-launch "( v4l2src device=/dev/video0 io-mode=dmabuf ! video/x-raw,format=NV12,width=1920,height=1080,framerate=30/1 ! mpph264enc ! rtph264pay name=pay0 pt=96 )
+./test-readme
 ```
+
+On a powershell command, enter `usbipd state`. Search for the usb camera ip address.
+![image](https://github.com/dcasota/photonos-scripts/assets/14890243/04530fcd-4e33-485e-8710-63f3163e63c1)
+
+Open VLC player, and enter rtsp://<usb camera ip address>:8554/test. After a few seconds you see the test screen.
+![image](https://github.com/dcasota/photonos-scripts/assets/14890243/fbd706ab-c9c1-4c54-b7db-713988d09fa6)
+
 
 ## TODO Example 1: usb camera picture capture. DOES NOT WORK YET.
 Accordingly to this [weblink](https://forums.developer.nvidia.com/t/some-problems-of-command-nvgstcapture-1-0/78513) the open source utility `nvgstcapture-1.0` is used to capture a camera picture. There are two several sources on the web, [here](https://github.com/KevinZhao/nvgstcapture) and [here](https://developer.download.nvidia.com/embedded/L4T/r32-2_Release_v1.0/Nano-TX1/public_sources.tbz2). The 2nd weblink from Nvidia is for their Jetson Nano device.
