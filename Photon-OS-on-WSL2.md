@@ -30,7 +30,7 @@ Here a recipe to accomplish the installation and configuration.
     # reboot
     ```
 
-   or install latest WSL2 release from https://github.com/microsoft/WSL/releases.
+   or install latest WSL2 release from https://github.com/microsoft/WSL/releases and WSL2 GUI (wslg) from https://github.com/microsoft/wslg/releases.
 
 2) Install Docker Desktop to make use of it importing Photon OS docker in WSL2 e.g. x86_64 version.
     ```
