@@ -104,7 +104,7 @@ apt install libgirepository1.0-dev libgstreamer-plugins-bad1.0-dev
 meson setup build/
 ninja -C build/
 ninja -C build/ install
-cd examples/
+cd build/examples/
 # ./test-launch "( videotestsrc ! video/x-raw,format=NV12,width=1920,height=1080 ! mpph264enc ! rtph264pay name=pay0 pt=96 )"
 ./test-launch "( v4l2src device=/dev/video0 io-mode=dmabuf ! video/x-raw,format=NV12,width=1920,height=1080,framerate=30/1 ! mpph264enc ! rtph264pay name=pay0 pt=96 )
 ```
