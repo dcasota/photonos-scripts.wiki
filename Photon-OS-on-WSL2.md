@@ -236,7 +236,7 @@ Here a recipe to accomplish the installation and configuration.
     username="dcaso"
     distroname="Ph5"
 
-    tag="5.15.137.3"
+    tag="5.15.146.1" #see https://github.com/microsoft/WSL2-Linux-Kernel/releases
     tagname=linux-msft-wsl-${tag}
     
     sudo tdnf makecache
