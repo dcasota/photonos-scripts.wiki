@@ -30,8 +30,8 @@ This recipe shows how to configure a Laptop for NVidia-based video-analytics.
 
 Pull the deepstream docker container. See https://catalog.ngc.nvidia.com/orgs/nvidia/containers/deepstream.
 ```
-# user = $oauthtoken
-# password = <APIKey>
+# user=$oauthtoken
+# password=<APIKey>
 sudo docker login nvcr.io 
 sudo docker pull nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
 ```
