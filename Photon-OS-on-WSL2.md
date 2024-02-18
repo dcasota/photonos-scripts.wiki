@@ -64,6 +64,7 @@ Here a recipe to accomplish the installation and configuration.
     ```
     $distroname="Ph5"
     $targetdirectory="$env:userprofile\$distroname"
+    mkdir $targetdirectory
     
     # configure .wslconfig . If needed, change debugConsole=true
     echo "[wsl2]">"$env:userprofile\.wslconfig"
