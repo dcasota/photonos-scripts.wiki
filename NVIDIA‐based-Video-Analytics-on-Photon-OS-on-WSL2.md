@@ -110,15 +110,22 @@ cd build/examples/
 
 On a powershell command, enter `usbipd state`. Search for the usb camera client ip address.
 
-![image](https://github.com/dcasota/photonos-scripts/assets/14890243/04530fcd-4e33-485e-8710-63f3163e63c1)
+![image](https://github.com/dcasota/photonos-scripts/assets/14890243/1a660d3f-a55f-47c2-bed5-170c39a414bb)
+
 
 Open VLC player, and enter `rtsp://<usb camera client ip address>:8554/test`. After a few seconds you see the test screen.
 
 ![image](https://github.com/dcasota/photonos-scripts/assets/14890243/fbd706ab-c9c1-4c54-b7db-713988d09fa6)
 
-# DOES NOT WORK YET
+Now you can check the test-launch application which uses the usb camera.
+Accordingly to `v4l2-ctl --list-formats-ext -d /dev/video0` the usb camera supports the 6 formats. The first is 'MJPG'.
+
+![image](https://github.com/dcasota/photonos-scripts/assets/14890243/a7f660af-731b-4bf9-aab6-0848b1d9e865)
+
+Be aware, not every resolution might be good for rtsp. For instance, the highest resolutions 1280x720 never worked, but good results were possible using 640x480. Here's a vl2src-pipeline for 'MJPG'.
+
 ```
-./test-launch --gst-debug=3 '( v4l2src device=/dev/video0 ! image/jpeg,width=800,height=600 ! jpegparse ! rtpjpegpay name=pay0 pt=96 )'
+./test-launch --gst-debug=3 '( v4l2src device=/dev/video0 ! image/jpeg,format=MJPG,width=640,height=480,framerate=30/1 ! jpegparse ! rtpjpegpay name=pay0 pt=96 )'
 ```
 
 ## TODO Example 1: usb camera picture capture. DOES NOT WORK YET.
