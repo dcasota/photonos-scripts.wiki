@@ -90,7 +90,7 @@ libNVWarp360 Version: 2.0.1d3
 Now, as there is no direct attached display, there must be another method. In this [weblink](https://forums.developer.nvidia.com/t/export-video-stream-from-orin-nano-to-a-remote-display/252813/3) there are two possibilities suggested: RTSP or UDP.
 There is a third option using VNC with a dummy display adapter, but it may not function as described [here](https://forums.developer.nvidia.com/t/what-is-the-best-way-to-control-the-jetson-orin-gui-remotely/239615/8) because Photon OS does not include any xserver-xorg-video packages. And the path 'WSL2 > Photon OS > DockerContainer' must be engineered.
 
-### RTSP
+### RTSP example
 Inside the Deepstream Container, install the rtsp-server.
 ```
 curl -J -L -O https://gstreamer.freedesktop.org/src/gst-rtsp-server/gst-rtsp-server-1.20.3.tar.xz
@@ -131,10 +131,13 @@ Be aware, not every resolution might be good for rtsp. For instance, the highest
 <img src="https://github.com/dcasota/photonos-scripts/assets/14890243/603228a1-5f60-4771-a8e2-655778383cf0" alt="image" width="400">  
 
 
-## TODO Example 1: Inference using infer_resnet_int8.txt. DOES NOT WORK YET.
-Modify Deepstream app configuration to make use of the usb camera. It does not work yet because of the camera parameters, see
-https://forums.developer.nvidia.com/t/incorrect-camera-parameters-on-deepstream-6-0/231814.
-The sample configuration source1_usb_dec_infer_resnet_int8.txt demonstrates an usb camera source0.
+### Inference example using infer_resnet_int8.txt. DOES NOT WORK YET.
+In Deepstream 6.2, video formats with built-in compression were not supported, see https://forums.developer.nvidia.com/t/incorrect-camera-parameters-on-deepstream-6-0/231814.
+Deepstream 6.4 comes with a sample configuration source1_usb_dec_infer_resnet_int8.txt which demonstrates how to make use of an usb camera.
+The use of an usb camera with inferencing does not work yet because the source code of the deepstream-app isn't versatile enough yet to make use of any video formats. See below.
+
+First, modify the configuration to make use of the usb camera.
+
 With the initool we can modify the settings of the configuration file.
 ```
 cd /opt/nvidia/deepstream/deepstream/
@@ -215,7 +218,7 @@ Runtime commands:
 ^C** ERROR: <_intr_handler:140>: User Interrupted..
 ```
 
-This is the config file modified.
+Instead of using the inifile, as option, the following snippet creates the config file.
 ```
 cat << EOF > $newinifile
 ################################################################################
