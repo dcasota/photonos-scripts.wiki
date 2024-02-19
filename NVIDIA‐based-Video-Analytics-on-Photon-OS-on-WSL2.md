@@ -167,7 +167,7 @@ initool set $inifile tiled-display enable 0 \
 | initool set - primary-gie enable 1 \
 | initool set - primary-gie batch-size 1 > $newinifile
 cp $newinifile $inifile
-./bin/deepstream-app -c $newinifile
+./bin/deepstream-app -c $inifile
 ```
 
 ## DOES NOT WORK YET: ERROR extensions/nvdsbase/nvds_scheduler.cpp@184: Failed to set GStreamer pipeline to PLAYING
