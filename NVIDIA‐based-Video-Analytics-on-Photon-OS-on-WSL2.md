@@ -128,8 +128,26 @@ Be aware, not every resolution might be good for rtsp. For instance, the highest
 ./test-launch --gst-debug=3 '( v4l2src device=/dev/video0 ! image/jpeg,format=MJPG,width=640,height=480,framerate=30/1 ! jpegparse ! rtpjpegpay name=pay0 pt=96 )'
 ```
 
-## TODO Example 1: usb camera picture capture. DOES NOT WORK YET.
-Accordingly to this [weblink](https://forums.developer.nvidia.com/t/some-problems-of-command-nvgstcapture-1-0/78513) the open source utility `nvgstcapture-1.0` is used to capture a camera picture. There are two several sources on the web, [here](https://github.com/KevinZhao/nvgstcapture) and [here](https://developer.download.nvidia.com/embedded/L4T/r32-2_Release_v1.0/Nano-TX1/public_sources.tbz2). The 2nd weblink from Nvidia is for their Jetson Nano device.
+## TODO Example 1: Inference using infer_resnet_int8.txt. DOES NOT WORK YET.
+Modify Deepstream app configuration to make use of the usb camera. It does not work yet because of missing remote display configuration.
+The sample configuration source1_usb_dec_infer_resnet_int8.txt demonstrates an usb camera source0.
+With the initool we can modify the settings of the configuration file.
+```
+cd samples
+export inifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt"
+export bkupinifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt.bkup"
+export newinifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt.new"
+cp $inifile $bkupinifile
+set -o pipefail
+initool set $inifile tiled-display enable 0 \
+| initool set - source0 camera-width 640 \
+| initool set - source0 camera-height 480 \
+| initool set - sink0 enable 0 \
+| initool set - sink2 enable 1 \
+| initool set - sink2 enc-type 1 \
+| initool set - primary-gie enable 0 > $newinifile
+deepstream-app -c $newinifile
+```
 
 ## TODO Example 2: usb camera people count. DOES NOT WORK YET.
 Make run an example from https://github.com/katjasrz/deepstream-test1-usb-people-count, but it does not work yet because of missing remote display configuration.
@@ -146,26 +164,9 @@ make
 ./deepstream-test1-usb-people-count camera
 ```
 
-## TODO Example 3: Inference using infer_resnet_int8.txt. DOES NOT WORK YET.
-Modify Deepstream app configuration to make use of the usb camera. It does not work yet because of missing remote display configuration.
-The sample configuration source1_usb_dec_infer_resnet_int8.txt demonstrates an usb camera source0.
-With the initool we can modify the settings of the configuration file.
-```
-cd samples
-export inifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt"
-export bkupinifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt.bkup"
-export newinifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt.new"
-cp $inifile $bkupinifile
-set -o pipefail
-initool set $inifile tiled-display enable 0 \
-| initool set - source0 camera-width 1280 \
-| initool set - source0 camera-height 720 \
-| initool set - sink0 enable 0 \
-| initool set - sink2 enable 1 \
-| initool set - sink2 enc-type 1 \
-| initool set - primary-gie enable 0 > $newinifile
-deepstream-app -c $newinifile
-```
+## TODO Example 3: usb camera picture capture. DOES NOT WORK YET.
+Accordingly to this [weblink](https://forums.developer.nvidia.com/t/some-problems-of-command-nvgstcapture-1-0/78513) the open source utility `nvgstcapture-1.0` is used to capture a camera picture. There are two several sources on the web, [here](https://github.com/KevinZhao/nvgstcapture) and [here](https://developer.download.nvidia.com/embedded/L4T/r32-2_Release_v1.0/Nano-TX1/public_sources.tbz2). The 2nd weblink from Nvidia is for their Jetson Nano device.
+
 
 A similar issue is mentioned in:
 - https://forums.developer.nvidia.com/t/error-main-655-failed-to-set-pipeline-to-paused/199533
