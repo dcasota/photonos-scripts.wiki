@@ -100,7 +100,7 @@ mkdir build
 # apt-get install libgstreamer1.0-0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav gstreamer1.0-tools gstreamer1.0-x gstreamer1.0-alsa gstreamer1.0-gl gstreamer1.0-gtk3 gstreamer1.0-qt5 gstreamer1.0-pulseaudio
 # add-apt-repository universe
 # apt-get install libgstreamer1.0-dev libgstreamer-plugins-bad1.0-dev libgstreamer-plugins-base1.0-dev libgstreamer-plugins-good1.0-dev
-apt install libgirepository1.0-dev libgstreamer-plugins-bad1.0-dev
+apt install -y libgirepository1.0-dev libgstreamer-plugins-bad1.0-dev
 meson setup build/
 ninja -C build/
 ninja -C build/ install
@@ -137,7 +137,7 @@ https://forums.developer.nvidia.com/t/incorrect-camera-parameters-on-deepstream-
 The sample configuration source1_usb_dec_infer_resnet_int8.txt demonstrates an usb camera source0.
 With the initool we can modify the settings of the configuration file.
 ```
-cd samples
+cd /opt/nvidia/deepstream/deepstream-6.4/samples
 export inifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt"
 export bkupinifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt.bkup"
 export newinifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt.new"
