@@ -364,14 +364,20 @@ cp $newinifile $inifile
 ./bin/deepstream-app -c $inifile
 ```
 
-Accordingly to this [NVidia forum entry](https://forums.developer.nvidia.com/t/how-to-use-deepstream-app-with-mjpeg-format-stream/266104) the source `\opt\nvidia\deepstream\deepstream\sources\apps\apps-common\src\deepstream_source_bin.c` has been hardcoded to "NV12" format. This is the case, indeed.
-  
-![image](https://github.com/dcasota/photonos-scripts/assets/14890243/6399cb9f-fa6e-472a-87dd-85b63b173b63)
+Accordingly to this [NVidia forum entry](https://forums.developer.nvidia.com/t/how-to-use-deepstream-app-with-mjpeg-format-stream/266104) the source `/opt/nvidia/deepstream/deepstream/sources/apps/apps-common/src/deepstream_source_bin.c` has been hardcoded to "NV12" format. This is the case, indeed.
+The source file has to be modified. Run `vi /opt/nvidia/deepstream/deepstream/sources/apps/apps-common/src/deepstream_source_bin.c`.
 
-The source file has to be modified. An easy way is replacing "NV12" with "MJPG" as the usb camera supports MJPG.
-In addition, run the following commands:
+An easy way is replacing "NV12" with "MJPG" as the usb camera supports MJPG. 
+
+<img src="https://github.com/dcasota/photonos-scripts/assets/14890243/6399cb9f-fa6e-472a-87dd-85b63b173b63" alt="image" width="400">  
+
+Replace "video/x-raw" with "image/jpeg".
+
+<img src="https://github.com/dcasota/photonos-scripts/assets/14890243/4677b480-2fd0-4e04-a613-f1c6b8c61d98" alt="image" width="400">  
+
+Now compile deepstream-app:
 ```
-cd \opt\nvidia\deepstream\deepstream\sources\apps\apps-common\src\
+cd /opt/nvidia/deepstream/deepstream/sources/apps/sample_apps/deepstream-app
 # CUDA_VER must match to the existing directory in /usr/local.
 export CUDA_VER="12.2"
 export LD_LIBRARY_PATH=/usr/local/cuda/include:$LD_LIBRARY_PATH
