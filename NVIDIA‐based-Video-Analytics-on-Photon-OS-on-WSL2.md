@@ -129,7 +129,8 @@ Be aware, not every resolution might be good for rtsp. For instance, the highest
 ```
 
 ## TODO Example 1: Inference using infer_resnet_int8.txt. DOES NOT WORK YET.
-Modify Deepstream app configuration to make use of the usb camera. It does not work yet because of missing remote display configuration.
+Modify Deepstream app configuration to make use of the usb camera. It does not work yet because of the camera parameters, see
+https://forums.developer.nvidia.com/t/incorrect-camera-parameters-on-deepstream-6-0/231814.
 The sample configuration source1_usb_dec_infer_resnet_int8.txt demonstrates an usb camera source0.
 With the initool we can modify the settings of the configuration file.
 ```
