@@ -115,12 +115,12 @@ On a powershell command, enter `usbipd state`. Search for the usb camera client 
 
 Open VLC player, and enter `rtsp://<usb camera client ip address>:8554/test`. After a few seconds you see the test screen.
 
-![image](https://github.com/dcasota/photonos-scripts/assets/14890243/fbd706ab-c9c1-4c54-b7db-713988d09fa6)
+<img src="https://github.com/dcasota/photonos-scripts/assets/14890243/fbd706ab-c9c1-4c54-b7db-713988d09fa6" alt="image" width="400">  
 
 Now you can check the test-launch application which uses the usb camera.
 Accordingly to `v4l2-ctl --list-formats-ext -d /dev/video0` the usb camera supports the 6 formats. The first is 'MJPG'.
 
-![image](https://github.com/dcasota/photonos-scripts/assets/14890243/a7f660af-731b-4bf9-aab6-0848b1d9e865)
+<img src="https://github.com/dcasota/photonos-scripts/assets/14890243/a7f660af-731b-4bf9-aab6-0848b1d9e865" alt="image" width="400">  
 
 Be aware, not every resolution might be good for rtsp. For instance, the highest resolutions 1280x720 never worked, but good results were possible using 640x480. Here's a vl2src-pipeline for 'MJPG'.
 
@@ -128,7 +128,7 @@ Be aware, not every resolution might be good for rtsp. For instance, the highest
 ./test-launch --gst-debug=3 '( v4l2src device=/dev/video0 ! image/jpeg,format=MJPG,width=640,height=480,framerate=30/1 ! jpegparse ! rtpjpegpay name=pay0 pt=96 )'
 ```
 
-![image](https://github.com/dcasota/photonos-scripts/assets/14890243/c7d5ccff-a8fa-4541-a353-9f4d29b7b8e5)
+<img src="https://github.com/dcasota/photonos-scripts/assets/14890243/603228a1-5f60-4771-a8e2-655778383cf0" alt="image" width="400">  
 
 
 ## TODO Example 1: Inference using infer_resnet_int8.txt. DOES NOT WORK YET.
