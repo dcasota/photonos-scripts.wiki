@@ -122,7 +122,7 @@ Accordingly to `v4l2-ctl --list-formats-ext -d /dev/video0` the usb camera suppo
 
 <img src="https://github.com/dcasota/photonos-scripts/assets/14890243/a7f660af-731b-4bf9-aab6-0848b1d9e865" alt="image" width="400">  
 
-Be aware, not every resolution might be good for rtsp. For instance, the highest resolutions 1280x720 never worked, but good results were possible using 640x480. Here's a vl2src-pipeline for 'MJPG'.
+Be aware, not every resolution might be good for rtsp. For instance, the highest resolution 1280x720 as rtsp stream never worked on the specific lab, but good results were possible using 640x480. Here's a vl2src-pipeline for 'MJPG'.
 
 ```
 ./test-launch --gst-debug=3 '( v4l2src device=/dev/video0 ! image/jpeg,format=MJPG,width=640,height=480,framerate=30/1 ! jpegparse ! rtpjpegpay name=pay0 pt=96 )'
