@@ -118,7 +118,7 @@ Open VLC player, and enter `rtsp://<usb camera client ip address>:8554/test`. Af
 <img src="https://github.com/dcasota/photonos-scripts/assets/14890243/fbd706ab-c9c1-4c54-b7db-713988d09fa6" alt="image" width="400">  
 
 Now you can check the test-launch application which uses the usb camera.
-Accordingly to `v4l2-ctl --list-formats-ext -d /dev/video0` the usb camera supports the 6 formats. The first is 'MJPG'.
+Accordingly to `v4l2-ctl --list-formats-ext -d /dev/video0` the usb camera supports 6 formats. The first is 'MJPG'. It is a so-called image stream.
 
 <img src="https://github.com/dcasota/photonos-scripts/assets/14890243/a7f660af-731b-4bf9-aab6-0848b1d9e865" alt="image" width="400">  
 
@@ -364,12 +364,11 @@ cp $newinifile $inifile
 ./bin/deepstream-app -c $inifile
 ```
 
-## DOES NOT WORK YET: ERROR extensions/nvdsbase/nvds_scheduler.cpp@184: Failed to set GStreamer pipeline to PLAYING
-The following command performs the registration of extensions for the samples in https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_Quickstart.html and starts execute_graph.
-```
-registry repo sync -n ngc-public
-/opt/nvidia/graph-composer/execute_graph.sh deepstream-camera.yaml v4l2-usb-camera.parameters.yaml -d ../common/target_x86_64.yaml
-```
+Accordingly to this [NVidia forum entry](https://forums.developer.nvidia.com/t/how-to-use-deepstream-app-with-mjpeg-format-stream/266104) the source `\opt\nvidia\deepstream\deepstream\sources\apps\apps-common\src\deepstream_source_bin.c` has been hardcoded to "NV12" format. This is the case, indeed.
+
+![image](https://github.com/dcasota/photonos-scripts/assets/14890243/6399cb9f-fa6e-472a-87dd-85b63b173b63)
+
+
 
 ## TODO Example 2: usb camera people count. DOES NOT WORK YET.
 Make run an example from https://github.com/katjasrz/deepstream-test1-usb-people-count, but it does not work yet because of missing remote display configuration.
@@ -388,6 +387,13 @@ make
 
 ## TODO Example 3: usb camera picture capture. DOES NOT WORK YET.
 Accordingly to this [weblink](https://forums.developer.nvidia.com/t/some-problems-of-command-nvgstcapture-1-0/78513) the open source utility `nvgstcapture-1.0` is used to capture a camera picture. There are two several sources on the web, [here](https://github.com/KevinZhao/nvgstcapture) and [here](https://developer.download.nvidia.com/embedded/L4T/r32-2_Release_v1.0/Nano-TX1/public_sources.tbz2). The 2nd weblink from Nvidia is for their Jetson Nano device.
+
+## Example 4: Tinkering with graph composer pipeline examples. DOES NOT WORK YET.
+The following command performs the registration of extensions for the samples in https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_Quickstart.html and starts execute_graph. However it stops with `ERROR extensions/nvdsbase/nvds_scheduler.cpp@184: Failed to set GStreamer pipeline to PLAYING`.
+```
+registry repo sync -n ngc-public
+/opt/nvidia/graph-composer/execute_graph.sh deepstream-camera.yaml v4l2-usb-camera.parameters.yaml -d ../common/target_x86_64.yaml
+```
 
 
 A similar issue is mentioned in:
