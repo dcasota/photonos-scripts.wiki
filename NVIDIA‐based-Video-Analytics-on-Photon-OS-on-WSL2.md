@@ -365,10 +365,22 @@ cp $newinifile $inifile
 ```
 
 Accordingly to this [NVidia forum entry](https://forums.developer.nvidia.com/t/how-to-use-deepstream-app-with-mjpeg-format-stream/266104) the source `\opt\nvidia\deepstream\deepstream\sources\apps\apps-common\src\deepstream_source_bin.c` has been hardcoded to "NV12" format. This is the case, indeed.
-
+  
 ![image](https://github.com/dcasota/photonos-scripts/assets/14890243/6399cb9f-fa6e-472a-87dd-85b63b173b63)
 
+The source file has to be modified. An easy way is replacing "NV12" with "MJPG" as the usb camera supports MJPG.
+In addition, run the following commands:
+```
+cd \opt\nvidia\deepstream\deepstream\sources\apps\apps-common\src\
+# CUDA_VER must match to the existing directory in /usr/local.
+export CUDA_VER="12.2"
+export LD_LIBRARY_PATH=/usr/local/cuda/include:$LD_LIBRARY_PATH
+make
+```
 
+Now run the config file with the new compiled deepstream-app `./deepstream-app -c $inifile`.
+
+# TO BE CONTINUED
 
 ## TODO Example 2: usb camera people count. DOES NOT WORK YET.
 Make run an example from https://github.com/katjasrz/deepstream-test1-usb-people-count, but it does not work yet because of missing remote display configuration.
