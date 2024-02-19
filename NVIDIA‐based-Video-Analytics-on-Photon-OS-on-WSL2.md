@@ -448,4 +448,4 @@ A similar issue is mentioned in:
 - https://developer.nvidia.com/embedded/learn/tutorials/first-picture-csi-usb-camera
 - https://forums.developer.nvidia.com/t/jetson-nano-faq/82953
 - https://jetsonhacks.com/2022/02/02/in-practice-usb-cameras-on-jetson/
-
+- https://forums.developer.nvidia.com/t/how-to-use-deepstream-app-with-mjpeg-format-stream/266104
