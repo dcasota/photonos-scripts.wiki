@@ -140,12 +140,26 @@ export newinifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt.
 cp $inifile $bkupinifile
 set -o pipefail
 initool set $inifile tiled-display enable 0 \
+| initool set - source0 enable 1 \
+| initool set - source0 type 1 \
+| initool set - source0 camera-id 0 \
 | initool set - source0 camera-width 640 \
 | initool set - source0 camera-height 480 \
-| initool set - sink0 enable 0 \
+| initool set - source0 camera-fps-n 30 \
+| initool set - source0 camera-fps-d 1 \
+| initool set - source0 camera-v4l2-dev-node 0 \
+| initool set - sink0 enable 1 \
+| initool set - sink0 type 1 \
+| initool set - sink0 width 640 \
+| initool set - sink0 height 480 \
+| initool set - sink1 enable 0 \
 | initool set - sink2 enable 1 \
 | initool set - sink2 enc-type 1 \
-| initool set - primary-gie enable 0 > $newinifile
+| initool set - streammux live-source 0 \
+| initool set - streammux batch-size 4 \
+| initool set - streammux width 640 \
+| initool set - streammux height 480 \
+| initool set - primary-gie enable 1 > $newinifile
 deepstream-app -c $newinifile
 ```
 
