@@ -169,7 +169,7 @@ initool set $inifile tiled-display enable 0 \
 | initool set - streammux height 480 \
 | initool set - primary-gie enable 1 \
 | initool set - primary-gie batch-size 1 \
-| initool set - primary-gie model-engine-file "/opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/resnet18_trafficcamnet.etlt_b1_gpu0_int8.engine" \
+| initool set - primary-gie model-engine-file "/opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/resnet18_trafficcamnet.etlt" \
 | initool set - primary-gie config-file "/opt/nvidia/deepstream/deepstream/samples/configs/deepstream-app/config_infer_primary.txt" > $newinifile
 cp $newinifile $inifile
 ./bin/deepstream-app -c $inifile
