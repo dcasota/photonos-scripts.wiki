@@ -167,6 +167,13 @@ initool set $inifile tiled-display enable 0 \
 deepstream-app -c $newinifile
 ```
 
+## DOES NOT WORK YET: ERROR extensions/nvdsbase/nvds_scheduler.cpp@184: Failed to set GStreamer pipeline to PLAYING
+The following command performs the registration of extensions for the samples in https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_Quickstart.html and starts execute_graph.
+```
+registry repo sync -n ngc-public
+/opt/nvidia/graph-composer/execute_graph.sh deepstream-camera.yaml v4l2-usb-camera.parameters.yaml -d ../common/target_x86_64.yaml
+```
+
 ## TODO Example 2: usb camera people count. DOES NOT WORK YET.
 Make run an example from https://github.com/katjasrz/deepstream-test1-usb-people-count, but it does not work yet because of missing remote display configuration.
 ```
