@@ -345,7 +345,7 @@ height=480
 # the infer config file.
 [primary-gie]
 enable=1
-model-engine-file=/opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/resnet18_trafficcamnet.etlt_b1_gpu0_int8.engine
+model-engine-file=/opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/resnet18_trafficcamnet.etlt
 #Required to display the PGIE labels, should be added even when using config-file
 #property
 batch-size=1
