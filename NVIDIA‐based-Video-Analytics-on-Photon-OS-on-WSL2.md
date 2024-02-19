@@ -128,7 +128,7 @@ Be aware, not every resolution might be good for rtsp. For instance, the highest
 ./test-launch --gst-debug=3 '( v4l2src device=/dev/video0 ! image/jpeg,format=MJPG,width=640,height=480,framerate=30/1 ! jpegparse ! rtpjpegpay name=pay0 pt=96 )'
 ```
 
-![image](https://github.com/dcasota/photonos-scripts/assets/14890243/a502cdbe-2cdf-401b-824b-f90ef53bbf06)
+![image](https://github.com/dcasota/photonos-scripts/assets/14890243/c7d5ccff-a8fa-4541-a353-9f4d29b7b8e5)
 
 
 ## TODO Example 1: Inference using infer_resnet_int8.txt. DOES NOT WORK YET.
