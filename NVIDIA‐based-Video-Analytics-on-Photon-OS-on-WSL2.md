@@ -134,7 +134,7 @@ Be aware, not every resolution might be good for rtsp. For instance, the highest
 ### Inference example using infer_resnet_int8.txt. DOES NOT WORK YET.
 In Deepstream 6.2, video formats with built-in compression were not supported, see https://forums.developer.nvidia.com/t/incorrect-camera-parameters-on-deepstream-6-0/231814.
 Deepstream 6.4 comes with a sample configuration source1_usb_dec_infer_resnet_int8.txt which demonstrates how to make use of an usb camera.
-The use of an usb camera with inferencing does not work yet because the source code of the deepstream-app isn't versatile enough yet to make use of any video formats. See below.
+The use of an usb camera with inferencing does not work yet because the source code of the deepstream-app is hardcoded to video/x-raw with NV12 and not prepared yet to make use of any video formats. See below.
 
 First, modify the configuration to make use of the usb camera.
 
