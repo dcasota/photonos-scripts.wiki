@@ -166,6 +166,7 @@ initool set $inifile tiled-display enable 0 \
 | initool set - streammux height 480 \
 | initool set - primary-gie enable 1 \
 | initool set - primary-gie batch-size 1 > $newinifile
+cp $newinifile $inifile
 ./bin/deepstream-app -c $newinifile
 ```
 
