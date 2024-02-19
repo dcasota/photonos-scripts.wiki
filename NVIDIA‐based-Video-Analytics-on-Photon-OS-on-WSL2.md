@@ -137,7 +137,7 @@ https://forums.developer.nvidia.com/t/incorrect-camera-parameters-on-deepstream-
 The sample configuration source1_usb_dec_infer_resnet_int8.txt demonstrates an usb camera source0.
 With the initool we can modify the settings of the configuration file.
 ```
-cd /opt/nvidia/deepstream/deepstream-6.4/samples
+cd /opt/nvidia/deepstream/deepstream/samples
 export inifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt"
 export bkupinifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt.bkup"
 export newinifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt.new"
@@ -146,24 +146,26 @@ set -o pipefail
 initool set $inifile tiled-display enable 0 \
 | initool set - source0 enable 1 \
 | initool set - source0 type 1 \
-| initool set - source0 camera-id 0 \
 | initool set - source0 camera-width 640 \
 | initool set - source0 camera-height 480 \
 | initool set - source0 camera-fps-n 30 \
 | initool set - source0 camera-fps-d 1 \
 | initool set - source0 camera-v4l2-dev-node 0 \
-| initool set - sink0 enable 1 \
-| initool set - sink0 type 1 \
-| initool set - sink0 width 640 \
-| initool set - sink0 height 480 \
+| initool set - sink0 enable 0 \
 | initool set - sink1 enable 0 \
 | initool set - sink2 enable 1 \
+| initool set - sink2 type 4 \
+| initool set - sink2 codec 1 \
 | initool set - sink2 enc-type 1 \
+| initool set - sink2 rtsp-port 8554 \
+| initool set - sink2 udp-port 5400 \
+| initool set - osd enable 1 \
 | initool set - streammux live-source 0 \
-| initool set - streammux batch-size 4 \
+| initool set - streammux batch-size 1 \
 | initool set - streammux width 640 \
 | initool set - streammux height 480 \
-| initool set - primary-gie enable 1 > $newinifile
+| initool set - primary-gie enable 1 \
+| initool set - primary-gie batch-size 1 > $newinifile
 deepstream-app -c $newinifile
 ```
 
