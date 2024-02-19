@@ -40,7 +40,7 @@ To make use of the video camera, we have to pass /dev/video0 to the docker conta
 ```
 # sudo docker run --gpus all -it --rm -p 8554:8554 nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
 export DISPLAY=:0
-sudo docker run --gpus all --privileged --device /dev/video0 -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool -it -p 8554:8554/tcp -p 5400:5400/udp nvcr.io/nvidia/deepstream:6.4-gc-triton-devel /bin/bash /opt/nvidia/deepstream/deepstream-6.4/user_additional_install.sh
+sudo docker run --gpus all --privileged --device /dev/video0 -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool -it -p 8554:8554/tcp -p 5400:5400/udp nvcr.io/nvidia/deepstream:6.4-gc-triton-devel /bin/bash /opt/nvidia/deepstream/deepstream/user_additional_install.sh
 ```
 
 Commit changes and start docker container again.
@@ -137,10 +137,10 @@ https://forums.developer.nvidia.com/t/incorrect-camera-parameters-on-deepstream-
 The sample configuration source1_usb_dec_infer_resnet_int8.txt demonstrates an usb camera source0.
 With the initool we can modify the settings of the configuration file.
 ```
-cd /opt/nvidia/deepstream/deepstream/samples
-export inifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt"
-export bkupinifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt.bkup"
-export newinifile="configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt.new"
+cd /opt/nvidia/deepstream/deepstream/
+export inifile="/opt/nvidia/deepstream/deepstream/samples/configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt"
+export bkupinifile="/opt/nvidia/deepstream/deepstream/samples/configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt.bkup"
+export newinifile="/opt/nvidia/deepstream/deepstream/samples/configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt.new"
 cp $inifile $bkupinifile
 set -o pipefail
 initool set $inifile tiled-display enable 0 \
@@ -166,7 +166,7 @@ initool set $inifile tiled-display enable 0 \
 | initool set - streammux height 480 \
 | initool set - primary-gie enable 1 \
 | initool set - primary-gie batch-size 1 > $newinifile
-deepstream-app -c $newinifile
+./bin/deepstream-app -c $newinifile
 ```
 
 ## DOES NOT WORK YET: ERROR extensions/nvdsbase/nvds_scheduler.cpp@184: Failed to set GStreamer pipeline to PLAYING
