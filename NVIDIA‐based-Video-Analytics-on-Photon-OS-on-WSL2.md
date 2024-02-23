@@ -436,6 +436,16 @@ A similar issue is mentioned in:
 - https://forums.developer.nvidia.com/t/error-main-655-failed-to-set-pipeline-to-paused/199533
 - https://forums.developer.nvidia.com/t/error-in-running-deepstream-test1/199609
 
+## Warnings
+
+
+
+When starting the rtsp example  `./test-launch --gst-debug=3 '( v4l2src device=/dev/video0 ! image/jpeg,format=MJPG,width=640,height=480,framerate=30/1 ! jpegparse ! rtpjpegpay name=pay0 pt=96 )'` there is a flooding of warnings 'newly allocated buffer <NUMBER> is not free'.
+
+![image](https://github.com/dcasota/photonos-scripts/assets/14890243/af127fd9-654b-4e55-9f56-7892b71ccf7e)
+
+Accordingly to https://gitlab.freedesktop.org/gstreamer/gstreamer/-/issues/3139 this is known as an issue in gstreamer 1.20 and has been fixed in gstreamer 1.22. Deepstream 6.4 comes with gstreamer 1.20.3 from Ubuntu. There is no supported single component update possibility, see https://forums.developer.nvidia.com/t/upgrading-the-gstreamer-version/186843/5.
+
 
 ## Used research weblinks
 - https://developer.nvidia.com/deepstream-sdk
