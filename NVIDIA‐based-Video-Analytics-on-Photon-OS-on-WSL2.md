@@ -1,13 +1,19 @@
-This recipe shows how to configure a Laptop for NVidia-based video-analytics.
+Vision AI solutions of NVIDIA have become very popular. Especially the DeepStream SDK as a complete streaming analytics toolkit based on GStreamer for AI-based multi-sensor processing, video, audio, and image understanding is ideal for vision AI.
+
+Most examples however work on NVIDIA EGX servers and NVIDIA Jetson appliances.
+
+Wouldn't it be practicle to test a few scenarios on a laptop with built-in NVIDIA GPU? This recipe shows how to configure a laptop for NVidia-based video-analytics.
+
+The actual recipe is at a very early stage and allows to make use of a laptop's built-in camera. Additional features are e.g. video content detection, inferencing with data, audio, etc. aren't included.
 
 
-## Prerequisites
+# Prerequisites
 - Laptop Lenovo Yoga Pro i9 with installed software drivers for NVIDIA RTX4070 GPU on Microsoft Windows 11
   https://docs.nvidia.com/cuda/wsl-user-guide/index.html#nvidia-compute-software-support-on-wsl-2
 
 - [Install Photon OS on WSL2](https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2) on the laptop. On Photon OS check `nvidia-smi`, `/dev/video0`, `v4l-utils`, and NVidia Container Toolkit.
 
-- install initool
+- Install initool to modify DeepStream pipeline configuration file easily.
 
   ```
   sudo tdnf install -y curl tar git build-essential gmp-devel
@@ -26,7 +32,7 @@ This recipe shows how to configure a Laptop for NVidia-based video-analytics.
   sudo rm -r -f initool
   ```
 
-## DeepStream Docker Container
+# Install and Configure DeepStream Docker Container
 
 Pull the deepstream docker container. See https://catalog.ngc.nvidia.com/orgs/nvidia/containers/deepstream.
 ```
@@ -36,7 +42,7 @@ sudo docker login nvcr.io
 sudo docker pull nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
 ```
 
-To make use of the video camera, we have to pass /dev/video0 to the docker container. The following docker run command maps video, v4l2-ctl, initool and it maps the default port 8554 to 443. Inside the container, an additional setup is launched and the docker container is exited.
+To make use of the video camera, we have to pass /dev/video0 to the docker container. The following docker run command maps video, v4l2-ctl, and initool. Inside the container, an additional setup is launched and the docker container is exited.
 ```
 # sudo docker run --gpus all -it --rm -p 8554:8554 nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
 export DISPLAY=:0
@@ -70,7 +76,7 @@ v4l2-ctl --all -d /dev/video0
 v4l2-ctl --list-formats-ext -d /dev/video0
 ```
 
-The usb camera light should show on when using gst-launch.
+The usb camera light should show up when using gst-launch.
 ```
 gst-launch-1.0 v4l2src device=/dev/video0
 ```
@@ -90,55 +96,14 @@ libNVWarp360 Version: 2.0.1d3
 Now, as there is no direct attached display, there must be another method. In this [weblink](https://forums.developer.nvidia.com/t/export-video-stream-from-orin-nano-to-a-remote-display/252813/3) there are two possibilities suggested: RTSP or UDP.
 There is a third option using VNC with a dummy display adapter, but it may not function as described [here](https://forums.developer.nvidia.com/t/what-is-the-best-way-to-control-the-jetson-orin-gui-remotely/239615/8) because Photon OS does not include any xserver-xorg-video packages. And the path 'WSL2 > Photon OS > DockerContainer' must be engineered.
 
-### RTSP example
-Inside the Deepstream Container, install the rtsp-server.
-```
-curl -J -L -O https://gstreamer.freedesktop.org/src/gst-rtsp-server/gst-rtsp-server-1.20.3.tar.xz
-tar -xf gst-rtsp-server-1.20.3.tar.xz
-cd gst-rtsp-server-1.20.3
-mkdir build
-# apt-get install libgstreamer1.0-0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav gstreamer1.0-tools gstreamer1.0-x gstreamer1.0-alsa gstreamer1.0-gl gstreamer1.0-gtk3 gstreamer1.0-qt5 gstreamer1.0-pulseaudio
-# add-apt-repository universe
-# apt-get install libgstreamer1.0-dev libgstreamer-plugins-bad1.0-dev libgstreamer-plugins-base1.0-dev libgstreamer-plugins-good1.0-dev
-apt install -y libgirepository1.0-dev libgstreamer-plugins-bad1.0-dev
-meson setup build/
-ninja -C build/
-ninja -C build/ install
-cd build/examples/
-./test-readme
-```
+For this reason, we are using the build-int rtsp functionality of Deepstream SDK.
 
-On a powershell command, enter `usbipd state`. Search for the usb camera client ip address.
-
-![image](https://github.com/dcasota/photonos-scripts/assets/14890243/1a660d3f-a55f-47c2-bed5-170c39a414bb)
-
-
-Open VLC player, and enter `rtsp://<usb camera client ip address>:8554/test`. After a few seconds you see the test screen.
-
-<img src="https://github.com/dcasota/photonos-scripts/assets/14890243/fbd706ab-c9c1-4c54-b7db-713988d09fa6" alt="image" width="400">  
-
-Now you can check the test-launch application which uses the usb camera.
-Accordingly to `v4l2-ctl --list-formats-ext -d /dev/video0` the usb camera supports 6 formats. The first is 'MJPG'. It is a so-called image stream.
-
-<img src="https://github.com/dcasota/photonos-scripts/assets/14890243/a7f660af-731b-4bf9-aab6-0848b1d9e865" alt="image" width="400">  
-
-Be aware, not every resolution might be good for rtsp. For instance, the highest resolution 1280x720 as rtsp stream never worked on the specific lab, but good results were possible using 640x480. Here's a vl2src-pipeline for 'MJPG'.
-
-```
-./test-launch --gst-debug=3 '( v4l2src device=/dev/video0 ! image/jpeg,format=MJPG,width=640,height=480,framerate=30/1 ! jpegparse ! rtpjpegpay name=pay0 pt=96 )'
-```
-
-<img src="https://github.com/dcasota/photonos-scripts/assets/14890243/603228a1-5f60-4771-a8e2-655778383cf0" alt="image" width="400">  
-
-
-### Inference example using infer_resnet_int8.txt. DOES NOT WORK YET.
+# Examples
+## Inference example using infer_resnet_int8.txt. DOES NOT WORK YET.
 In Deepstream 6.2, video formats with built-in compression were not supported, see https://forums.developer.nvidia.com/t/incorrect-camera-parameters-on-deepstream-6-0/231814.
-Deepstream 6.4 comes with a sample configuration source1_usb_dec_infer_resnet_int8.txt which demonstrates how to make use of an usb camera.
-The use of an usb camera with inferencing does not work yet because the source code of the deepstream-app is hardcoded to video/x-raw with NV12 and not prepared yet to make use of any video formats. See below.
+Deepstream 6.4 comes with a sample configuration source1_usb_dec_infer_resnet_int8.txt. First, modify the configuration to make use of the usb camera.
 
-First, modify the configuration to make use of the usb camera.
-
-With the initool we can modify the settings of the configuration file.
+With the initool we can easyily modify the settings of the configuration file.
 ```
 cd /opt/nvidia/deepstream/deepstream/
 export inifile="/opt/nvidia/deepstream/deepstream/samples/configs/deepstream-app/source1_usb_dec_infer_resnet_int8.txt"
@@ -173,49 +138,6 @@ initool set $inifile tiled-display enable 0 \
 | initool set - primary-gie config-file "/opt/nvidia/deepstream/deepstream/samples/configs/deepstream-app/config_infer_primary.txt" > $newinifile
 cp $newinifile $inifile
 ./bin/deepstream-app -c $inifile
-```
-
-The pipeline starts and the model is loaded successfully, however the rtsp stream doesn't show up in VLC player.
-
-```
- *** DeepStream: Launched RTSP Streaming at rtsp://localhost:8554/ds-test ***
-
-0:00:05.853288771   257 0x55e8e174a440 INFO                 nvinfer gstnvinfer.cpp:682:gst_nvinfer_logger:<primary_gie> NvDsInferContext[UID 1]: Info from NvDsInferContextImpl::deserializeEngineAndBackend() <nvdsinfer_context_impl.cpp:2092> [UID = 1]: deserialized trt engine from :/opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/resnet18_trafficcamnet.etlt_b1_gpu0_int8.engine
-INFO: ../nvdsinfer/nvdsinfer_model_builder.cpp:610 [Implicit Engine Info]: layers num: 3
-0   INPUT  kFLOAT input_1         3x544x960
-1   OUTPUT kFLOAT output_bbox/BiasAdd 16x34x60
-2   OUTPUT kFLOAT output_cov/Sigmoid 4x34x60
-
-0:00:05.998037009   257 0x55e8e174a440 INFO                 nvinfer gstnvinfer.cpp:682:gst_nvinfer_logger:<primary_gie> NvDsInferContext[UID 1]: Info from NvDsInferContextImpl::generateBackendContext() <nvdsinfer_context_impl.cpp:2195> [UID = 1]: Use deserialized engine model: /opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/resnet18_trafficcamnet.etlt_b1_gpu0_int8.engine
-0:00:06.003709881   257 0x55e8e174a440 INFO                 nvinfer gstnvinfer_impl.cpp:328:notifyLoadModelStatus:<primary_gie> [UID 1]: Load new model:/opt/nvidia/deepstream/deepstream/samples/configs/deepstream-app/config_infer_primary.txt sucessfully
-
-Runtime commands:
-        h: Print this help
-        q: Quit
-
-        p: Pause
-        r: Resume
-
-** INFO: <bus_callback:301>: Pipeline ready
-
-** INFO: <bus_callback:287>: Pipeline running
-
-
-**PERF:  FPS 0 (Avg)
-**PERF:  0.00 (0.00)
-**PERF:  0.00 (0.00)
-**PERF:  0.00 (0.00)
-**PERF:  0.00 (0.00)
-
-(deepstream-app:257): GLib-GObject-WARNING **: 09:38:58.959: g_object_get_is_valid_property: object class 'GstUDPSrc' has no property named 'pt'
-**PERF:  0.00 (0.00)
-**PERF:  0.00 (0.00)
-**PERF:  0.00 (0.00)
-**PERF:  0.00 (0.00)
-
-(deepstream-app:257): GLib-GObject-WARNING **: 09:39:18.963: g_object_get_is_valid_property: object class 'GstUDPSrc' has no property named 'pt'
-**PERF:  0.00 (0.00)
-^C** ERROR: <_intr_handler:140>: User Interrupted..
 ```
 
 Instead of using the inifile, as option, the following snippet creates the config file.
@@ -367,14 +289,17 @@ cp $newinifile $inifile
 ./bin/deepstream-app -c $inifile
 ```
 
-Accordingly to this [NVidia forum entry](https://forums.developer.nvidia.com/t/how-to-use-deepstream-app-with-mjpeg-format-stream/266104) the source `/opt/nvidia/deepstream/deepstream/sources/apps/apps-common/src/deepstream_source_bin.c` has been hardcoded to "NV12" format. This is the case, indeed.
-The source file has to be modified. Run `vi /opt/nvidia/deepstream/deepstream/sources/apps/apps-common/src/deepstream_source_bin.c`.
+The pipeline starts and the model is loaded successfully. 
 
-An easy way is replacing "NV12" with "MJPG" as the usb camera supports MJPG. 
+Actually the rtsp stream doesn't show up in VLC player. The source code of the deepstream-app can load sample configurations, but is hardcoded to video/x-raw and not prepared yet to make use of any pipelines.
+
+Accordingly to this [NVidia forum entry](https://forums.developer.nvidia.com/t/how-to-use-deepstream-app-with-mjpeg-format-stream/266104) the source `/opt/nvidia/deepstream/deepstream/sources/apps/apps-common/src/deepstream_source_bin.c` has been hardcoded to "NV12" format which isn't supported on the laptop camera used. Hence, the source file has to be modified.
+
+As a first attempt, "NV12" has been modifed to "MJPG" as the usb camera supports MJPG. 
 
 <img src="https://github.com/dcasota/photonos-scripts/assets/14890243/6399cb9f-fa6e-472a-87dd-85b63b173b63" alt="image" width="400">  
 
-Replace "video/x-raw" with "image/jpeg".
+Replace "video/x-raw" with "image/jpeg" as well.
 
 <img src="https://github.com/dcasota/photonos-scripts/assets/14890243/4677b480-2fd0-4e04-a613-f1c6b8c61d98" alt="image" width="400">  
 
@@ -402,12 +327,106 @@ Quitting
 App run failed
 ```
 
+This has been reported back to NVIDIA in https://forums.developer.nvidia.com/t/how-to-use-deepstream-app-with-mjpeg-format-stream-2nd-try/283245.
+
+Without the change, deepstream-app starts but without a stream to the rtsp client.
+
+```
+ *** DeepStream: Launched RTSP Streaming at rtsp://localhost:8554/ds-test ***
+
+0:00:05.853288771   257 0x55e8e174a440 INFO                 nvinfer gstnvinfer.cpp:682:gst_nvinfer_logger:<primary_gie> NvDsInferContext[UID 1]: Info from NvDsInferContextImpl::deserializeEngineAndBackend() <nvdsinfer_context_impl.cpp:2092> [UID = 1]: deserialized trt engine from :/opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/resnet18_trafficcamnet.etlt_b1_gpu0_int8.engine
+INFO: ../nvdsinfer/nvdsinfer_model_builder.cpp:610 [Implicit Engine Info]: layers num: 3
+0   INPUT  kFLOAT input_1         3x544x960
+1   OUTPUT kFLOAT output_bbox/BiasAdd 16x34x60
+2   OUTPUT kFLOAT output_cov/Sigmoid 4x34x60
+
+0:00:05.998037009   257 0x55e8e174a440 INFO                 nvinfer gstnvinfer.cpp:682:gst_nvinfer_logger:<primary_gie> NvDsInferContext[UID 1]: Info from NvDsInferContextImpl::generateBackendContext() <nvdsinfer_context_impl.cpp:2195> [UID = 1]: Use deserialized engine model: /opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/resnet18_trafficcamnet.etlt_b1_gpu0_int8.engine
+0:00:06.003709881   257 0x55e8e174a440 INFO                 nvinfer gstnvinfer_impl.cpp:328:notifyLoadModelStatus:<primary_gie> [UID 1]: Load new model:/opt/nvidia/deepstream/deepstream/samples/configs/deepstream-app/config_infer_primary.txt sucessfully
+
+Runtime commands:
+        h: Print this help
+        q: Quit
+
+        p: Pause
+        r: Resume
+
+** INFO: <bus_callback:301>: Pipeline ready
+
+** INFO: <bus_callback:287>: Pipeline running
+
+
+**PERF:  FPS 0 (Avg)
+**PERF:  0.00 (0.00)
+**PERF:  0.00 (0.00)
+**PERF:  0.00 (0.00)
+**PERF:  0.00 (0.00)
+
+(deepstream-app:257): GLib-GObject-WARNING **: 09:38:58.959: g_object_get_is_valid_property: object class 'GstUDPSrc' has no property named 'pt'
+**PERF:  0.00 (0.00)
+**PERF:  0.00 (0.00)
+**PERF:  0.00 (0.00)
+**PERF:  0.00 (0.00)
+
+(deepstream-app:257): GLib-GObject-WARNING **: 09:39:18.963: g_object_get_is_valid_property: object class 'GstUDPSrc' has no property named 'pt'
+**PERF:  0.00 (0.00)
+^C** ERROR: <_intr_handler:140>: User Interrupted..
+```
+
 TO BE CONTINUED.
 
 
+## RTSP server inside the DeepStream container
 
-## TODO Example 2: usb camera people count. DOES NOT WORK YET.
-Make run an example from https://github.com/katjasrz/deepstream-test1-usb-people-count, but it does not work yet because of missing remote display configuration.
+I have found the following method to setup a separate rtsp server inside the DeepStream container and to do a few tests.
+```
+curl -J -L -O https://gstreamer.freedesktop.org/src/gst-rtsp-server/gst-rtsp-server-1.20.3.tar.xz
+tar -xf gst-rtsp-server-1.20.3.tar.xz
+cd gst-rtsp-server-1.20.3
+mkdir build
+# apt-get install libgstreamer1.0-0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav gstreamer1.0-tools gstreamer1.0-x gstreamer1.0-alsa gstreamer1.0-gl gstreamer1.0-gtk3 gstreamer1.0-qt5 gstreamer1.0-pulseaudio
+# add-apt-repository universe
+# apt-get install libgstreamer1.0-dev libgstreamer-plugins-bad1.0-dev libgstreamer-plugins-base1.0-dev libgstreamer-plugins-good1.0-dev
+apt install -y libgirepository1.0-dev libgstreamer-plugins-bad1.0-dev
+meson setup build/
+ninja -C build/
+ninja -C build/ install
+cd build/examples/
+./test-readme
+```
+
+On a powershell command, enter `usbipd state`. Search for the usb camera client ip address.
+
+![image](https://github.com/dcasota/photonos-scripts/assets/14890243/1a660d3f-a55f-47c2-bed5-170c39a414bb)
+
+
+Open VLC player, and enter `rtsp://<usb camera client ip address>:8554/test`. After a few seconds you see the test screen.
+
+<img src="https://github.com/dcasota/photonos-scripts/assets/14890243/fbd706ab-c9c1-4c54-b7db-713988d09fa6" alt="image" width="400">  
+
+Now you can check the test-launch application which uses the usb camera.
+Accordingly to `v4l2-ctl --list-formats-ext -d /dev/video0` the usb camera supports 6 formats. The first is 'MJPG'. It is a so-called image stream.
+
+<img src="https://github.com/dcasota/photonos-scripts/assets/14890243/a7f660af-731b-4bf9-aab6-0848b1d9e865" alt="image" width="400">  
+
+Be aware, not every resolution might be good for rtsp. For instance, the highest resolution 1280x720 as rtsp stream never worked on the specific lab, but good results were possible using 640x480. Here's a vl2src-pipeline for 'MJPG'.
+
+```
+./test-launch --gst-debug=3 '( v4l2src device=/dev/video0 ! image/jpeg,format=MJPG,width=640,height=480,framerate=30/1 ! jpegparse ! rtpjpegpay name=pay0 pt=96 )'
+```
+
+<img src="https://github.com/dcasota/photonos-scripts/assets/14890243/603228a1-5f60-4771-a8e2-655778383cf0" alt="image" width="400">  
+
+### Warnings
+
+When starting the rtsp example  `./test-launch --gst-debug=3 '( v4l2src device=/dev/video0 ! image/jpeg,format=MJPG,width=640,height=480,framerate=30/1 ! jpegparse ! rtpjpegpay name=pay0 pt=96 )'` there is a flooding of warnings 'newly allocated buffer <NUMBER> is not free'.
+
+![image](https://github.com/dcasota/photonos-scripts/assets/14890243/af127fd9-654b-4e55-9f56-7892b71ccf7e)
+
+Accordingly to https://gitlab.freedesktop.org/gstreamer/gstreamer/-/issues/3139 this is known as an issue in gstreamer 1.20 and has been fixed in gstreamer 1.22. Deepstream 6.4 comes with gstreamer 1.20.3 from Ubuntu. There is no supported single component update possibility, see https://forums.developer.nvidia.com/t/upgrading-the-gstreamer-version/186843/5.
+
+## Example 2: usb camera people count. NOT ENGINEERED YET TO RUN ON LAPTOP.
+
+As example 1 does not work yet to make use of inferencing, the example found on Github https://github.com/katjasrz/deepstream-test1-usb-people-count hasn't been engineered yet for use on a laptop.
 ```
 git clone https://github.com/katjasrz/deepstream-test1-usb-people-count
 cd deepstream-test1-usb-people-count
@@ -421,10 +440,10 @@ make
 ./deepstream-test1-usb-people-count camera
 ```
 
-## TODO Example 3: usb camera picture capture. DOES NOT WORK YET.
+## Example 3: usb camera picture capture. NOT ENGINEERED YET TO RUN ON LAPTOP.
 Accordingly to this [weblink](https://forums.developer.nvidia.com/t/some-problems-of-command-nvgstcapture-1-0/78513) the open source utility `nvgstcapture-1.0` is used to capture a camera picture. There are two several sources on the web, [here](https://github.com/KevinZhao/nvgstcapture) and [here](https://developer.download.nvidia.com/embedded/L4T/r32-2_Release_v1.0/Nano-TX1/public_sources.tbz2). The 2nd weblink from Nvidia is for their Jetson Nano device.
 
-## Example 4: Tinkering with graph composer pipeline examples. DOES NOT WORK YET.
+## Example 4: Tinkering with graph composer pipeline examples. NOT ENGINEERED YET TO RUN ON LAPTOP.
 The following command performs the registration of extensions for the samples in https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_Quickstart.html and starts execute_graph. However it stops with `ERROR extensions/nvdsbase/nvds_scheduler.cpp@184: Failed to set GStreamer pipeline to PLAYING`.
 ```
 registry repo sync -n ngc-public
@@ -436,18 +455,8 @@ A similar issue is mentioned in:
 - https://forums.developer.nvidia.com/t/error-main-655-failed-to-set-pipeline-to-paused/199533
 - https://forums.developer.nvidia.com/t/error-in-running-deepstream-test1/199609
 
-## Warnings
 
-
-
-When starting the rtsp example  `./test-launch --gst-debug=3 '( v4l2src device=/dev/video0 ! image/jpeg,format=MJPG,width=640,height=480,framerate=30/1 ! jpegparse ! rtpjpegpay name=pay0 pt=96 )'` there is a flooding of warnings 'newly allocated buffer <NUMBER> is not free'.
-
-![image](https://github.com/dcasota/photonos-scripts/assets/14890243/af127fd9-654b-4e55-9f56-7892b71ccf7e)
-
-Accordingly to https://gitlab.freedesktop.org/gstreamer/gstreamer/-/issues/3139 this is known as an issue in gstreamer 1.20 and has been fixed in gstreamer 1.22. Deepstream 6.4 comes with gstreamer 1.20.3 from Ubuntu. There is no supported single component update possibility, see https://forums.developer.nvidia.com/t/upgrading-the-gstreamer-version/186843/5.
-
-
-## Used research weblinks
+# research weblinks
 - https://developer.nvidia.com/deepstream-sdk
 - https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_sample_configs_streams.html#contents-of-the-package
 - https://developer.nvidia.com/video-encode-and-decode-gpu-support-matrix-new
