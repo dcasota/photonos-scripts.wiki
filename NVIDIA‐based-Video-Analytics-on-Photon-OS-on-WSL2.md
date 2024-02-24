@@ -13,7 +13,7 @@ The actual recipe is at a very early stage and allows to make use of a laptop's 
 
 - [Install Photon OS on WSL2](https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2) on the laptop. On Photon OS check `nvidia-smi`, `/dev/video0`, `v4l-utils`, and NVidia Container Toolkit.
 
-- Install initool to modify DeepStream pipeline configuration file easily.
+- On Photon OS on WSL2, install initool for DeepStream pipeline configuration file modification purpose.
 
   ```
   sudo tdnf install -y curl tar git build-essential gmp-devel
@@ -34,7 +34,7 @@ The actual recipe is at a very early stage and allows to make use of a laptop's 
 
 # Install and Configure DeepStream Docker Container
 
-Pull the deepstream docker container. See https://catalog.ngc.nvidia.com/orgs/nvidia/containers/deepstream.
+On Photon OS on WSL2, pull the deepstream docker container. See https://catalog.ngc.nvidia.com/orgs/nvidia/containers/deepstream.
 ```
 # user=$oauthtoken
 # password=<APIKey>
