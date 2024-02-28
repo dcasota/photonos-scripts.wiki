@@ -39,22 +39,71 @@ On Photon OS on WSL2, pull the deepstream docker container. See https://catalog.
 # user=$oauthtoken
 # password=<APIKey>
 sudo docker login nvcr.io 
-sudo docker pull nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
+sudo docker pull nvcr.io/nvidia/deepstream:6.4-triton-multiarch
 ```
 
-To make use of the video camera, we have to pass /dev/video0 to the docker container. The following docker run command maps video, v4l2-ctl, and initool. Inside the container, an additional setup is launched and the docker container is exited.
+To make use of the video camera, we have to pass the usb camera on /dev/video0 to the docker container. The following docker run command maps /dev/video0, v4l2-ctl, and initool.
 ```
-# sudo docker run --gpus all -it --rm -p 8554:8554 nvcr.io/nvidia/deepstream:6.4-gc-triton-devel
-export DISPLAY=:0
-sudo docker run --gpus all --privileged --device /dev/video0 -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool -it -p 8554:8554/tcp -p 5400:5400/udp nvcr.io/nvidia/deepstream:6.4-gc-triton-devel /bin/bash /opt/nvidia/deepstream/deepstream/user_additional_install.sh
+sudo docker run \
+     --gpus "device=0" -e CUDA_CACHE_DISABLE=0 --privileged --device /dev/video0 \
+     -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool \
+     -it \
+     -p 8554:8554/tcp -p 5400:5400/udp nvcr.io/nvidia/deepstream:6.4-triton-multiarch \
+     /bin/bash
 ```
 
-Commit changes and start docker container again.
+Configure Deepstream inside the docker container.
 ```
-ID=`sudo docker ps -a | grep "nvcr.io/nvidia/deepstream:6.4-gc-triton-devel" -m 1 | awk '{ print $1 }'`
-Name="deepstreammodified" # lowercase
+# https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_Quickstart.html#dgpu-setup-for-ubuntu
+apt-get update -y
+
+apt install -y \
+libssl3 \
+libssl-dev \
+libgstreamer1.0-0 \
+gstreamer1.0-tools \
+gstreamer1.0-plugins-good \
+gstreamer1.0-plugins-bad \
+gstreamer1.0-plugins-ugly \
+gstreamer1.0-libav \
+libgstreamer-plugins-base1.0-dev \
+libgstrtspserver-1.0-0 \
+libjansson4 \
+libyaml-cpp-dev \
+libjsoncpp-dev \
+protobuf-compiler \
+gcc \
+make \
+git \
+python3
+
+apt-get install -y libnvinfer8=8.6.1.6-1+cuda12.0 libnvinfer-plugin8=8.6.1.6-1+cuda12.0 libnvparsers8=8.6.1.6-1+cuda12.0 \
+libnvonnxparsers8=8.6.1.6-1+cuda12.0 libnvinfer-bin=8.6.1.6-1+cuda12.0 libnvinfer-dev=8.6.1.6-1+cuda12.0 \
+libnvinfer-plugin-dev=8.6.1.6-1+cuda12.0 libnvparsers-dev=8.6.1.6-1+cuda12.0 libnvonnxparsers-dev=8.6.1.6-1+cuda12.0 \
+libnvinfer-samples=8.6.1.6-1+cuda12.0 libcudnn8=8.9.4.25-1+cuda12.2 libcudnn8-dev=8.9.4.25-1+cuda12.2
+
+cd /opt/nvidia/deepstream/deepstream
+./update_rtpmanager.sh
+./user_additional_install.sh
+
+# https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_sample_configs_streams.html#scripts-included-along-with-package
+cd /opt/nvidia/deepstream/deepstream/samples
+./prepare_ds_triton_model_repo.sh
+./prepare_ds_triton_tao_model_repo.sh
+./prepare_classification_test_video.sh
+```
+
+Exit, and commit changes and start docker container again.
+```
+ID=`sudo docker ps -a | grep "nvcr.io/nvidia/deepstream:6.4-triton-multiarch" -m 1 | awk '{ print $1 }'`
+Name="deepstreamconfigured" # lowercase
 sudo docker commit $ID $Name
-sudo docker run --gpus all --privileged --device /dev/video0 -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix -it -p 8554:8554/tcp -p 5400:5400/udp $Name /bin/bash
+sudo docker run \
+     --gpus "device=0" -e CUDA_CACHE_DISABLE=0 --privileged --device /dev/video0 \
+     -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool \
+     -it \
+     -p 8554:8554/tcp -p 5400:5400/udp $Name \
+     /bin/bash
 ```
 
 Insight the container, check the usb camera functionality. Here a sample output of `v4l2-ctl --list-devices`.
@@ -134,9 +183,14 @@ initool set $inifile tiled-display enable 0 \
 | initool set - streammux height 480 \
 | initool set - primary-gie enable 1 \
 | initool set - primary-gie batch-size 1 \
-| initool set - primary-gie model-engine-file "/opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/resnet18_trafficcamnet.etlt" \
-| initool set - primary-gie config-file "/opt/nvidia/deepstream/deepstream/samples/configs/deepstream-app/config_infer_primary.txt" > $newinifile
+| initool set - primary-gie model-engine-file "../../models/Primary_Detector/resnet18_trafficcamnet.etlt_b1_gpu0_int8.engine" \
+| initool set - primary-gie config-file "config_infer_primary.txt" > $newinifile
 cp $newinifile $inifile
+```
+
+Start the deepstream-app.
+```
+cd /opt/nvidia/deepstream/deepstream/
 ./bin/deepstream-app -c $inifile
 ```
 
@@ -267,7 +321,7 @@ height=480
 # the infer config file.
 [primary-gie]
 enable=1
-model-engine-file=/opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/resnet18_trafficcamnet.etlt
+model-engine-file=../../models/Primary_Detector/resnet18_trafficcamnet.etlt_b1_gpu0_int8.engine
 #Required to display the PGIE labels, should be added even when using config-file
 #property
 batch-size=1
@@ -279,7 +333,7 @@ bbox-border-color3=0;1;0;1
 interval=0
 #Required by the app for SGIE, when used along with config-file property
 gie-unique-id=1
-config-file=/opt/nvidia/deepstream/deepstream/samples/configs/deepstream-app/config_infer_primary.txt
+config-file=config_infer_primary.txt
 
 [tests]
 file-loop=0
@@ -289,11 +343,13 @@ cp $newinifile $inifile
 ./bin/deepstream-app -c $inifile
 ```
 
-The pipeline starts and the model is loaded successfully. 
+The pipeline starts and the model is loaded successfully.
+![image](https://github.com/dcasota/photonos-scripts/assets/14890243/15c41ece-9f38-4353-aa8e-bba231df68db)
+ 
 
-Actually the rtsp stream doesn't show up in VLC player. The source code of the deepstream-app can load sample configurations, but is hardcoded to video/x-raw and not prepared yet to make use of any pipelines.
+But the rtsp stream doesn't show up e.g. in VLC player.
 
-Accordingly to this [NVidia forum entry](https://forums.developer.nvidia.com/t/how-to-use-deepstream-app-with-mjpeg-format-stream/266104) the source `/opt/nvidia/deepstream/deepstream/sources/apps/apps-common/src/deepstream_source_bin.c` has been hardcoded to "NV12" format which isn't supported on the laptop camera used. Hence, the source file has to be modified.
+Accordingly to this [NVidia forum entry](https://forums.developer.nvidia.com/t/how-to-use-deepstream-app-with-mjpeg-format-stream/266104) the source `/opt/nvidia/deepstream/deepstream/sources/apps/apps-common/src/deepstream_source_bin.c` has been hardcoded to "NV12" format which isn't supported e.g. on the laptop camera used. Hence, the source file has to be modified.
 
 As a first attempt, "NV12" has been modifed to "MJPG" as the usb camera supports MJPG. 
 
@@ -312,7 +368,11 @@ export LD_LIBRARY_PATH=/usr/local/cuda/include:$LD_LIBRARY_PATH
 make
 ```
 
-Now run the config file with the new compiled deepstream-app `./deepstream-app -c $inifile`.
+Now run the config file with the new compiled deepstream-app.
+```
+cd /opt/nvidia/deepstream/deepstream
+./sources/apps/sample_apps/deepstream-app/deepstream-app -c $inifile
+```
 
 Unfortunately, this does not work yet. It stops with a 'Failed to link' issue.
 
