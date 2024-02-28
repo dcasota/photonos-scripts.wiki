@@ -52,7 +52,7 @@ sudo docker pull nvcr.io/nvidia/deepstream:6.4-triton-multiarch
 
 To make use of the video camera, we have to pass the usb camera on /dev/video0 to the docker container. The following docker run command maps /dev/video0, v4l2-ctl, and initool.
 ```
-# In WSL2 on Windows 11 environment
+# In WSL2 on Windows 11
 export DISPLAY=:0
 
 sudo docker run \
@@ -113,7 +113,7 @@ ID=`sudo docker ps -a | grep "nvcr.io/nvidia/deepstream:6.4-triton-multiarch" -m
 Name="deepstreamconfigured" # lowercase
 sudo docker commit $ID $Name
 
-# In a WSL2 on Windows 11 environment
+# In WSL2 on Windows 11
 export DISPLAY=:0
 sudo docker run \
      --gpus "device=0" -e CUDA_CACHE_DISABLE=0 --device /dev/video0 --privileged \
