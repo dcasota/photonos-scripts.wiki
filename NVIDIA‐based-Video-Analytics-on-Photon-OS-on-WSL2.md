@@ -13,6 +13,14 @@ The actual recipe is at a very early stage and allows to make use of a laptop's 
 
 - [Install Photon OS on WSL2](https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2) on the laptop. On Photon OS check `nvidia-smi`, `/dev/video0`, `v4l-utils`, and NVidia Container Toolkit.
 
+- On Photon OS on WSL2, check localhost connectivity e.g. through nginx container.
+
+  ```
+  sudo docker pull nginx
+  sudo docker container run -p 80:80 --name nginx-container nginx
+  # Open (in host browser) http://localhost
+  ```
+
 - On Photon OS on WSL2, install initool for DeepStream pipeline configuration file modification purpose.
 
   ```
@@ -48,10 +56,10 @@ To make use of the video camera, we have to pass the usb camera on /dev/video0 t
 export DISPLAY=:0
 
 sudo docker run \
-     --gpus "device=0" -e CUDA_CACHE_DISABLE=0 --privileged --device /dev/video0 \
+     --gpus "device=0" -e CUDA_CACHE_DISABLE=0 --device /dev/video0 --privileged \
      -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool \
      -it -e DISPLAY=$DISPLAY \
-     -p 8554:8554/tcp -p 5400:5400/udp nvcr.io/nvidia/deepstream:6.4-triton-multiarch \
+     -p 8554:8554 -p 5400:5400/udp nvcr.io/nvidia/deepstream:6.4-triton-multiarch \
      /bin/bash
 ```
 
@@ -108,10 +116,10 @@ sudo docker commit $ID $Name
 # In a WSL2 on Windows 11 environment
 export DISPLAY=:0
 sudo docker run \
-     --gpus "device=0" -e CUDA_CACHE_DISABLE=0 --privileged --device /dev/video0 \
+     --gpus "device=0" -e CUDA_CACHE_DISABLE=0 --device /dev/video0 --privileged \
      -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool \
      -it -e DISPLAY=$DISPLAY \
-     -p 8554:8554/tcp -p 5400:5400/udp $Name \
+     -p 8554:8554 -p 5400:5400/udp $Name \
      /bin/bash
 ```
 
@@ -186,7 +194,7 @@ initool set $inifile tiled-display enable 0 \
 | initool set - sink2 rtsp-port 8554 \
 | initool set - sink2 udp-port 5400 \
 | initool set - osd enable 1 \
-| initool set - streammux live-source 0 \
+| initool set - streammux live-source 1 \
 | initool set - streammux batch-size 1 \
 | initool set - streammux width 640 \
 | initool set - streammux height 480 \
@@ -313,7 +321,7 @@ clock-color=1;0;0;0
 
 [streammux]
 ##Boolean property to inform muxer that sources are live
-live-source=0
+live-source=1
 batch-size=1
 ##time out in usec, to wait after the first buffer is available
 ##to push the batch even if the complete batch is not formed
