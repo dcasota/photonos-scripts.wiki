@@ -70,7 +70,7 @@ sudo docker run \
 Configure Deepstream inside the docker container.
 ```
 # https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_Quickstart.html#dgpu-setup-for-ubuntu
-# Thie srecipe contains more steps than necessary, but allows to carry out more scenarios.
+# This recipe allows to carry out various scenarios.
 
 apt-get update -y
 
