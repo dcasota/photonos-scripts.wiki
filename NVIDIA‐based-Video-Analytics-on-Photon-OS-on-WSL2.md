@@ -75,24 +75,11 @@ Configure Deepstream inside the docker container.
 apt-get update -y
 
 apt install -y \
-libssl3 \
-libssl-dev \
-libgstreamer1.0-0 \
-gstreamer1.0-tools \
-gstreamer1.0-plugins-good \
-gstreamer1.0-plugins-bad \
-gstreamer1.0-plugins-ugly \
-gstreamer1.0-libav \
-libgstreamer-plugins-base1.0-dev \
-libgstrtspserver-1.0-0 \
-libjansson4 \
-libyaml-cpp-dev \
-libjsoncpp-dev \
-protobuf-compiler \
-gcc \
-make \
-git \
-python3
+libssl3 libssl-dev libgstreamer1.0-0 gstreamer1.0-tools \
+gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly \
+gstreamer1.0-libav libgstreamer-plugins-base1.0-dev libgstrtspserver-1.0-0 \
+libjansson4 libyaml-cpp-dev libjsoncpp-dev protobuf-compiler \
+gcc make git python3
 
 apt-get install -y ffmpeg
 
