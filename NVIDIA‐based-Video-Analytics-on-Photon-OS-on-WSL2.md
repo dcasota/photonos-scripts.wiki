@@ -50,6 +50,7 @@ For a custom dGPU setup, triton-devel is sufficient.
 sudo docker login nvcr.io 
 export DEEPSTREAMCONTAINERIMAGE="nvcr.io/nvidia/deepstream:6.4-gc-triton-devel"
 # export DEEPSTREAMCONTAINERIMAGE="nvcr.io/nvidia/deepstream:6.4-triton-multiarch"
+# export DEEPSTREAMCONTAINERIMAGE="nvcr.io/nvidia/deepstream:6.4-samples-multiarch"
 sudo docker pull $DEEPSTREAMCONTAINERIMAGE
 ```
 
