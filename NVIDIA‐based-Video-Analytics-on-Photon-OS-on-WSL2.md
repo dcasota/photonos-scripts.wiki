@@ -201,7 +201,7 @@ If an usb camera used is able to provide an MJPEG stream e.g. in 640x480@30fps, 
 - video/x-raw
 - video/h-264
 
-elements: see https://gstreamer.freedesktop.org/documentation/plugins_doc.html
+elements: see https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_plugin_Intro.html ( and https://gstreamer.freedesktop.org/documentation/plugins_doc.html)
 
 For the custom dGPU environment, when using compileable C sources, what works so far is test-launch.c from [gst-rtsp-server/examples at master · GStreamer/gst-rtsp-server · GitHub](https://github.com/GStreamer/gst-rtsp-server/blob/master/examples) in DeepStream 6.4 docker container.
 `./test-launch '( v4l2src device=/dev/video0 ! image/jpeg,format=MJPG,width=640,height=480,framerate=30/1 ! jpegparse ! rtpjpegpay name=pay0 pt=96 )'`
