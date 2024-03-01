@@ -181,7 +181,9 @@ Remember that caps play a crucial role in ensuring data consistency and compatib
 
 Deepstream pipelines can be build by
 - gst-launch elements pipe by pipe
-- deepstream app: C source, python source, etc.
+- deepstream app and deepstream-nvof-app: C source, python source, etc.
+
+Nvidia devices support (Nvidia) Optical Flow functionality, but actually not for usb cameras, see [Deepstream-nvof-app with usb camera](https://forums.developer.nvidia.com/t/deepstream-nvof-app-with-usb-camera/108867).
 
 Using gst-launch, the pipeline has a structure `command < first element ! element ! ... >`.
 
@@ -202,6 +204,8 @@ If an usb camera used is able to provide an MJPEG stream e.g. in 640x480@30fps, 
 - video/h-264
 
 elements: see https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_plugin_Intro.html ( and https://gstreamer.freedesktop.org/documentation/plugins_doc.html)
+
+For non-nvof, a pipeline starting from an usb camera stream typically starts with `gst-launch-1.0 v4l2src ! videoconvert ! nvvideoconvert`.
 
 For the custom dGPU environment, when using compileable C sources, what works so far is test-launch.c from [gst-rtsp-server/examples at master · GStreamer/gst-rtsp-server · GitHub](https://github.com/GStreamer/gst-rtsp-server/blob/master/examples) in DeepStream 6.4 docker container.
 `./test-launch '( v4l2src device=/dev/video0 ! image/jpeg,format=MJPG,width=640,height=480,framerate=30/1 ! jpegparse ! rtpjpegpay name=pay0 pt=96 )'`
