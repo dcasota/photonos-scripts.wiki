@@ -62,7 +62,7 @@ export DISPLAY=:0
 sudo docker run \
      --gpus "device=0" -e CUDA_CACHE_DISABLE=0 --device /dev/video0 --privileged \
      -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool \
-     -it -e DISPLAY=$DISPLAY \
+     -it -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix \
      -p 8554:8554 -p 5400:5400/udp $DEEPSTREAMCONTAINERIMAGE \
      /bin/bash
 ```
@@ -114,7 +114,7 @@ export DISPLAY=:0
 sudo docker run \
      --gpus "device=0" -e CUDA_CACHE_DISABLE=0 --device /dev/video0 --privileged \
      -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool \
-     -it -e DISPLAY=$DISPLAY \
+     -it -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix \
      -p 8554:8554 -p 5400:5400/udp $Name \
      /bin/bash
 ```
