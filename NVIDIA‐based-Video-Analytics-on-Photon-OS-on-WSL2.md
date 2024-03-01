@@ -43,11 +43,14 @@ The actual recipe is at a very early stage and allows to make use of a laptop's 
 # Install and Configure DeepStream Docker Container
 
 On Photon OS on WSL2, pull the deepstream docker container. See https://catalog.ngc.nvidia.com/orgs/nvidia/containers/deepstream.
+For a custom dGPU setup, triton-devel is sufficient.
 ```
 # user=$oauthtoken
 # password=<APIKey>
 sudo docker login nvcr.io 
-sudo docker pull nvcr.io/nvidia/deepstream:6.4-triton-multiarch
+export DEEPSTREAMCONTAINERIMAGE="nvcr.io/nvidia/deepstream:6.4-gc-triton-devel"
+# export DEEPSTREAMCONTAINERIMAGE="nvcr.io/nvidia/deepstream:6.4-triton-multiarch"
+sudo docker pull $DEEPSTREAMCONTAINERIMAGE
 ```
 
 To make use of the video camera, we have to pass the usb camera on /dev/video0 to the docker container. The following docker run command maps /dev/video0, v4l2-ctl, and initool.
@@ -59,13 +62,15 @@ sudo docker run \
      --gpus "device=0" -e CUDA_CACHE_DISABLE=0 --device /dev/video0 --privileged \
      -v $HOME/v4l-utils/build/utils/v4l2-ctl/v4l2-ctl:/sbin/v4l2-ctl -v /sbin/initool:/sbin/initool \
      -it -e DISPLAY=$DISPLAY \
-     -p 8554:8554 -p 5400:5400/udp nvcr.io/nvidia/deepstream:6.4-triton-multiarch \
+     -p 8554:8554 -p 5400:5400/udp $DEEPSTREAMCONTAINERIMAGE \
      /bin/bash
 ```
 
 Configure Deepstream inside the docker container.
 ```
 # https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_Quickstart.html#dgpu-setup-for-ubuntu
+# Thie srecipe contains more steps than necessary, but allows to carry out more scenarios.
+
 apt-get update -y
 
 apt install -y \
@@ -88,7 +93,6 @@ make \
 git \
 python3
 
-# necessary!
 apt-get install -y ffmpeg
 
 apt-get install -y libnvinfer8=8.6.1.6-1+cuda12.0 libnvinfer-plugin8=8.6.1.6-1+cuda12.0 libnvparsers8=8.6.1.6-1+cuda12.0 \
@@ -109,7 +113,7 @@ cd /opt/nvidia/deepstream/deepstream/samples
 
 Exit, and commit changes and start docker container again.
 ```
-ID=`sudo docker ps -a | grep "nvcr.io/nvidia/deepstream:6.4-triton-multiarch" -m 1 | awk '{ print $1 }'`
+ID=`sudo docker ps -a | grep $DEEPSTREAMCONTAINERIMAGE -m 1 | awk '{ print $1 }'`
 Name="deepstreamconfigured" # lowercase
 sudo docker commit $ID $Name
 
