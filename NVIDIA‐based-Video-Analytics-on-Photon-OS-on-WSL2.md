@@ -161,8 +161,54 @@ There is a third option using VNC with a dummy display adapter, but it may not f
 For this reason, we are using the build-int rtsp functionality of Deepstream SDK.
 
 # Examples
+## Pipelines without/with inferencing
+This part still is in progress.
+
+v4l2src can be used to capture video from v4l2 devices. In the context of GStreamer, the v4l2src element is used to capture video from v4l2 devices, such as webcams and TV cards. It’s a crucial part of creating video pipelines. Let’s break down what "caps" mean in this context:
+
+Capabilities (Caps):
+In GStreamer, caps (short for capabilities) define the format and properties of the data that flows through a pipeline. They specify details like image format, resolution, frame rate, and more.
+When configuring a pipeline with v4l2src, you can set caps to ensure that the captured video matches your desired format.
+For example, you might specify caps like "video/x-raw, format=NV12, width=640, height=480, framerate=30/1" to enforce a specific resolution and format.
+Usage:
+When constructing a pipeline, you can use caps to filter or modify the data produced by v4l2src.
+For instance, you might use a capsfilter element after v4l2src to set specific caps, ensuring that downstream elements (such as video sinks) receive the expected data format.
+Here’s an example pipeline using v4l2src with caps:
+`gst-launch-1.0 v4l2src device=/dev/video0 ! capsfilter caps="video/x-raw, format=NV12, width=640, height=480, framerate=30/1" ! waylandsink`
+This pipeline captures video from `/dev/video0` (a webcam) and enforces the specified format before displaying it using waylandsink.
+
+Remember that caps play a crucial role in ensuring data consistency and compatibility within GStreamer pipelines. They allow you to tailor the video stream to your requirements.
+
+Deepstream pipelines can be build by
+- gst-launch elements pipe by pipe
+- deepstream app: C source, python source, etc.
+
+Using gst-launch, the pipeline has a structure `command < first element ! element ! ... >`.
+
+Here a very short description of a few basics.
+
+command:
+- gst-launch-1.0 <option>: gstreamer pipeline launcher. Use --gst-debug=3 or --gst-debug=6 to show debug information.
+- gst-inspect-1.0 <element [|element]> : show insight information of element(s). 
+
+first element:
+- filesrc <option>: Specify an option e.g. location=mymjpeg.mkv.
+- v4l2src <option>: used to capture video from v4l2 devices
+
+v4l2src element next:
+If an usb camera used is able to provide an MJPEG stream e.g. in 640x480@30fps, you might use image/jpeg, video/x-raw and video/h-264 to tailor the stream.
+- image/jpeg
+- video/x-raw
+- video/h-264
+
+elements: see https://gstreamer.freedesktop.org/documentation/plugins_doc.html
+
+For the custom dGPU environment, when using compileable C sources, what works so far is test-launch.c from [gst-rtsp-server/examples at master · GStreamer/gst-rtsp-server · GitHub](https://github.com/GStreamer/gst-rtsp-server/blob/master/examples) in DeepStream 6.4 docker container.
+`./test-launch '( v4l2src device=/dev/video0 ! image/jpeg,format=MJPG,width=640,height=480,framerate=30/1 ! jpegparse ! rtpjpegpay name=pay0 pt=96 )'`
+
 ## Inference example using infer_resnet_int8.txt. DOES NOT WORK YET.
 In Deepstream 6.2, video formats with built-in compression were not supported, see https://forums.developer.nvidia.com/t/incorrect-camera-parameters-on-deepstream-6-0/231814.
+
 Deepstream 6.4 comes with a sample configuration source1_usb_dec_infer_resnet_int8.txt. First, modify the configuration to make use of the usb camera.
 
 With the initool we can easyily modify the settings of the configuration file.
