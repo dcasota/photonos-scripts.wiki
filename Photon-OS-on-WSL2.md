@@ -1,20 +1,4 @@
-To make run various Nvidia tutorials directly on a user laptop, the idea came up to use Photon OS on WSL2. The initiative has been specified at https://github.com/vmware/photon/issues/1532. The following content is an extended version.
-
-### Is your feature request related to a problem? Please describe.
-
-Industrial edge today embraced docker containers at factory level and are using their preferred edge connectors.
-
-WSL2 on Windows 11 seems to become popular for developers. `wsl --list --online` shows up a Linux distro list with Ubuntu, Debian, Kali, Oracle, openSUSE, SLES. WSL2 kernel, cbl-mariner, is even more similar to Photon OS because of its common history.
-
-Please, consider support for Photon OS on WSL2 managed (install/remove/update/modify/reinstall) by VMware By Broadcom Workstation as well.
-
-
-
-### Describe the solution you'd like
-
-Seamless Photon OS management experience [VMwareByBroadcom-/AWS-/Azure-/GCE-Hypervisor optimized, WSL2, generic]
-
-### Describe alternatives you've considered
+To make run various Nvidia tutorials directly on a user laptop, the idea came up to use Photon OS on WSL2. The initiative has been specified at https://github.com/vmware/photon/issues/1532.
 
 Here a recipe to accomplish the installation and configuration.
 
