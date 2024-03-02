@@ -189,6 +189,9 @@ Here a recipe to accomplish the installation and configuration.
     echo "">> /etc/tmpfiles.d/wslg.conf
     echo "# Type Path           Mode UID  GID  Age Argument">> /etc/tmpfiles.d/wslg.conf
     echo "L+     /tmp/.X11-unix -    -    -    -   /mnt/wslg/.X11-unix">> /etc/tmpfiles.d/wslg.conf
+
+    touch /mnt/wslg/.X11-unix
+    chmod 777 /mnt/wslg/.X11-unix
     
     # change password of $ROOTLESS_USER
     passwd $ROOTLESS_USER
