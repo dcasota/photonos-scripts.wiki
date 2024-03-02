@@ -261,11 +261,11 @@ Here a recipe to accomplish the installation and configuration.
     export TERM=linux
     # sudo mv config .config
     # Configure kernel by `sudo make menuconfig` or use the kernel template
+    sudo make clean
     sudo curl -J -L -O https://github.com/dcasota/photonos-scripts/files/13948054/config-ubuntu22.04.txt
     sudo mv config-ubuntu22.04.txt .config
     sudo chmod 777 .config
-    
-    sudo make clean
+    # enter on each question item the default selection
     sudo make -j$(nproc) KCONFIG_CONFIG=.config
     sudo make modules_install -j$(nproc)
     sudo make install -j$(nproc)
