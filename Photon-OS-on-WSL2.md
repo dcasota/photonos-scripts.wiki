@@ -310,6 +310,9 @@ Here a recipe to accomplish the installation and configuration.
     # In Docker Desktop > Settings > Resources > WSL integration > Enable integration with additional distros: Ph5 > Apply & restart, if needed,
     
     # reopen Powershell Terminal (Administrator)
+    #change here
+    $ROOTLESS_USER="dcaso"
+    $distroname="Ph5"
     
     # find busid
     PS C:\Users\youruser> usbipd list
