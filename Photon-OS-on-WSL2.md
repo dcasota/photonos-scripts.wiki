@@ -174,6 +174,21 @@ Here a recipe to accomplish the installation and configuration.
     echo "">> /etc/wsl.conf
     echo "[network]">> /etc/wsl.conf
     echo "generateResolvConf = false">> /etc/wsl.conf
+
+    # see https://github.com/microsoft/wslg/wiki/WSLg-Configuration-Options-for-Debugging
+
+    #  see https://github.com/microsoft/wslg/issues/43#issuecomment-826039096
+    echo "#  This file is part of the debianisation of systemd."> /etc/tmpfiles.d/wslg.conf
+    echo "#">> /etc/tmpfiles.d/wslg.conf
+    echo "#  systemd is free software; you can redistribute it and/or modify it">> /etc/tmpfiles.d/wslg.conf
+    echo "#  under the terms of the GNU General Public License as published by">> /etc/tmpfiles.d/wslg.conf
+    echo "#  the Free Software Foundation; either version 2 of the License, or">> /etc/tmpfiles.d/wslg.conf
+    echo "#  (at your option) any later version.">> /etc/tmpfiles.d/wslg.conf
+    echo "">> /etc/tmpfiles.d/wslg.conf
+    echo "# See tmpfiles.d(5) for details">> /etc/tmpfiles.d/wslg.conf
+    echo "">> /etc/tmpfiles.d/wslg.conf
+    echo "# Type Path           Mode UID  GID  Age Argument">> /etc/tmpfiles.d/wslg.conf
+    echo "L+     /tmp/.X11-unix -    -    -    -   /mnt/wslg/.X11-unix">> /etc/tmpfiles.d/wslg.conf
     
     # change password of $ROOTLESS_USER
     passwd $ROOTLESS_USER
