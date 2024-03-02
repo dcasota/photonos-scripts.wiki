@@ -4,7 +4,7 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
 
 Industrial edge today embraced docker containers at factory level and are using their preferred edge connectors.
 
-WSL2 on Windows 11 seems to become popular for developers. `wsl --list --online` shows up a list with Ubuntu, Debian, Kali, Oracle, openSUSE, SLES. WSL2 kernel, cbl-mariner, is even more similar to Photon OS because of its common history.
+WSL2 on Windows 11 seems to become popular for developers. `wsl --list --online` shows up a Linux distro list with Ubuntu, Debian, Kali, Oracle, openSUSE, SLES. WSL2 kernel, cbl-mariner, is even more similar to Photon OS because of its common history.
 
 Please, consider support for Photon OS on WSL2 managed (install/remove/update/modify/reinstall) by VMware By Broadcom Workstation as well.
 
@@ -58,6 +58,12 @@ Here a recipe to accomplish the installation and configuration.
     ```
 
 4) Import Photon OS docker container and configure as WSL2 distro. 
+
+   Importing or starting a WSL2 distribution under Windows 11, actually starts two distributions:
+   - the user Linux distribution
+   - a corresponding [system distribution](https://github.com/microsoft/wslg#wslg-system-distro) system distro for each "main" distribution. This distribution is actually Microsoft [CBL-Mariner](https://github.com/microsoft/CBL-Mariner).
+
+    Using the docker container method, the user Linux distribution can be configured. I haven't found out how to exchange the system distro.
 
     This scenario explicitly uses the default WSL networking setting NAT.
     The [new networkingMode=mirrored](https://devblogs.microsoft.com/commandline/windows-subsystem-for-linux-september-2023-update/) isn't used because it caused more complexity for debugging and didn't solve a minor NAT issue (see workaround 2).
