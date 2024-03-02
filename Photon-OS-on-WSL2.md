@@ -35,7 +35,8 @@ Here a recipe to accomplish the installation and configuration.
     docker run -it -d photon:latest # run container in background
     
     # get docker container id
-    $ID = (docker container list --format "{{json .}}" | convertfrom-json | where-object -Property image -eq "photon:latest" | select ID).ID
+    $jsonstring = docker container list --format '{\"Image\":"\"{{.Image}}\",\"ID\":\"{{.ID}}\"}' 2>$NULL
+    $ID = ($jsonstring | convertfrom-json | where-object -Property image -eq "photon:latest" | select ID).ID
     docker export -o "$env:userprofile\photon.tar" $ID # docker export
     docker container stop $ID # docker container stop and prune
     docker container prune --force # docker container stop and prune
