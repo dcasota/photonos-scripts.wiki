@@ -244,7 +244,7 @@ Here a recipe to accomplish the installation and configuration.
     By default, usb video is not enabled. Hence, the first step is to recompile the kernel by using the kernel template e.g. [this](https://github.com/dcasota/photonos-scripts/files/13948054/config-ubuntu22.04.txt). It has been adopted from Ubuntu and works for Photon OS.
     ```
     # change here
-    username="dcaso"
+    ROOTLESS_USER="dcaso"
     distroname="Ph5"
 
     tag="5.15.146.1" #see https://github.com/microsoft/WSL2-Linux-Kernel/releases
@@ -270,7 +270,7 @@ Here a recipe to accomplish the installation and configuration.
     sudo make modules_install -j$(nproc)
     sudo make install -j$(nproc)
     
-    cp /usr/local/src/${tag}-microsoft-standard/vmlinux /mnt/c/Users/$winusername/$distroname/vmlinux
+    cp /usr/local/src/${tag}-microsoft-standard/vmlinux /mnt/c/Users/$ROOTLESS_USER/$distroname/vmlinux
     exit
     ```
 
