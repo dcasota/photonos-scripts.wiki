@@ -37,8 +37,20 @@ pip3 install --upgrade pip
 pip3 install setuptools ez_setup
 ```
 
+# error openjdk17 build during make build of Photon OS iso on WSL2
+Package build openjdk17-17.0.8 fails when using Photon OS on WSL2 as make build environment.
+The logfile indicates the reason.
+```
+checking for cygpath... [not found]
+checking for wslpath... [not found]
+checking for cmd.exe... [not found]
+```
+Solution or workaround: none
+Remarks:
+The root cause hasn't been identified yet. /bin/wslpath is present. Accordingly to the logfile, the installation meccano can detect wsl, but identified the environment as wsl1.
+
 # update sources
-To update the source, run the following commands:
+To update the source e.g. Photon OS 4.0, run the following commands:
 ```
 cd /photon
 git fetch
