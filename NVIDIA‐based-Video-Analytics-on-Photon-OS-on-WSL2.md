@@ -11,7 +11,10 @@ The actual recipe is at a very early stage and allows to make use of a laptop's 
 - Laptop Lenovo Yoga Pro i9 with installed software drivers for NVIDIA RTX4070 GPU on Microsoft Windows 11
   https://docs.nvidia.com/cuda/wsl-user-guide/index.html#nvidia-compute-software-support-on-wsl-2
 
-- [Install Photon OS on WSL2](https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2) on the laptop. On Photon OS check `nvidia-smi`, `/dev/video0`, `v4l-utils`, and NVidia Container Toolkit.
+- [Install Photon OS on WSL2](https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2) on the laptop.
+  After the installation check `nvidia-smi`, `/dev/video0` and `v4l-utils`.
+
+- On Photon OS on WSL2, install [NVidia Container Toolkit](https://github.com/dcasota/photonos-scripts/wiki/NVidia-Containers-and-Tools-on-Photon-OS).
 
 - On Photon OS on WSL2, check localhost connectivity e.g. through nginx container.
 
