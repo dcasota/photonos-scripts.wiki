@@ -528,18 +528,51 @@ Here a recipe to accomplish the installation and configuration.
 
 #### How to use Photon OS kernel?
 How to use Photon OS kernel instead of cbl mariner as default ? (and not only the dockerized Photon OS distro.)
-
+The cbl-mariner system distribution can be explored started using
+- `wsl --system` which starts in context of the internal `wslg` user.
+   ```
+   wslg [ /mnt/c/Users/dcaso ]$ cat /etc/os-release
+   NAME="Common Base Linux Mariner"
+   VERSION="2.0.20231130"
+   ID=mariner
+   VERSION_ID="2.0"
+   PRETTY_NAME="CBL-Mariner/Linux"
+   ANSI_COLOR="1;34"
+   HOME_URL="https://aka.ms/cbl-mariner"
+   BUG_REPORT_URL="https://aka.ms/cbl-mariner"
+   SUPPORT_URL="https://aka.ms/cbl-mariner"
+   ```
+- `wsl --system -u root /bin/bash` which starts in context of the internal root user.
+   cbl-mariner allows to make use of `tdnf`.
+   ```
+   tdnf update -y tdnf
+   tdnf install -y rpm-build
+   tdnf distro-sync -y
+   ```
+   The changes above aren't persistent, but allows to quickly test a newer release.
+   ```
+   root [ /mnt/c/Users/dcaso ]# cat /etc/os-release
+   NAME="Common Base Linux Mariner"
+   VERSION="2.0.20240223"
+   ID=mariner
+   VERSION_ID="2.0"
+   PRETTY_NAME="CBL-Mariner/Linux"
+   ANSI_COLOR="1;34"
+   HOME_URL="https://aka.ms/cbl-mariner"
+   BUG_REPORT_URL="https://aka.ms/cbl-mariner"
+   SUPPORT_URL="https://aka.ms/cbl-mariner"
+   ```
 #### OPTION: Cleanup Photon OS on WSL2
 
-  Run the following powershell commands.
-  ```
-  wsl -d $distroname --shutdown
-  wsl --unregister $distroname
-  rm "$targetdirectory\.wslconfig"
-  rm "$targetdirectory\vmlinux"
-  rm "$targetdirectory\photon.tar"
-  # rm "$targetdirectory/.ssh/known_hosts"
-  ```
+   Run the following powershell commands.
+   ```
+   wsl -d $distroname --shutdown
+   wsl --unregister $distroname
+   rm "$targetdirectory\.wslconfig"
+   rm "$targetdirectory\vmlinux"
+   rm "$targetdirectory\photon.tar"
+   # rm "$targetdirectory/.ssh/known_hosts"
+   ```
 
 #### Weblinks
   How to recompile the Linux Kernel: - https://github.com/PINTO0309/wsl2_linux_kernel_usbcam_enable_conf/tree/main
