@@ -7,7 +7,7 @@
 2. Prepare the builder environment
    - Builder environment
      - supported virtual environment: VMware Workstation, VMware ESXi and more
-     - technical possible and tested: WSL2, baremetal, Azure VM GenV2
+     - technical possible and tested: [WSL2](https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2), [baremetal](https://github.com/dcasota/photonos-scripts/?tab=readme-ov-file#use-case-2---baremetal-installation--staging), [Azure VM GenV2](https://github.com/dcasota/photonos-scripts/?tab=readme-ov-file#use-case-3---azure-installation-with-uefi-boot-support)
    - Builder os
      - Photon OS 3,4,5
      - Ubuntu
