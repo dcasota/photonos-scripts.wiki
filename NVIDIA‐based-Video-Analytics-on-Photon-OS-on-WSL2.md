@@ -1,6 +1,6 @@
 Vision AI solutions of NVIDIA have become very popular. Especially the DeepStream SDK as a complete streaming analytics toolkit based on GStreamer for AI-based multi-sensor processing, video, audio, and image understanding is ideal for vision AI.
 
-Most examples however work on NVIDIA EGX servers and NVIDIA Jetson appliances.
+Most examples work on NVIDIA EGX servers and NVIDIA Jetson appliances only.
 
 Wouldn't it be practicle to test a few scenarios on a laptop with built-in NVIDIA GPU? This recipe shows how to configure a laptop for NVidia-based video-analytics.
 
