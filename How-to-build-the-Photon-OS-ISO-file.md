@@ -45,9 +45,9 @@
    cd photon/
    ```
 
-   Start make build. Sometimes the process breaks and can be restarted to finish a few more packages.
+   Start make build. Sometimes the process breaks and can be restarted by a loop to finish a few more packages.
    ```
-   make -j$((`nproc`+1)) image IMG_NAME=iso THREADS=10
+   for i in {1..10}; do make -j$((`nproc`-1)) image IMG_NAME=iso THREADS=$((`nproc`-1)); done
    ```
 
 ## Troubleshooting
