@@ -2,7 +2,7 @@ Here a summary for how to offline upgrade Photon OS 3.0 to 5.0.
 
 1. Setup a vanila Photon OS helper virtual machine
 
-2. Login on the Photon OS 5.0 GA helper vm, add the repos 3.0, 4.0 and 5.0 (without 3.0 GA-, all iso- and debuginfo-repos) and do a reposync. Shutdown the helper vm.
+2. Login on the Photon OS 5.0 GA helper vm, add the repos 3.0, 4.0 and 5.0 and do a reposync. Shutdown the helper vm.
 
 3. Add the helper vm disk to the offline 3.0 target virtual machine and boot.
 
@@ -14,6 +14,8 @@ e.g. with https://packages.vmware.com/photon/5.0/GA/ova/photon-hw15-5.0-dde71ec5
    Default settings for vhw, 2vcpu, 2gb ram, but 12GB hard disk.
 
 ### Add the repos 3.0, 4.0 and 5.0  and do a reposync
+
+Hint: without 3.0 GA-, all iso- and debuginfo-repos
 
 ```
 cat > /etc/yum.repos.d/photon-extras_3.0.repo << "EOF-extras_3.0"
