@@ -4,14 +4,16 @@ Here a summary for how to offline upgrade Photon OS 3.0 to 5.0.
 
 2. Login on the Photon OS 5.0 GA helper vm, add the repos 3.0, 4.0 and 5.0 and do a reposync. Shutdown the helper vm.
 
-3. Add the helper vm disk to the offline 3.0 target virtual machine and boot.
+3. Add the helper vm disk to the offline 3.0 target virtual machine and mount the virtual disk.
+
+4. Proceed the upgrade.
 
 
 ## Details
 
 ### Photon OS  helper virtual machine
 e.g. with https://packages.vmware.com/photon/5.0/GA/ova/photon-hw15-5.0-dde71ec57.x86_64.ova
-   Default settings for vhw, 2vcpu, 2gb ram, but 12GB hard disk.
+   Default settings for vhw, 2vcpu, 2gb ram, but 50GB hard disk.
 
 ### Add the repos 3.0, 4.0 and 5.0  and do a reposync
 
@@ -174,6 +176,47 @@ tdnf makecache
 tdnf reposync
 ```
 
+### Proceed the upgrade
+
+Save the status before upgrade for debug purposes.
+```
+cat /etc/photon-release
+uname -a
+systemctl list-unit-files --all 2>/dev/null
+networkctl
+resolvectl
+iptables --list
+docker container ls
+ls -ll /etc/yum.repos.d/
+ls -ll /etc/systemd/network
+```
 
 
+Remove packages which cause issues on upgrade
+```
+tdnf remove -y liota
+```
 
+Load and the upgrade.
+```
+tdnf install -y photon-upgrade
+cp /usr/bin/photon-upgrade.sh /usr/bin/photon-upgrade.1
+sed "s/TO_VERSION=''/TO_VERSION='5.0'/" /usr/bin/photon-upgrade.1 > /usr/bin/photon-upgrade.sh
+cp /usr/bin/photon-upgrade.sh /usr/bin/photon-upgrade.1
+sed "s/^remove_debuginfo_packages/# remove_debuginfo_packages/" /usr/bin/photon-upgrade.1 > /usr/bin/photon-upgrade.sh
+rm /usr/bin/photon-upgrade.1
+/usr/bin/photon-upgrade.sh
+```
+
+Save the status after upgrade for debug purposes.
+```
+cat /etc/photon-release
+uname -a
+systemctl list-unit-files --all 2>/dev/null
+networkctl
+resolvectl
+iptables --list
+docker container ls
+ls -ll /etc/yum.repos.d/
+ls -ll /etc/systemd/network
+```
