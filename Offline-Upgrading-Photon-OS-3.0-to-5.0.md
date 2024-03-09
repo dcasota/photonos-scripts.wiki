@@ -191,10 +191,10 @@ Remarks:
    fdisk -l
    ```
 
-   B. Mount the attached virtual disk.
+   B. Mount the attached virtual disk e.g. on /dev/sdb3
    ```
    mkdir /mnt/local
-   mount
+   mount /dev/sdb3 /mnt/local
    ```
 
    C. Configure the local repositories.
@@ -351,7 +351,18 @@ Remarks:
 
    A. Check configuration, applications' functionality
 
-   B. Detach the virtual disk with cleanup of the local repositories, delete snapshots
+   B. Detach the virtual disk with cleanup of the local repositories.
+      ```
+      umount /mnt/local
+      rm -r -f /mnt/local
+
+      rm -f /etc/yum.repos.d/photon*_3.0.repo
+      rm -f /etc/yum.repos.d/photon*_4.0.repo
+      rm -f /etc/yum.repos.d/photon*_5.0.repo
+      tdnf makecache
+      ```
+   
+   C. Delete snapshots if not needed anymore.
 
    C. Apply the recipe in production.
 
