@@ -362,8 +362,8 @@ Remarks:
       tdnf makecache
       ```
    
-   C. Delete snapshots if not needed anymore.
+   C. Delete snapshot(s) if not needed anymore.
 
-   C. Apply the recipe in production.
+   D. Apply the recipe in production.
 
    
