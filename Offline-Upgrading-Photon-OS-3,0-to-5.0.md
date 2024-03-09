@@ -47,7 +47,7 @@ name=VMware Photon Linux 3.0 ($basearch) Source Packages
 baseurl=https://packages.vmware.com/photon/3.0/photon_srpms_3.0_$basearch
 gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
 gpgcheck=1
-enabled=1
+enabled=0
 skip_if_unavailable=1
 skip_md_filelists=1
 EOF-srpms_3.0
@@ -100,7 +100,7 @@ name=VMware Photon Linux 4.0 ($basearch) Source Packages
 baseurl=https://packages.vmware.com/photon/4.0/photon_srpms_4.0_$basearch
 gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
 gpgcheck=1
-enabled=1
+enabled=0
 skip_if_unavailable=1
 skip_md_filelists=1
 EOF-srpms_4.0
@@ -153,7 +153,7 @@ name=VMware Photon Linux 5.0 ($basearch) Source Packages
 baseurl=https://packages.vmware.com/photon/5.0/photon_srpms_5.0_$basearch
 gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
 gpgcheck=1
-enabled=1
+enabled=0
 skip_if_unavailable=1
 skip_md_filelists=1
 EOF-srpms_5.0
