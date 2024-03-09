@@ -3,7 +3,7 @@ Offline upgrading Photon OS virtual machines isn't difficult, but it isn't descr
 The following 5-steps-guide is a slightly different approach. Basically it populates a virtual disk with packages and - after the virtual disk has been transported and attached to the target virtual machine - the upgrade is applied.
 
 Remarks:
-- Modify $basearch, if target virtual machine $HOSTTYPE is different to helper virtual machine cpu architecture.
+- Specify $basearch, if target virtual machine $HOSTTYPE is different to helper virtual machine cpu architecture.
 - The virtual machine virtual hardware remains unchanged, still MBR boot-mode, no secure boot.
 
 ## 1. Populate 3.0, 4.0 and 5.0 repositories on a Photon OS helper virtual machine
