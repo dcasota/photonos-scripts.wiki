@@ -8,12 +8,12 @@ Remarks:
 
 ## 1. Populate 3.0, 4.0 and 5.0 repositories on a Photon OS helper virtual machine
 
-   A. Create a Photon OS 5.0 helper virtual machine e.g. with https://packages.vmware.com/photon/5.0/GA/ova/photon-hw15-5.0-dde71ec57.x86_64.ova
-   Default settings for vhw, 2vcpu, 2gb ram, but at least 60GB hard disk.
+   A. Create a Photon OS 5.0 helper virtual machine with VMware Photon OS packages connectivity.
+   Use e.g. https://packages.vmware.com/photon/5.0/GA/ova/photon-hw15-5.0-dde71ec57.x86_64.ova with default settings for vhw, 2vcpu, 2gb ram, but at least 60GB hard disk.
 
-   B. Add the repos 3.0, 4.0 and 5.0 and do a reposync
+   B. Add the Photon OS repositories 3.0, 4.0 and 5.0 and do a reposync.
 
-   Hint: The following code snippet adds all repositories without 3.0 GA-, all iso- and debuginfo-repos
+   Hint: The following code snippet adds all repositories but 3.0 GA-, iso- and debuginfo-repos.
 
    ```
    cat > /etc/yum.repos.d/photon-extras_3.0.repo << "EOF-extras_3.0"
