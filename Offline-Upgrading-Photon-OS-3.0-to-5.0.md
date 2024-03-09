@@ -4,9 +4,7 @@ The following 5-steps-guide is a slightly different approach. Basically it popul
 
 
 
-## Details
-
-### 1. Populate 3.0, 4.0 and 5.0 repositories on a Photon OS helper virtual machine
+## 1. Populate 3.0, 4.0 and 5.0 repositories on a Photon OS helper virtual machine
 
    A. Create a Photon OS 5.0 helper virtual machine e.g. with https://packages.vmware.com/photon/5.0/GA/ova/photon-hw15-5.0-dde71ec57.x86_64.ova
    Default settings for vhw, 2vcpu, 2gb ram, but at least 60GB hard disk.
@@ -174,7 +172,7 @@ The following 5-steps-guide is a slightly different approach. Basically it popul
 
    C. Shutdown the helper virtual machine. Transport its virtual disk to the air-gapped target environment. 
 
-### 2. Backup the air-gapped target Photon OS virtual machine(s)
+## 2. Backup the air-gapped target Photon OS virtual machine(s)
 
    A. Perform a backup.
 
@@ -182,7 +180,7 @@ The following 5-steps-guide is a slightly different approach. Basically it popul
 
    C. Attach the helper virtual disk to the offline 3.0 target virtual machine.
 
-### 3. Perform upgrade pre-steps.
+## 3. Perform upgrade pre-steps.
 
    A. Notice the added virtual disk.
    ```
@@ -301,7 +299,7 @@ The following 5-steps-guide is a slightly different approach. Basically it popul
    tdnf reposync
    ```
 
-### 4. Apply the upgrade.
+## 4. Apply the upgrade.
 
    A. Save the status before upgrade for debug purposes.
    ```
@@ -345,10 +343,12 @@ The following 5-steps-guide is a slightly different approach. Basically it popul
    ls -ll /etc/systemd/network
    ```
 
-5. Perform upgrade post-steps.
+## 5. Perform upgrade post-steps.
 
-   A. Detach the virtual disk with cleanup of the local repositories
+   A. Check configuration, applications' functionality
 
-   B. Check functionality
+   B. Detach the virtual disk with cleanup of the local repositories, delete snapshots
+
+   C. Apply the recipe in production.
 
    
