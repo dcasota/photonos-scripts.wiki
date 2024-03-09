@@ -2,14 +2,16 @@ Offline upgrading Photon OS virtual machines isn't difficult, but it isn't descr
 
 The following 5-steps-guide is a slightly different approach. Basically it populates a virtual disk with packages and - after the virtual disk has been transported and attached to the target virtual machine - the upgrade is applied.
 
-
+Remarks:
+- Modify $basearch, if target virtual machine $HOSTTYPE is different to helper virtual machine cpu architecture.
+- The virtual machine virtual hardware remains unchanged, still MBR boot-mode, no secure boot.
 
 ## 1. Populate 3.0, 4.0 and 5.0 repositories on a Photon OS helper virtual machine
 
    A. Create a Photon OS 5.0 helper virtual machine e.g. with https://packages.vmware.com/photon/5.0/GA/ova/photon-hw15-5.0-dde71ec57.x86_64.ova
    Default settings for vhw, 2vcpu, 2gb ram, but at least 60GB hard disk.
 
-   B. Add the repos 3.0, 4.0 and 5.0  and do a reposync
+   B. Add the repos 3.0, 4.0 and 5.0 and do a reposync
 
    Hint: The following code snippet adds all repositories without 3.0 GA-, all iso- and debuginfo-repos
 
@@ -169,6 +171,8 @@ The following 5-steps-guide is a slightly different approach. Basically it popul
    tdnf makecache
    tdnf reposync
    ```
+
+   Reposync takes at least 3 hours!!!
 
    C. Shutdown the helper virtual machine. Transport its virtual disk to the air-gapped target environment. 
 
