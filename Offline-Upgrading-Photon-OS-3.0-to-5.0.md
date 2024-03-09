@@ -1,0 +1,354 @@
+Offline upgrading Photon OS virtual machines isn't difficult, but it isn't described in the docs because the initial situation, configuration and installed applications lead rapidly to environment-specific cascades. To get an idea of so-called airgap server deployment topologies, have a look to VMware By Broadcom Telco Cloud Automation in which the commercial version of Photon OS is in use as subsystem, see https://docs.vmware.com/en/VMware-Telco-Cloud-Automation/1.9.5/com.vmware.tca.userguide/GUID-27304C0A-2D5C-4E99-8932-E7FE08B92D31.html and the follow-up chapters.
+
+The following 5-steps-guide is a slightly different approach. Basically it populates a virtual disk with packages and - after the virtual disk has been transported and attached to the target virtual machine - the upgrade is applied.
+
+
+
+## Details
+
+### 1. Populate 3.0, 4.0 and 5.0 repositories on a Photon OS helper virtual machine
+
+   A. Create a Photon OS 5.0 helper virtual machine e.g. with https://packages.vmware.com/photon/5.0/GA/ova/photon-hw15-5.0-dde71ec57.x86_64.ova
+   Default settings for vhw, 2vcpu, 2gb ram, but at least 60GB hard disk.
+
+   B. Add the repos 3.0, 4.0 and 5.0  and do a reposync
+
+   Hint: The following code snippet adds all repositories without 3.0 GA-, all iso- and debuginfo-repos
+
+   ```
+   cat > /etc/yum.repos.d/photon-extras_3.0.repo << "EOF-extras_3.0"
+   [photon-extras 3.0 $basearch]
+   name=VMware Photon Linux Extras 3.0 ($basearch)
+   baseurl=https://packages.vmware.com/photon/3.0/photon_extras_3.0_$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=1
+   skip_if_unavailable=1
+   skip_md_filelists=1
+   EOF-extras_3.0
+   
+   cat > /etc/yum.repos.d/photon-updates_3.0.repo << "EOF-updates_3.0"
+   [photon-updates 3.0 $basearch]
+   name=VMware Photon Linux 3.0 ($basearch) Updates
+   baseurl=https://packages.vmware.com/photon/3.0/photon_updates_3.0_$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=1
+   skip_if_unavailable=1
+   EOF-updates_3.0
+   
+   cat > /etc/yum.repos.d/photon-srpms_3.0.repo << "EOF-srpms_3.0"
+   [photon-srpms 3.0 $basearch]
+   name=VMware Photon Linux 3.0 ($basearch) Source Packages
+   baseurl=https://packages.vmware.com/photon/3.0/photon_srpms_3.0_$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=0
+   skip_if_unavailable=1
+   skip_md_filelists=1
+   EOF-srpms_3.0
+   
+   cat > /etc/yum.repos.d/photon-release_3.0.repo << "EOF-release_3.0"
+   [photon-release 3.0 $basearch]
+   name=VMware Photon Linux 3.0 ($basearch)
+   baseurl=https://packages.vmware.com/photon/3.0/photon_release_3.0_$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=1
+   skip_if_unavailable=1
+   EOF-release_3.0
+   
+   cat > /etc/yum.repos.d/photon_4.0.repo << "EOF_4.0"
+   [photon 4.0 $basearch]
+   name=VMware Photon Linux 4.0 ($basearch)
+   baseurl=https://packages.vmware.com/photon/4.0/photon_4.0_$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=1
+   skip_if_unavailable=1
+   skip_md_filelists=1
+   EOF_4.0
+   
+   cat > /etc/yum.repos.d/photon-extras_4.0.repo << "EOF-extras_4.0"
+   [photon-extras 4.0 $basearch]
+   name=VMware Photon Linux Extras 4.0 ($basearch)
+   baseurl=https://packages.vmware.com/photon/4.0/photon_extras_4.0_$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=1
+   skip_if_unavailable=1
+   skip_md_filelists=1
+   EOF-extras_4.0
+   
+   cat > /etc/yum.repos.d/photon-updates_4.0.repo << "EOF-updates_4.0"
+   [photon-updates 4.0 $basearch]
+   name=VMware Photon Linux 4.0 ($basearch) Updates
+   baseurl=https://packages.vmware.com/photon/4.0/photon_updates_4.0_$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=1
+   skip_if_unavailable=1
+   EOF-updates_4.0
+   
+   cat > /etc/yum.repos.d/photon-srpms_4.0.repo << "EOF-srpms_4.0"
+   [photon-srpms 4.0 $basearch]
+   name=VMware Photon Linux 4.0 ($basearch) Source Packages
+   baseurl=https://packages.vmware.com/photon/4.0/photon_srpms_4.0_$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=0
+   skip_if_unavailable=1
+   skip_md_filelists=1
+   EOF-srpms_4.0
+   
+   cat > /etc/yum.repos.d/photon-release_4.0.repo << "EOF-release_4.0"
+   [photon-release 4.0 $basearch]
+   name=VMware Photon Linux 4.0 ($basearch)
+   baseurl=https://packages.vmware.com/photon/4.0/photon_release_4.0_$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=1
+   skip_if_unavailable=1
+   EOF-release_4.0
+   
+   cat > /etc/yum.repos.d/photon_5.0.repo << "EOF_5.0"
+   [photon 5.0 $basearch]
+   name=VMware Photon Linux 5.0 ($basearch)
+   baseurl=https://packages.vmware.com/photon/5.0/photon_5.0_$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=1
+   skip_if_unavailable=1
+   skip_md_filelists=1
+   EOF_5.0
+   
+   cat> /etc/yum.repos.d/photon-extras_5.0.repo << "EOF-extras_5.0"
+   [photon-extras 5.0 $basearch]
+   name=VMware Photon Linux Extras 5.0 ($basearch)
+   baseurl=https://packages.vmware.com/photon/5.0/photon_extras_5.0_$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=1
+   skip_if_unavailable=1
+   skip_md_filelists=1
+   EOF-extras_5.0
+   
+   cat > /etc/yum.repos.d/photon-updates_5.0.repo << "EOF-updates_5.0"
+   [photon-updates 5.0 $basearch]
+   name=VMware Photon Linux 5.0 ($basearch) Updates
+   baseurl=https://packages.vmware.com/photon/5.0/photon_updates_5.0_$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=1
+   skip_if_unavailable=1
+   EOF-updates_5.0
+   
+   cat > /etc/yum.repos.d/photon-srpms_5.0.repo << "EOF-srpms_5.0"
+   [photon-srpms 5.0 $basearch]
+   name=VMware Photon Linux 5.0 ($basearch) Source Packages
+   baseurl=https://packages.vmware.com/photon/5.0/photon_srpms_5.0_$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=0
+   skip_if_unavailable=1
+   skip_md_filelists=1
+   EOF-srpms_5.0
+
+   cat > /etc/yum.repos.d/photon-release_5.0.repo << "EOF-release_5.0"
+   [photon-release 5.0 $basearch]
+   name=VMware Photon Linux 5.0 ($basearch)
+   baseurl=https://packages.vmware.com/photon/5.0/photon_release_5.0_$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=1
+   skip_if_unavailable=1
+   EOF-release_5.0
+
+   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras_3.0.repo /etc/yum.repos.d/photon-updates_3.0.repo /etc/yum.repos.d/photon-srpms_3.0.repo /etc/yum.repos.d/photon-release_3.0.repo
+   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon_4.0.repo /etc/yum.repos.d/photon-extras_4.0.repo /etc/yum.repos.d/photon-updates_4.0.repo /etc/yum.repos.d/photon-srpms_4.0.repo /etc/yum.repos.d/photon-release_4.0.repo
+   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon_5.0.repo /etc/yum.repos.d/photon-extras_5.0.repo /etc/yum.repos.d/photon-updates_5.0.repo /etc/yum.repos.d/photon-srpms_5.0.repo /etc/yum.repos.d/photon-release_5.0.repo
+
+   tdnf makecache
+   tdnf reposync
+   ```
+
+   C. Shutdown the helper virtual machine. Transport its virtual disk to the air-gapped target environment. 
+
+### 2. Backup the air-gapped target Photon OS virtual machine(s)
+
+   A. Perform a backup.
+
+   B. Consider the upgrade first in an air-gapped test environment with the backuped target Photon OS virtual machine.
+
+   C. Attach the helper virtual disk to the offline 3.0 target virtual machine.
+
+### 3. Perform upgrade pre-steps.
+
+   A. Notice the added virtual disk.
+   ```
+   fdisk -l
+   ```
+
+   B. Mount the attached virtual disk.
+   ```
+   mkdir /mnt/local
+   mount
+   ```
+
+   C. Configure the local repositories.
+   ```
+   cat > /etc/yum.repos.d/photon-extras_3.0.repo << "EOF-extras_3.0"
+   [Local photon-extras 3.0 $basearch]
+   name=Local VMware Photon Linux Extras 3.0 ($basearch)
+   baseurl=file:///mnt/local/'photon-extras 5.0 $basearch' 
+   enabled=1
+   skip_if_unavailable=1
+   EOF-extras_3.0
+   
+   cat > /etc/yum.repos.d/photon-updates_3.0.repo << "EOF-updates_3.0"
+   [Local photon-updates 3.0 $basearch]
+   name=Local VMware Photon Linux 3.0 ($basearch) Updates
+   baseurl=file:///mnt/local/'photon-updates 3.0 $basearch'
+   enabled=1
+   skip_if_unavailable=1
+   EOF-updates_3.0
+   
+   cat > /etc/yum.repos.d/photon-srpms_3.0.repo << "EOF-srpms_3.0"
+   [Local photon-srpms 3.0 $basearch]
+   name=Local VMware Photon Linux 3.0 ($basearch) Source Packages
+   baseurl=file:///mnt/local/'photon-srpms 3.0 $basearch'
+   enabled=0
+   skip_if_unavailable=1
+   EOF-srpms_3.0
+   
+   cat > /etc/yum.repos.d/photon-release_3.0.repo << "EOF-release_3.0"
+   [Local photon-release 3.0 $basearch]
+   name=Local VMware Photon Linux 3.0 ($basearch)
+   baseurl=file:///mnt/local/'photon-release 3.0 $basearch'
+   enabled=1
+   skip_if_unavailable=1
+   EOF-release_3.0
+   
+   cat > /etc/yum.repos.d/photon-extras_4.0.repo << "EOF-extras_4.0"
+   [Local photon-extras 4.0 $basearch]
+   name=Local VMware Photon Linux Extras 4.0 ($basearch)
+   baseurl=file:///mnt/local/'photon-extras 5.0 $basearch' 
+   enabled=1
+   skip_if_unavailable=1
+   EOF-extras_4.0
+   
+   cat > /etc/yum.repos.d/photon-updates_4.0.repo << "EOF-updates_4.0"
+   [Local photon-updates 4.0 $basearch]
+   name=Local VMware Photon Linux 4.0 ($basearch) Updates
+   baseurl=file:///mnt/local/'photon-updates 4.0 $basearch'
+   enabled=1
+   skip_if_unavailable=1
+   EOF-updates_4.0
+   
+   cat > /etc/yum.repos.d/photon-srpms_4.0.repo << "EOF-srpms_4.0"
+   [Local photon-srpms 4.0 $basearch]
+   name=Local VMware Photon Linux 4.0 ($basearch) Source Packages
+   baseurl=file:///mnt/local/'photon-srpms 4.0 $basearch'
+   enabled=0
+   skip_if_unavailable=1
+   EOF-srpms_4.0
+   
+   cat > /etc/yum.repos.d/photon-release_4.0.repo << "EOF-release_4.0"
+   [Local photon-release 4.0 $basearch]
+   name=Local VMware Photon Linux 4.0 ($basearch)
+   baseurl=file:///mnt/local/'photon-release 4.0 $basearch'
+   enabled=1
+   skip_if_unavailable=1
+   EOF-release_4.0
+   
+   cat > /etc/yum.repos.d/photon-extras_5.0.repo << "EOF-extras_5.0"
+   [Local photon-extras 5.0 $basearch]
+   name=Local VMware Photon Linux Extras 5.0 ($basearch)
+   baseurl=file:///mnt/local/'photon-extras 5.0 $basearch' 
+   enabled=1
+   skip_if_unavailable=1
+   EOF-extras_5.0
+   
+   cat > /etc/yum.repos.d/photon-updates_5.0.repo << "EOF-updates_5.0"
+   [Local photon-updates 5.0 $basearch]
+   name=Local VMware Photon Linux 5.0 ($basearch) Updates
+   baseurl=file:///mnt/local/'photon-updates 5.0 $basearch'
+   enabled=1
+   skip_if_unavailable=1
+   EOF-updates_5.0
+   
+   cat > /etc/yum.repos.d/photon-srpms_5.0.repo << "EOF-srpms_5.0"
+   [Local photon-srpms 5.0 $basearch]
+   name=Local VMware Photon Linux 5.0 ($basearch) Source Packages
+   baseurl=file:///mnt/local/'photon-srpms 5.0 $basearch'
+   enabled=0
+   skip_if_unavailable=1
+   EOF-srpms_5.0
+   
+   cat > /etc/yum.repos.d/photon-release_5.0.repo << "EOF-release_5.0"
+   [Local photon-release 5.0 $basearch]
+   name=Local VMware Photon Linux 5.0 ($basearch)
+   baseurl=file:///mnt/local/'photon-release 5.0 $basearch'
+   enabled=1
+   skip_if_unavailable=1
+   EOF-release_5.0
+
+   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras_3.0.repo /etc/yum.repos.d/photon-updates_3.0.repo /etc/yum.repos.d/photon-srpms_3.0.repo /etc/yum.repos.d/photon-release_3.0.repo
+   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon_4.0.repo /etc/yum.repos.d/photon-extras_4.0.repo /etc/yum.repos.d/photon-updates_4.0.repo /etc/yum.repos.d/photon-srpms_4.0.repo /etc/yum.repos.d/photon-release_4.0.repo
+   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon_5.0.repo /etc/yum.repos.d/photon-extras_5.0.repo /etc/yum.repos.d/photon-updates_5.0.repo /etc/yum.repos.d/photon-srpms_5.0.repo /etc/yum.repos.d/photon-release_5.0.repo
+
+   tdnf makecache
+   tdnf reposync
+   ```
+
+### 4. Apply the upgrade.
+
+   A. Save the status before upgrade for debug purposes.
+   ```
+   cat /etc/photon-release
+   uname -a
+   systemctl list-unit-files --all 2>/dev/null
+   networkctl
+   resolvectl
+   iptables --list
+   docker container ls
+   ls -ll /etc/yum.repos.d/
+   ls -ll /etc/systemd/network
+   ```
+
+   B. Remove packages which cause issues on upgrade.
+   ```
+   tdnf remove -y liota
+   ```
+
+   C. Apply the upgrade.
+   ```
+   tdnf install -y photon-upgrade
+   cp /usr/bin/photon-upgrade.sh /usr/bin/photon-upgrade.1
+   sed "s/TO_VERSION=''/TO_VERSION='5.0'/" /usr/bin/photon-upgrade.1 > /usr/bin/photon-upgrade.sh
+   cp /usr/bin/photon-upgrade.sh /usr/bin/photon-upgrade.1
+   sed "s/^remove_debuginfo_packages/# remove_debuginfo_packages/" /usr/bin/photon-upgrade.1 > /usr/bin/photon-upgrade.sh
+   rm /usr/bin/photon-upgrade.1
+   /usr/bin/photon-upgrade.sh
+   ```
+
+   D. Save the status after upgrade for debug purposes.
+   ```
+   cat /etc/photon-release
+   uname -a
+   systemctl list-unit-files --all 2>/dev/null
+   networkctl
+   resolvectl
+   iptables --list
+   docker container ls
+   ls -ll /etc/yum.repos.d/
+   ls -ll /etc/systemd/network
+   ```
+
+5. Perform upgrade post-steps.
+
+   A. Detach the virtual disk with cleanup of the local repositories
+
+   B. Check functionality
+
+   
