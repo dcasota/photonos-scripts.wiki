@@ -11,7 +11,9 @@ Remarks:
 ## 1. Populate 3.0, 4.0 and 5.0 repositories on a Photon OS helper virtual machine
 
    A. Create a Photon OS 5.0 helper virtual machine with VMware Photon OS packages connectivity.
-   Use e.g. https://packages.vmware.com/photon/5.0/GA/ova/photon-hw15-5.0-dde71ec57.x86_64.ova with default settings for vhw, 2vcpu, 2gb ram, but at least 60GB hard disk.
+   Use e.g. https://packages.vmware.com/photon/5.0/GA/ova/photon-hw15-5.0-dde71ec57.x86_64.ova
+   Consider the same virtual hardware as the Photon OS 3.0 target virtual machine.
+   2vcpu, 2gb ram, but at least 60GB hard disk.
 
    B. Add the Photon OS repositories 3.0, 4.0 and 5.0 and do a reposync.
 
