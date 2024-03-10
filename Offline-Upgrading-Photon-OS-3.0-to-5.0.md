@@ -206,7 +206,7 @@ Remarks:
    cat > /etc/yum.repos.d/photon-extras_3.0.repo << "EOF-extras_3.0"
    [Local photon-extras 3.0 $basearch]
    name=Local VMware Photon Linux Extras 3.0 ($basearch)
-   baseurl=file:///mnt/local/'photon-extras 5.0 $basearch' 
+   baseurl=file:///mnt/local/root/'photon-extras 5.0 $basearch' 
    enabled=1
    skip_if_unavailable=1
    EOF-extras_3.0
@@ -214,7 +214,7 @@ Remarks:
    cat > /etc/yum.repos.d/photon-updates_3.0.repo << "EOF-updates_3.0"
    [Local photon-updates 3.0 $basearch]
    name=Local VMware Photon Linux 3.0 ($basearch) Updates
-   baseurl=file:///mnt/local/'photon-updates 3.0 $basearch'
+   baseurl=file:///mnt/local/root/'photon-updates 3.0 $basearch'
    enabled=1
    skip_if_unavailable=1
    EOF-updates_3.0
@@ -222,7 +222,7 @@ Remarks:
    cat > /etc/yum.repos.d/photon-srpms_3.0.repo << "EOF-srpms_3.0"
    [Local photon-srpms 3.0 $basearch]
    name=Local VMware Photon Linux 3.0 ($basearch) Source Packages
-   baseurl=file:///mnt/local/'photon-srpms 3.0 $basearch'
+   baseurl=file:///mnt/local/root/'photon-srpms 3.0 $basearch'
    enabled=0
    skip_if_unavailable=1
    EOF-srpms_3.0
@@ -230,7 +230,7 @@ Remarks:
    cat > /etc/yum.repos.d/photon-release_3.0.repo << "EOF-release_3.0"
    [Local photon-release 3.0 $basearch]
    name=Local VMware Photon Linux 3.0 ($basearch)
-   baseurl=file:///mnt/local/'photon-release 3.0 $basearch'
+   baseurl=file:///mnt/local/root/'photon-release 3.0 $basearch'
    enabled=1
    skip_if_unavailable=1
    EOF-release_3.0
@@ -238,7 +238,7 @@ Remarks:
    cat > /etc/yum.repos.d/photon-extras_4.0.repo << "EOF-extras_4.0"
    [Local photon-extras 4.0 $basearch]
    name=Local VMware Photon Linux Extras 4.0 ($basearch)
-   baseurl=file:///mnt/local/'photon-extras 5.0 $basearch' 
+   baseurl=file:///mnt/local/root/'photon-extras 5.0 $basearch' 
    enabled=1
    skip_if_unavailable=1
    EOF-extras_4.0
@@ -246,7 +246,7 @@ Remarks:
    cat > /etc/yum.repos.d/photon-updates_4.0.repo << "EOF-updates_4.0"
    [Local photon-updates 4.0 $basearch]
    name=Local VMware Photon Linux 4.0 ($basearch) Updates
-   baseurl=file:///mnt/local/'photon-updates 4.0 $basearch'
+   baseurl=file:///mnt/local/root/'photon-updates 4.0 $basearch'
    enabled=1
    skip_if_unavailable=1
    EOF-updates_4.0
@@ -254,7 +254,7 @@ Remarks:
    cat > /etc/yum.repos.d/photon-srpms_4.0.repo << "EOF-srpms_4.0"
    [Local photon-srpms 4.0 $basearch]
    name=Local VMware Photon Linux 4.0 ($basearch) Source Packages
-   baseurl=file:///mnt/local/'photon-srpms 4.0 $basearch'
+   baseurl=file:///mnt/local/root/'photon-srpms 4.0 $basearch'
    enabled=0
    skip_if_unavailable=1
    EOF-srpms_4.0
@@ -262,7 +262,7 @@ Remarks:
    cat > /etc/yum.repos.d/photon-release_4.0.repo << "EOF-release_4.0"
    [Local photon-release 4.0 $basearch]
    name=Local VMware Photon Linux 4.0 ($basearch)
-   baseurl=file:///mnt/local/'photon-release 4.0 $basearch'
+   baseurl=file:///mnt/local/root/'photon-release 4.0 $basearch'
    enabled=1
    skip_if_unavailable=1
    EOF-release_4.0
@@ -270,7 +270,7 @@ Remarks:
    cat > /etc/yum.repos.d/photon-extras_5.0.repo << "EOF-extras_5.0"
    [Local photon-extras 5.0 $basearch]
    name=Local VMware Photon Linux Extras 5.0 ($basearch)
-   baseurl=file:///mnt/local/'photon-extras 5.0 $basearch' 
+   baseurl=file:///mnt/local/root/'photon-extras 5.0 $basearch' 
    enabled=1
    skip_if_unavailable=1
    EOF-extras_5.0
@@ -278,7 +278,7 @@ Remarks:
    cat > /etc/yum.repos.d/photon-updates_5.0.repo << "EOF-updates_5.0"
    [Local photon-updates 5.0 $basearch]
    name=Local VMware Photon Linux 5.0 ($basearch) Updates
-   baseurl=file:///mnt/local/'photon-updates 5.0 $basearch'
+   baseurl=file:///mnt/local/root/'photon-updates 5.0 $basearch'
    enabled=1
    skip_if_unavailable=1
    EOF-updates_5.0
@@ -286,7 +286,7 @@ Remarks:
    cat > /etc/yum.repos.d/photon-srpms_5.0.repo << "EOF-srpms_5.0"
    [Local photon-srpms 5.0 $basearch]
    name=Local VMware Photon Linux 5.0 ($basearch) Source Packages
-   baseurl=file:///mnt/local/'photon-srpms 5.0 $basearch'
+   baseurl=file:///mnt/local/root/'photon-srpms 5.0 $basearch'
    enabled=0
    skip_if_unavailable=1
    EOF-srpms_5.0
@@ -294,7 +294,7 @@ Remarks:
    cat > /etc/yum.repos.d/photon-release_5.0.repo << "EOF-release_5.0"
    [Local photon-release 5.0 $basearch]
    name=Local VMware Photon Linux 5.0 ($basearch)
-   baseurl=file:///mnt/local/'photon-release 5.0 $basearch'
+   baseurl=file:///mnt/local/root/'photon-release 5.0 $basearch'
    enabled=1
    skip_if_unavailable=1
    EOF-release_5.0
