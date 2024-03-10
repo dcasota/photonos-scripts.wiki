@@ -304,7 +304,6 @@ Remarks:
    sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon_5.0.repo /etc/yum.repos.d/photon-extras_5.0.repo /etc/yum.repos.d/photon-updates_5.0.repo /etc/yum.repos.d/photon-srpms_5.0.repo /etc/yum.repos.d/photon-release_5.0.repo
 
    tdnf makecache
-   tdnf reposync
    ```
 
 ## 4. Apply the upgrade.
