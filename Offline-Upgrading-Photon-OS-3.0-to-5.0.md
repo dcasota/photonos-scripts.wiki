@@ -202,9 +202,8 @@ Remarks:
 
    B. Consider the upgrade first in an air-gapped test environment with the backuped target Photon OS virtual machine.
 
-   C. Attach the helper virtual disk to the offline 3.0 target virtual machine.
-
-      The tested offline target is a Photon OS 3.0 GA virtual machine without floppy disk, without network adapter and without cd/dvd.
+   C. Attach the helper virtual disk to the offline 3.0 target virtual machine.  
+   The tested offline target is a Photon OS 3.0 GA virtual machine without floppy disk, without network adapter and without cd/dvd.
 
 ## 3. Perform upgrade pre-steps.
 
