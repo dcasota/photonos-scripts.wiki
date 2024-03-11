@@ -217,7 +217,7 @@ Remarks:
    # mount permanently
    cp /etc/fstab /etc/fstab.org
    UUID=`blkid /dev/sdb3 | awk '{ print $2 }' | awk -F '=' '{ print $2}' | awk -F '"' '{ print $2}'`
-   echo "UUID=$UUID /mnt/local ext4 defaults 0 2 >>/etc/fstab"
+   echo "UUID=$UUID /mnt/local ext4 defaults 0 2" >>/etc/fstab
    ```
 
    C. Configure the local repositories.
