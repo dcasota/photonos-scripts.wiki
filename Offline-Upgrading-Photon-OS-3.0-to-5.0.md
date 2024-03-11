@@ -428,19 +428,14 @@ Remarks:
    sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon-extras_4.0.repo
    sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon-updates_4.0.repo
    sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon-release_4.0.repo
-   
-   # Disable 3.0 repos
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-extras_3.0.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-updates_3.0.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-srpms_3.0.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-release_3.0.repo
 
    tdnf clean all
    tdnf makecache
-   tdnf update photon-repos -y
 
-   # disable 
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-release.repo
+   # update photon-repo
+   tdnf update photon-repos -y
+   cp /etc/yum.repos.d/photon-release_3.0.repo /etc/yum.repos.d/photon-release.repo
+   tdnf makecache
 
    /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes
    ```
