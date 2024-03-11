@@ -400,10 +400,10 @@ Remarks:
    B. Apply a 3.0 distro-sync
    ```
    tdnf update tdnf -y
-   tdnf distro-sync --releasever 3.0
+   tdnf distro-sync -y --releasever 3.0
    ```
 
-   C. Remove packages which cause issues on upgrade.
+   C. Remove packages which cause issues on upgrade, e.g.
    ```
    tdnf remove -y liota
    ```
