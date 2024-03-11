@@ -411,23 +411,9 @@ Remarks:
    tdnf remove -y liota
    ```
 
-   D. Mount the helper virtual disk permanently
-   ```
-   cp /etc/fstab /etc/fstab.org
-   UUID=`blkid /dev/sdb3 | awk '{ print $2 }' | awk -F '=' '{ print $2}' | awk -F '"' '{ print $2}'`
-   echo "UUID=$UUID /mnt/local ext4 defaults 0 2" >>/etc/fstab
-   ```
-
-   E. Apply the upgrade to 4.0
+   D. Apply the upgrade to 4.0
    ```
    tdnf install -y photon-upgrade
-   cp /usr/bin/photon-upgrade.sh /usr/bin/photon-upgrade.1
-   sed "s/TO_VERSION=''/TO_VERSION='4.0'/" /usr/bin/photon-upgrade.1 > /usr/bin/photon-upgrade.sh
-   cp /usr/bin/photon-upgrade.sh /usr/bin/photon-upgrade.1
-   sed "s/^remove_debuginfo_packages/# remove_debuginfo_packages/" /usr/bin/photon-upgrade.1 > /usr/bin/photon-upgrade.sh
-   cp /usr/bin/photon-upgrade.sh /usr/bin/photon-upgrade.1
-   sed -i 's/[Yy]* ) reboot/[Yy]* ) \/sbin\/reboot/g' /usr/bin/photon-upgrade.1 > /usr/bin/photon-upgrade.sh
-   rm /usr/bin/photon-upgrade.1
 
    # Enable 4.0 repos
    sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon-extras_4.0.repo
@@ -444,6 +430,13 @@ Remarks:
    tdnf makecache
    tdnf update photon-repos -y
    /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes
+   ```
+
+   E. Mount the helper virtual disk permanently
+   ```
+   cp /etc/fstab /etc/fstab.org
+   UUID=`blkid /dev/sdb3 | awk '{ print $2 }' | awk -F '=' '{ print $2}' | awk -F '"' '{ print $2}'`
+   echo "UUID=$UUID /mnt/local ext4 defaults 0 2" >>/etc/fstab
    ```
 
    F. Reboot
