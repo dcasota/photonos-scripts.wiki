@@ -462,6 +462,10 @@ Remarks:
    tdnf clean all
    tdnf makecache
    tdnf update photon-repos -y
+   
+   # disable 
+   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-release.repo
+
    /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes --to-ver=5.0
    ```
 
