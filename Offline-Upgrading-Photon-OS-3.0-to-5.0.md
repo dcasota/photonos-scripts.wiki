@@ -435,6 +435,11 @@ Remarks:
    # update photon-repo
    tdnf update photon-repos -y
    cp /etc/yum.repos.d/photon-release_3.0.repo /etc/yum.repos.d/photon-release.repo
+   cp /etc/yum.repos.d/photon-updates_3.0.repo /etc/yum.repos.d/photon-updates.repo
+   cp /etc/yum.repos.d/photon-extras_3.0.repo /etc/yum.repos.d/photon-extras.repo
+   sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon-extras_3.0.repo
+   sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon-updates_3.0.repo
+   sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon-release_3.0.repo
    tdnf makecache
 
    /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes
