@@ -432,15 +432,13 @@ Remarks:
    /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes
    ```
 
-   E. Mount the helper virtual disk permanently
-   ```
-   cp /etc/fstab /etc/fstab.org
-   UUID=`blkid /dev/sdb3 | awk '{ print $2 }' | awk -F '=' '{ print $2}' | awk -F '"' '{ print $2}'`
-   echo "UUID=$UUID /mnt/local ext4 defaults 0 2" >>/etc/fstab
-   ```
-
-   F. Reboot
+   E. Reboot
    Proceed a `reboot`.
+
+   F. Mount again the virtual helper disk.
+   ```
+   mount /dev/sdb3 /mnt/local
+   ```
 
    G. Apply the upgrade to 5.0
    ```
@@ -466,7 +464,12 @@ Remarks:
    H. Reboot
    Proceed a `reboot`.
 
-   I. Save the status after upgrade for debug purposes.
+   I. Mount again the helper virtual disk.
+   ```
+   mount /dev/sdb3 /mount/local
+   ```
+
+   J. Save the status after upgrade for debug purposes.
    ```
    cat /etc/photon-release
    uname -a
