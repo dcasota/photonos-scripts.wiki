@@ -384,6 +384,13 @@ Remarks:
    tdnf makecache
    ```
 
+   D. Make virtual disk mount permanently.
+   ```
+   cp /etc/fstab /etc/fstab.org
+   UUID=`blkid /dev/sdb3 | awk '{ print $2 }' | awk -F '=' '{ print $2}' | awk -F '"' '{ print $2}'`
+   echo "UUID=$UUID    /mnt/local ext4 defaults 0 2">>/etc/fstab
+   ```
+
 ## 4. Apply the upgrade.
 
    A. Save the status before upgrade for debug purposes.
