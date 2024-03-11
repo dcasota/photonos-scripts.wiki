@@ -380,7 +380,7 @@ Remarks:
    sed -i "s/enabled=1/enabled=1/g" /etc/yum.repos.d/photon-extras_3.0.repo
    sed -i "s/enabled=1/enabled=1/g" /etc/yum.repos.d/photon-updates_3.0.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-srpms_3.0.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-release_3.0.repo
+   sed -i "s/enabled=1/enabled=1/g" /etc/yum.repos.d/photon-release_3.0.repo
 
    tdnf makecache
    ```
