@@ -194,7 +194,7 @@ Remarks:
 
    Reposync takes hours.
 
-   C. Shutdown the helper virtual machine. Transport its virtual disk to the air-gapped target environment. 
+   C. Shutdown the helper virtual machine. Transport its virtual disk to the air-gapped target environment.
 
 ## 2. Backup the air-gapped target Photon OS virtual machine(s)
 
@@ -203,6 +203,8 @@ Remarks:
    B. Consider the upgrade first in an air-gapped test environment with the backuped target Photon OS virtual machine.
 
    C. Attach the helper virtual disk to the offline 3.0 target virtual machine.
+
+      The tested offline target is a Photon OS 3.0 GA virtual machine without floppy disk, without network adapter and without cd/dvd.
 
 ## 3. Perform upgrade pre-steps.
 
