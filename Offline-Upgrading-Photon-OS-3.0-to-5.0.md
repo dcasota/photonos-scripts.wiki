@@ -512,7 +512,7 @@ Remarks:
    - How to copy the repo to the first disk and to relink the packages before detaching the virtual disk.
    - For testing purposes, the custom recipe syncs lot of packages from packages.vmware.com/photon. Hence the disk file needed is 250GB. How to identify only necessary packages 3.0, 4.0 and 5.0 ? 
    - The custom recipe requires that the virtual disk with packages is attached, but it doesn't copy the packages to the local disk. Hence it is not possible yet to get rid of the attached virtual disk. How to relink copied packages as '@system' ?
-   - gpgcheck isn't implemented.
+   - gpgcheck isn't implemented, no cert-checks.
    - Differences between a vanila Photon OS 5.0 and an upgraded system?
      [fill-in observations]
 
