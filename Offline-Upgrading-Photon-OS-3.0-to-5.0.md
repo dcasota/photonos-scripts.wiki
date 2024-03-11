@@ -178,6 +178,14 @@ Remarks:
    sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon_4.0.repo /etc/yum.repos.d/photon-extras_4.0.repo /etc/yum.repos.d/photon-updates_4.0.repo /etc/yum.repos.d/photon-srpms_4.0.repo /etc/yum.repos.d/photon-release_4.0.repo
    sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon_5.0.repo /etc/yum.repos.d/photon-extras_5.0.repo /etc/yum.repos.d/photon-updates_5.0.repo /etc/yum.repos.d/photon-srpms_5.0.repo /etc/yum.repos.d/photon-release_5.0.repo
 
+   # Disable repo which were configured during installation of the helper vm
+   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon.repo
+   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-debuginfo.repo
+   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-extras.repo
+   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-iso.repo
+   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon.repo
+   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-updates.repo
+
    tdnf makecache
    tdnf reposync
    ```
@@ -209,6 +217,30 @@ Remarks:
 
    C. Configure the local repositories.
    ```
+   chmod 644 -R '/mnt/local/root/photon 4.0 x86_64'
+   chmod 644 -R '/mnt/local/root/photon 5.0 x86_64'
+   chmod 644 -R '/mnt/local/root/photon-extras 4.0 x86_64'
+   chmod 644 -R '/mnt/local/root/photon-extras 5.0 x86_64'
+   chmod 644 -R '/mnt/local/root/photon-release 3.0 x86_64'
+   chmod 644 -R '/mnt/local/root/photon-release 4.0 x86_64'
+   chmod 644 -R '/mnt/local/root/photon-release 5.0 x86_64'
+   chmod 644 -R '/mnt/local/root/photon-updates 3.0 x86_64'
+   chmod 644 -R '/mnt/local/root/photon-updates 4.0 x86_64'
+   chmod 644 -R '/mnt/local/root/photon-updates 5.0 x86_64'
+
+   rpm -ivh /mnt/local/root/photon-updates-3.0-x86_64/x86_64/createrepo_c-0.11.1-5.ph3.x86_64.rpm
+
+   createrepo /mnt/local/root/photon-4.0-x86_64
+   createrepo /mnt/local/root/photon-5.0-x86_64
+   createrepo /mnt/local/root/photon-extras-4.0-x86_64
+   createrepo /mnt/local/root/photon-extras-5.0-x86_64
+   createrepo /mnt/local/root/photon-release-3.0-x86_64
+   createrepo /mnt/local/root/photon-release-4.0-x86_64
+   createrepo /mnt/local/root/photon-release-5.0-x86_64
+   createrepo /mnt/local/root/photon-updates-3.0-x86_64
+   createrepo /mnt/local/root/photon-updates-4.0-x86_64
+   createrepo /mnt/local/root/photon-updates-5.0-x86_64
+
    cat > /etc/yum.repos.d/photon-extras_3.0.repo << "EOF-extras_3.0"
    [Local photon-extras 3.0 $basearch]
    name=Local VMware Photon Linux Extras 3.0 ($basearch)
@@ -307,17 +339,17 @@ Remarks:
 
    chmod 644 /etc/yum.repos.d/*.repo
 
-   # Disable repo
+   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras_3.0.repo /etc/yum.repos.d/photon-updates_3.0.repo /etc/yum.repos.d/photon-srpms_3.0.repo /etc/yum.repos.d/photon-release_3.0.repo
+   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon_4.0.repo /etc/yum.repos.d/photon-extras_4.0.repo /etc/yum.repos.d/photon-updates_4.0.repo /etc/yum.repos.d/photon-srpms_4.0.repo /etc/yum.repos.d/photon-release_4.0.repo
+   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon_5.0.repo /etc/yum.repos.d/photon-extras_5.0.repo /etc/yum.repos.d/photon-updates_5.0.repo /etc/yum.repos.d/photon-srpms_5.0.repo /etc/yum.repos.d/photon-release_5.0.repo
+
+   # Disable repos which were configured during installation
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-debuginfo.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-extras.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-iso.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-updates.repo
-
-   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras_3.0.repo /etc/yum.repos.d/photon-updates_3.0.repo /etc/yum.repos.d/photon-srpms_3.0.repo /etc/yum.repos.d/photon-release_3.0.repo
-   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon_4.0.repo /etc/yum.repos.d/photon-extras_4.0.repo /etc/yum.repos.d/photon-updates_4.0.repo /etc/yum.repos.d/photon-srpms_4.0.repo /etc/yum.repos.d/photon-release_4.0.repo
-   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon_5.0.repo /etc/yum.repos.d/photon-extras_5.0.repo /etc/yum.repos.d/photon-updates_5.0.repo /etc/yum.repos.d/photon-srpms_5.0.repo /etc/yum.repos.d/photon-release_5.0.repo
 
    tdnf makecache
    ```
