@@ -444,12 +444,7 @@ Remarks:
    E. Reboot
    Proceed a `reboot`.
 
-   F. Mount again the virtual helper disk.
-   ```
-   mount /dev/sdb3 /mnt/local
-   ```
-
-   G. Apply the upgrade to 5.0
+   F. Apply the upgrade to 5.0
    ```
    tdnf install -y photon-upgrade
 
@@ -470,15 +465,10 @@ Remarks:
    /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes --to-ver=5.0
    ```
 
-   H. Reboot
+   G. Reboot
    Proceed a `reboot`.
 
-   I. Mount again the helper virtual disk.
-   ```
-   mount /dev/sdb3 /mount/local
-   ```
-
-   J. Save the status after upgrade for debug purposes.
+   H. Save the status after upgrade for debug purposes.
    ```
    cat /etc/photon-release
    uname -a
