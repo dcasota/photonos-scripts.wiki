@@ -214,11 +214,6 @@ Remarks:
    ```
    mkdir /mnt/local
    mount /dev/sdb3 /mnt/local
-
-   # mount permanently
-   cp /etc/fstab /etc/fstab.org
-   UUID=`blkid /dev/sdb3 | awk '{ print $2 }' | awk -F '=' '{ print $2}' | awk -F '"' '{ print $2}'`
-   echo "UUID=$UUID /mnt/local ext4 defaults 0 2" >>/etc/fstab
    ```
 
    C. Configure the local repositories.
@@ -413,7 +408,14 @@ Remarks:
    tdnf remove -y liota
    ```
 
-   D. Apply the upgrade to 4.0
+   D. Mount the helper virtual disk permanently
+   ```
+   cp /etc/fstab /etc/fstab.org
+   UUID=`blkid /dev/sdb3 | awk '{ print $2 }' | awk -F '=' '{ print $2}' | awk -F '"' '{ print $2}'`
+   echo "UUID=$UUID /mnt/local ext4 defaults 0 2" >>/etc/fstab
+   ```
+
+   E. Apply the upgrade to 4.0
    ```
    tdnf install -y photon-upgrade
    cp /usr/bin/photon-upgrade.sh /usr/bin/photon-upgrade.1
@@ -441,10 +443,10 @@ Remarks:
    /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes
    ```
 
-   E. Reboot
+   F. Reboot
    Proceed a `reboot`.
 
-   F. Apply the upgrade to 5.0
+   G. Apply the upgrade to 5.0
    ```
    tdnf install -y photon-upgrade
 
@@ -465,10 +467,10 @@ Remarks:
    /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes --to-ver=5.0
    ```
 
-   G. Reboot
+   H. Reboot
    Proceed a `reboot`.
 
-   H. Save the status after upgrade for debug purposes.
+   I. Save the status after upgrade for debug purposes.
    ```
    cat /etc/photon-release
    uname -a
