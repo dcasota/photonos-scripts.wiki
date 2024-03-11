@@ -482,21 +482,36 @@ Remarks:
 
 ## 5. Perform upgrade post-steps.
 
-   A. Check configuration, applications' functionality
+   A. Check configuration, applications' functionality.
 
-   B. Detach the virtual disk with cleanup of the local repositories.
+   B. Cleanup of the local repositories.  
+
       ```
       umount /mnt/local
       rm -r -f /mnt/local
 
       rm -f /etc/yum.repos.d/photon*_3.0.repo
       rm -f /etc/yum.repos.d/photon*_4.0.repo
-      rm -f /etc/yum.repos.d/photon*_5.0.repo
-      tdnf makecache
+      rm -f /etc/yum.repos.d/photon-extras.repo
+      rm -f /etc/yum.repos.d/photon-iso.repo
+      rm -f /etc/yum.repos.d/photon-release.repo
+      rm -f /etc/yum.repos.d/photon-srpms.repo
+      rm -f /etc/yum.repos.d/photon-debuginfo.repo
+      rm -f /etc/yum.repos.d/photon-updates.repo
+      tdnf makecache --releasever=5.0
+      ```
+
+   C. Install additional software
+      ```
+      tdnf install open-vm-tools -y --releasever=5.0
       ```
    
-   C. Delete snapshot(s) if not needed anymore.
+   D. Delete snapshot(s) if not needed anymore.
 
-   D. Apply the recipe in production.
+   E. Apply the recipe in production.
+
+      TODO:
+      - How to copy the repo to the first disk and to relink the packages before detaching the virtual disk.
+      - Same /etc/yum.repos.d content
 
    
