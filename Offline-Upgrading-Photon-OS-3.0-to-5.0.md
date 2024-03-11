@@ -487,9 +487,6 @@ Remarks:
    B. Cleanup of the local repositories.  
 
       ```
-      umount /mnt/local
-      rm -r -f /mnt/local
-
       rm -f /etc/yum.repos.d/photon*_3.0.repo
       rm -f /etc/yum.repos.d/photon*_4.0.repo
       rm -f /etc/yum.repos.d/photon-extras.repo
