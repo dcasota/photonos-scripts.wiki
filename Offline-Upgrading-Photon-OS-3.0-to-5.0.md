@@ -363,6 +363,7 @@ Remarks:
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-iso.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-updates.repo
+   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-release.repo
 
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-extras_5.0.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-updates_5.0.repo
