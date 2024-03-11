@@ -1,3 +1,5 @@
+UNFINISHED - DO NOT USE YET
+
 Offline upgrading Photon OS virtual machines isn't difficult, but it isn't described in the docs because the initial situation, configuration and installed applications lead rapidly to environment-specific cascades. To get an idea of so-called airgap server deployment topologies, have a look to VMware By Broadcom Telco Cloud Automation in which the commercial version of Photon OS is in use as subsystem, see https://docs.vmware.com/en/VMware-Telco-Cloud-Automation/1.9.5/com.vmware.tca.userguide/GUID-27304C0A-2D5C-4E99-8932-E7FE08B92D31.html and the follow-up chapters. The concept and a few commands in the guide are reusable for the open-source version of Photon OS as well.
 
 The offline upgrade requirement isn't new and traces can be found [here](https://github.com/vmware/photon/issues/906), [here](https://github.com/vmware/photon/issues/1512) and [here](https://github.com/vmware/tdnf/wiki/Adding-a-New-Repository).
