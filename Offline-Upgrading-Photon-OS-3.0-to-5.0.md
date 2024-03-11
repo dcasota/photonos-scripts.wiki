@@ -280,7 +280,7 @@ Remarks:
    cat > /etc/yum.repos.d/photon-extras_4.0.repo << "EOF-extras_4.0"
    [Local photon-extras 4.0 $basearch]
    name=Local VMware Photon Linux Extras 4.0 ($basearch)
-   baseurl=file:///mnt/local/root/photon-extras-5.0-$basearch
+   baseurl=file:///mnt/local/root/photon-extras-4.0-$basearch
    enabled=1
    gpgcheck=0
    skip_if_unavailable=1
@@ -355,7 +355,7 @@ Remarks:
    sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon_4.0.repo /etc/yum.repos.d/photon-extras_4.0.repo /etc/yum.repos.d/photon-updates_4.0.repo /etc/yum.repos.d/photon-srpms_4.0.repo /etc/yum.repos.d/photon-release_4.0.repo
    sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon_5.0.repo /etc/yum.repos.d/photon-extras_5.0.repo /etc/yum.repos.d/photon-updates_5.0.repo /etc/yum.repos.d/photon-srpms_5.0.repo /etc/yum.repos.d/photon-release_5.0.repo
 
-   # Disable all repos
+   # Disable all original repos
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-debuginfo.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-extras.repo
@@ -396,20 +396,32 @@ Remarks:
    ls -ll /etc/systemd/network
    ```
 
-   B. Remove packages which cause issues on upgrade.
+   B. Apply a 3.0 distro-sync
+   ```
+   tdnf update tdnf -y
+   tdnf distro-sync --releasever 3.0
+   ```
+
+   C. Remove packages which cause issues on upgrade.
    ```
    tdnf remove -y liota
    ```
 
-   C. Apply the upgrade.
+   D. Apply the upgrade.
    ```
    tdnf install -y photon-upgrade
    cp /usr/bin/photon-upgrade.sh /usr/bin/photon-upgrade.1
-   sed "s/TO_VERSION=''/TO_VERSION='5.0'/" /usr/bin/photon-upgrade.1 > /usr/bin/photon-upgrade.sh
+   sed "s/TO_VERSION=''/TO_VERSION='4.0'/" /usr/bin/photon-upgrade.1 > /usr/bin/photon-upgrade.sh
    cp /usr/bin/photon-upgrade.sh /usr/bin/photon-upgrade.1
    sed "s/^remove_debuginfo_packages/# remove_debuginfo_packages/" /usr/bin/photon-upgrade.1 > /usr/bin/photon-upgrade.sh
    rm /usr/bin/photon-upgrade.1
-   /usr/bin/photon-upgrade.sh
+
+   sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon-extras_4.0.repo
+   sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon-updates_4.0.repo
+   sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon-release_4.0.repo
+   tdnf makecache
+   tdnf update photon-repos -y
+   /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes  --precheck-only --repos /etc/yum.repos.d/photon-release_4.0.repo /etc/yum.repos.d/photon-updates_4.0.repo
    ```
 
    D. Save the status after upgrade for debug purposes.
