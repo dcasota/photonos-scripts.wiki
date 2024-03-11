@@ -501,7 +501,7 @@ Remarks:
       tdnf makecache --releasever=5.0
       ```
 
-   C. Install additional software
+   C. Install additional software  e.g.
       ```
       tdnf install open-vm-tools -y --releasever=5.0
       ```
