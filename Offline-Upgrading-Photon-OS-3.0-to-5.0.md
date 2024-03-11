@@ -400,7 +400,10 @@ Remarks:
    B. Apply a 3.0 distro-sync
    ```
    tdnf update tdnf -y
-   tdnf distro-sync -y --releasever 3.0
+
+   # solve conflict before distro-sync
+   tdnf remove bc -y --releasever=3.0
+   tdnf distro-sync -y --releasever=3.0
    ```
 
    C. Remove packages which cause issues on upgrade, e.g.
