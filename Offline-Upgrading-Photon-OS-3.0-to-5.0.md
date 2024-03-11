@@ -186,6 +186,7 @@ Remarks:
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-iso.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-updates.repo
+   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-release.repo
 
    tdnf makecache
    tdnf reposync
