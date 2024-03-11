@@ -246,6 +246,7 @@ Remarks:
    name=Local VMware Photon Linux Extras 3.0 ($basearch)
    baseurl=file:///mnt/local/root/photon-extras-5.0-$basearch
    enabled=1
+   gpgcheck=0
    skip_if_unavailable=1
    EOF-extras_3.0
    
@@ -254,6 +255,7 @@ Remarks:
    name=Local VMware Photon Linux 3.0 ($basearch) Updates
    baseurl=file:///mnt/local/root/photon-updates-3.0-$basearch
    enabled=1
+   gpgcheck=0
    skip_if_unavailable=1
    EOF-updates_3.0
    
@@ -262,6 +264,7 @@ Remarks:
    name=Local VMware Photon Linux 3.0 ($basearch) Source Packages
    baseurl=file:///mnt/local/root/photon-srpms-3.0-$basearch
    enabled=0
+   gpgcheck=0
    skip_if_unavailable=1
    EOF-srpms_3.0
    
@@ -270,6 +273,7 @@ Remarks:
    name=Local VMware Photon Linux 3.0 ($basearch)
    baseurl=file:///mnt/local/root/photon-release-3.0-$basearch
    enabled=1
+   gpgcheck=0
    skip_if_unavailable=1
    EOF-release_3.0
    
@@ -278,6 +282,7 @@ Remarks:
    name=Local VMware Photon Linux Extras 4.0 ($basearch)
    baseurl=file:///mnt/local/root/photon-extras-5.0-$basearch
    enabled=1
+   gpgcheck=0
    skip_if_unavailable=1
    EOF-extras_4.0
    
@@ -286,6 +291,7 @@ Remarks:
    name=Local VMware Photon Linux 4.0 ($basearch) Updates
    baseurl=file:///mnt/local/root/photon-updates-4.0-$basearch
    enabled=1
+   gpgcheck=0
    skip_if_unavailable=1
    EOF-updates_4.0
    
@@ -294,6 +300,7 @@ Remarks:
    name=Local VMware Photon Linux 4.0 ($basearch) Source Packages
    baseurl=file:///mnt/local/root/photon-srpms-4.0-$basearch
    enabled=0
+   gpgcheck=0
    skip_if_unavailable=1
    EOF-srpms_4.0
    
@@ -302,6 +309,7 @@ Remarks:
    name=Local VMware Photon Linux 4.0 ($basearch)
    baseurl=file:///mnt/local/root/photon-release-4.0-$basearch
    enabled=1
+   gpgcheck=0
    skip_if_unavailable=1
    EOF-release_4.0
    
@@ -310,6 +318,7 @@ Remarks:
    name=Local VMware Photon Linux Extras 5.0 ($basearch)
    baseurl=file:///mnt/local/root/photon-extras-5.0-$basearch
    enabled=1
+   gpgcheck=0
    skip_if_unavailable=1
    EOF-extras_5.0
    
@@ -318,6 +327,7 @@ Remarks:
    name=Local VMware Photon Linux 5.0 ($basearch) Updates
    baseurl=file:///mnt/local/root/photon-updates-5.0-$basearch
    enabled=1
+   gpgcheck=0
    skip_if_unavailable=1
    EOF-updates_5.0
    
@@ -326,6 +336,7 @@ Remarks:
    name=Local VMware Photon Linux 5.0 ($basearch) Source Packages
    baseurl=file:///mnt/local/root/photon-srpms-5.0-$basearch
    enabled=0
+   gpgcheck=0
    skip_if_unavailable=1
    EOF-srpms_5.0
    
@@ -334,6 +345,7 @@ Remarks:
    name=Local VMware Photon Linux 5.0 ($basearch)
    baseurl=file:///mnt/local/root/photon-release-5.0-$basearch
    enabled=1
+   gpgcheck=0
    skip_if_unavailable=1
    EOF-release_5.0
 
