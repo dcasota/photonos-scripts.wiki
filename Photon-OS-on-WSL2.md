@@ -1,6 +1,17 @@
 To make run various Nvidia tutorials directly on a user laptop, the idea came up to use Photon OS on WSL2. The initiative has been specified at https://github.com/vmware/photon/issues/1532.
 
-Here a recipe to accomplish the installation and configuration.
+The following recipe to accomplish the installation and configuration has been tested on:
+- Lenovo Yoga Pro i9
+- Windows 11 Version 10.0.22631.3235
+- Powershell 5.1.22621.2506
+- WSL-Version: 2.1.5.0
+-    Kernelversion: 5.15.146.1-2
+-    WSLg-Version: 1.0.60
+-    MSRDC-Version: 1.2.5105
+-    Direct3D-Version: 1.611.1-81528511
+-    DXCore-Version: 10.0.25131.1002-220531-1700.rs-onecore-base2-hyp
+-    Windows-Version: 10.0.22631.3235
+
 
 1) Ensure WSL2 is installed and configured. 
     ```
@@ -367,7 +378,9 @@ Here a recipe to accomplish the installation and configuration.
     ```
     You should get a similar [sample output](https://github.com/dcasota/photonos-scripts/files/13948048/v4l2-ctl.output.txt).
 
-9)  Option 3: Prepare to make use of vCenter Converter.
+# Additional information
+
+## Additional option: Prepare to make use of vCenter Converter.
 
     WSL2 afaik isn't supported yet. The following steps are prerequisites.
     
@@ -386,7 +399,8 @@ Here a recipe to accomplish the installation and configuration.
     New-NetFirewallHyperVRule -Name Port9089 -DisplayName "Port9089" -Direction Inbound -VMCreatorId "{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}" -Protocol TCP -LocalPorts 9089
     ```   
 
-10) Option 4: DOES NOT WORK YET AS EXPECTED. DO NOT USE.
+## Additional option: Hardening
+    DOES NOT WORK YET AS EXPECTED. DO NOT USE.
     Hardening using Photon OS iptables and Hyperv firewall.
 
     port proxy settings.  
@@ -465,12 +479,12 @@ Here a recipe to accomplish the installation and configuration.
     sudo /bin/bash $HOME/install2.sh
     ```
     
-### Additional context
+## Additional context
 
-#### ISSUE: simply starting `wsl` does not login.
+### ISSUE: simply starting `wsl` does not login.
   Didn't find the cause. Use `wsl -u $ROOTLESS_USER -e /bin/bash` as workaround.
 
-#### ISSUE: docker-rootless fails.
+### ISSUE: docker-rootless fails.
   The setup above should be ready to allow docker-rootless, however it fails. See steps below.
 
 - Login as ROOTLESS_USER.
@@ -491,7 +505,7 @@ Here a recipe to accomplish the installation and configuration.
   docker run -it hello-world # does not work. docker daemon not detected
   ```
 
-#### ISSUE: How to avoid check connection?
+### ISSUE: How to avoid check connection?
   The debug log shows that on each boot there is a sort of connection test.
   I do not understand how to configure -> https://learn.microsoft.com/en-us/windows-server/networking/ncsi/ncsi-frequently-asked-questions#does-linux-have-its-own-ncsi
   ```
@@ -507,7 +521,7 @@ Here a recipe to accomplish the installation and configuration.
   Returning LxGnsMessageResult [131073 - ]
   ```
 
-#### ISSUE: dmesg and journalctl show a few error messages. How to avoid these?
+### ISSUE: dmesg and journalctl show a few error messages. How to avoid these?
 `PCI (not supported)`  
 `hv_vmbus (unknown guid)`  
 `libcuda.so.1 (not asymbolic link)`  
@@ -523,10 +537,10 @@ Here a recipe to accomplish the installation and configuration.
 [dmesg.txt](https://github.com/vmware/photon/files/13855505/dmesg.txt)
 [journal.txt](https://github.com/vmware/photon/files/13855507/journal.txt)
 
-#### OPTION: Enable Docker Desktop WSL2 integration with Photon OS 
+### OPTION: Enable Docker Desktop WSL2 integration with Photon OS 
   In Docker Desktop > Settings > Resources > WSL integration > Enable integration with additional distros: Ph5 > Apply & restart
 
-#### How to use Photon OS kernel?
+### How to use Photon OS kernel?
 How to use Photon OS kernel instead of cbl mariner as default ? (and not only the dockerized Photon OS distro.)
 The cbl-mariner system distribution can be explored started using
 - `wsl --system` which starts in context of the internal `wslg` user.
@@ -574,5 +588,5 @@ The cbl-mariner system distribution can be explored started using
    # rm "$targetdirectory/.ssh/known_hosts"
    ```
 
-#### Weblinks
+## Weblinks
   How to recompile the Linux Kernel: - https://github.com/PINTO0309/wsl2_linux_kernel_usbcam_enable_conf/tree/main
