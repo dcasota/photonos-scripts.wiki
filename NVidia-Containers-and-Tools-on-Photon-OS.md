@@ -80,7 +80,14 @@ sudo apt-get install -y ros-humble-isaac-ros-detectnet ros-humble-isaac-ros-trit
 cd /workspaces/src/isaac_ros_object_detection/isaac_ros_detectnet
 ./scripts/setup_model.sh --height 632 --width 1200 --config-file resources/quickstart_config.pbtxt
 cd /workspaces/src/isaac_ros_object_detection/isaac_ros_detectnet/launch
+# with the following ros2 launch, the window opens, but there is no camera screen.
 ros2 launch isaac_ros_detectnet isaac_ros_detectnet_quickstart.launch.py
+
+# to check the installation, run ros2 doctor. Seems okay.
+ros2 doctor
+
+# to list interfaces, run ros2 interface list. Also, run ros2 interface show sensor_msgs/msg/CameraInfo. So far, this the last step of findings.
+ros2 interface list
 ```
 
 ## Vulkansdk
