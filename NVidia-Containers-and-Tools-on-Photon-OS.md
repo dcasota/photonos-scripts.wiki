@@ -41,9 +41,25 @@ sudo pip3 install nvidia-tao
 
 export TERM=linux
 sudo tdnf install -y git git-lfs
-sudo usermod -aGdocker localuser
+
+# add local user to docker
 newgrp docker
-sudo git clone https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_common
+
+echo LOCALUSER="dcaso"
+sudo usermod -aG docker $LOCALUSER
+
+# need to log out and log back in for it to take effect.
+exit
+```
+
+Log back in.
+```
+wsl -d $distroname -u $ROOTLESS_USER -e /bin/bash
+```
+
+Run Isaac ROS script.
+```
+cd $HOME
 cd isaac_ros_common/
 ./scripts/run_dev.sh
 ```
@@ -71,52 +87,10 @@ sudo ./vulkansdk
 cd ..
 ```
 
-## X Virtual Frame Buffer
-
-To make run GPU supported in docker container for 3D rendering, the nvidia container runtime https://developer.nvidia.com/blog/gpu-containers-runtime is a prerequisite. In addition, a virtual display must be passed into the container, e.g. `docker run -v /tmp/.X11-unix:/tmp/.X11-unix -e DISPLAY=:1`. For this, X Virtual frame buffer makes applications run on the X server outside of the container and utilize the GPU device on the host machine.
-
-Useful weblinks:
-- https://medium.com/@benjamin.botto/opengl-and-cuda-applications-in-docker-af0eece000f1
-- https://medium.com/@renaldaszioma/how-to-run-unity-rendering-on-amazon-cloud-or-without-monitor-699eed0ce963
-- https://stackoverflow.com/questions/69671382/how-to-run-chrome-in-xvfb-with-gpu-nvidia-supported
-- https://boygiandi.medium.com/ch%E1%BA%A1y-chrome-v%E1%BB%9Bi-gpu-tr%C3%AAn-instance-ec2-aws-69369d73235a
-
-Afaik, Photon OS does not include a xvfb package. The following recipe installs packages from Fedora repository.
-```
-# https://koji.fedoraproject.org/koji/buildinfo?buildID=
-sudo tdnf install -y pixman libxkbcommon libxkbcommon-x11 libxt audit libunwind libxfont2 libglvnd-glx rpm-build
-
-sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/libxkbfile/1.1.2/1.eln133/x86_64/libxkbfile-1.1.2-1.eln133.x86_64.rpm
-sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/xkbcomp/1.4.6/7.eln133/x86_64/xkbcomp-1.4.6-7.eln133.x86_64.rpm
-sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/xkeyboard-config/2.40/2.eln133/noarch/xkeyboard-config-2.40-2.eln133.noarch.rpm
-
-sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/libXmu/1.1.4/1.fc38/x86_64/libXmu-1.1.4-1.fc38.x86_64.rpm
-sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/xorg-x11-xauth/1.1.1/2.fc36/x86_64/xorg-x11-xauth-1.1.1-2.fc36.x86_64.rpm
-sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/mesa/22.1.7/1.fc36/x86_64/mesa-libglapi-22.1.7-1.fc36.x86_64.rpm
-sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/xorg-x11-server/1.20.14/28.fc38/x86_64/xorg-x11-server-common-1.20.14-28.fc38.x86_64.rpm
-sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/xorg-x11-server/1.20.14/26.fc38/x86_64/xorg-x11-server-Xvfb-1.20.14-26.fc38.x86_64.rpm
-
-/bin/Xvfb --help
-```
-
-
 ## Triton Inference server
 See https://github.com/triton-inference-server/server.
 
-Accordingly to https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/customization_guide/build.html#building-without-docker, you can make build triton without docker container.
-```
-sudo tdnf install -y python3-pip
-sudo pip3 install requests
-sudo pip3 install psutil
-# todo /usr/local/lib/docker/cli-plugins/docker-buildx
-git clone https://github.com/triton-inference-server/server
-cd server
-sudo ./build.py -v --enable-all
-
-# TODO / UNFINISHED
-# ./build.py stops with nvcc error : 'cicc' died due to signal 9 (Kill signal)
-# https://github.com/microsoft/onnxruntime/issues/18579
-```
+### with docker container
 
 This sample is with docker container.
 ```
@@ -141,6 +115,26 @@ Image '/workspace/images/mug.jpg':
 ```
 
 
+# various UNFINISHED
+
+## Triton Inference Server without docker container
+
+Accordingly to https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/customization_guide/build.html#building-without-docker, you can make build triton without docker container.
+
+```
+sudo tdnf install -y python3-pip
+sudo pip3 install requests
+sudo pip3 install psutil
+# todo /usr/local/lib/docker/cli-plugins/docker-buildx
+git clone https://github.com/triton-inference-server/server
+cd server
+sudo ./build.py -v --enable-all
+
+# TODO / UNFINISHED
+# ./build.py stops with nvcc error : 'cicc' died due to signal 9 (Kill signal)
+# https://github.com/microsoft/onnxruntime/issues/18579
+```
+
 
 ## deepstream-yolo3-gige application
 See https://github.com/NVIDIA-AI-IOT/deepstream-yolo3-gige-apps
@@ -157,4 +151,32 @@ sudo ninja
 sudo ninja install
 
 # TODO / UNFINISHED
+```
+
+## X Virtual Frame Buffer
+A virtual display must be passed into the container, e.g. `docker run -v /tmp/.X11-unix:/tmp/.X11-unix -e DISPLAY=:1`.
+To make run GPU supported in docker container for 3D rendering, the nvidia container runtime https://developer.nvidia.com/blog/gpu-containers-runtime is a prerequisite. X Virtual frame buffer makes applications run on the X server outside of the container and utilize the GPU device on the host machine.
+
+Useful weblinks:
+- https://medium.com/@benjamin.botto/opengl-and-cuda-applications-in-docker-af0eece000f1
+- https://medium.com/@renaldaszioma/how-to-run-unity-rendering-on-amazon-cloud-or-without-monitor-699eed0ce963
+- https://stackoverflow.com/questions/69671382/how-to-run-chrome-in-xvfb-with-gpu-nvidia-supported
+- https://boygiandi.medium.com/ch%E1%BA%A1y-chrome-v%E1%BB%9Bi-gpu-tr%C3%AAn-instance-ec2-aws-69369d73235a
+
+Afaik, Photon OS does not include a xvfb package. The following is an attempt to make run xvfb without a full X server. It installs packages from Fedora repository. NO VALUE. DO NOT USE.
+```
+# https://koji.fedoraproject.org/koji/buildinfo?buildID=
+sudo tdnf install -y pixman libxkbcommon libxkbcommon-x11 libxt audit libunwind libxfont2 libglvnd-glx rpm-build
+
+sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/libxkbfile/1.1.2/1.eln133/x86_64/libxkbfile-1.1.2-1.eln133.x86_64.rpm
+sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/xkbcomp/1.4.6/7.eln133/x86_64/xkbcomp-1.4.6-7.eln133.x86_64.rpm
+sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/xkeyboard-config/2.40/2.eln133/noarch/xkeyboard-config-2.40-2.eln133.noarch.rpm
+
+sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/libXmu/1.1.4/1.fc38/x86_64/libXmu-1.1.4-1.fc38.x86_64.rpm
+sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/xorg-x11-xauth/1.1.1/2.fc36/x86_64/xorg-x11-xauth-1.1.1-2.fc36.x86_64.rpm
+sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/mesa/22.1.7/1.fc36/x86_64/mesa-libglapi-22.1.7-1.fc36.x86_64.rpm
+sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/xorg-x11-server/1.20.14/28.fc38/x86_64/xorg-x11-server-common-1.20.14-28.fc38.x86_64.rpm
+sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/xorg-x11-server/1.20.14/26.fc38/x86_64/xorg-x11-server-Xvfb-1.20.14-26.fc38.x86_64.rpm
+
+/bin/Xvfb --help
 ```
