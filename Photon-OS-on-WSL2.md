@@ -1,6 +1,6 @@
 To make run various Nvidia tutorials directly on a user laptop, the idea came up to use Photon OS on WSL2. The initiative has been specified at https://github.com/vmware/photon/issues/1532.
 
-The following recipe to accomplish the installation and configuration has been tested on:
+The following recipe to accomplish the installation and configuration has been tested on
 - Lenovo Yoga Pro i9 with Nvidia RTX4070
 - Windows 11 Version 10.0.22631.3235
 - Powershell 5.1.22621.2506
