@@ -61,6 +61,7 @@ Run Isaac ROS script.
 ```
 cd $HOME
 cd isaac_ros_common/
+sudo sed -i "s/--runtime=nvidia/--gpus=\"device=0\"/g" ./scripts/run_dev.sh
 ./scripts/run_dev.sh
 ```
 
