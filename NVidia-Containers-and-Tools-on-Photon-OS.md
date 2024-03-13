@@ -65,6 +65,24 @@ sudo sed -i "s/--runtime=nvidia/--gpus=\"device=0\"/g" ./scripts/run_dev.sh
 ./scripts/run_dev.sh
 ```
 
+Configure. DOES NOT WORK YET
+```
+# see https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_object_detection/isaac_ros_detectnet/index.html
+cd /workspaces
+sudo mkdir src
+cd src
+sudo git clone https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_common.git
+sudo git clone https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_object_detection.git
+cd isaac_ros_object_detection/isaac_ros_detectnet/
+sudo git lfs pull -X "" -I "resources/rosbags"
+sudo apt-get install -y ros-humble-isaac-ros-detectnet ros-humble-isaac-ros-triton ros-humble-isaac-ros-dnn-image-encoder
+
+cd /workspaces/src/isaac_ros_object_detection/isaac_ros_detectnet
+./scripts/setup_model.sh --height 632 --width 1200 --config-file resources/quickstart_config.pbtxt
+cd /workspaces/src/isaac_ros_object_detection/isaac_ros_detectnet/launch
+ros2 launch isaac_ros_detectnet isaac_ros_detectnet_quickstart.launch.py
+```
+
 ## Vulkansdk
 See Nvidia VulkanSDK https://developer.nvidia.com/vulkan.
 
