@@ -5,12 +5,12 @@ The following recipe to accomplish the installation and configuration has been t
 - Windows 11 Version 10.0.22631.3235
 - Powershell 5.1.22621.2506
 - WSL-Version: 2.1.5.0
--    Kernelversion: 5.15.146.1-2
--    WSLg-Version: 1.0.60
--    MSRDC-Version: 1.2.5105
--    Direct3D-Version: 1.611.1-81528511
--    DXCore-Version: 10.0.25131.1002-220531-1700.rs-onecore-base2-hyp
--    Windows-Version: 10.0.22631.3235
+   - Kernelversion: 5.15.146.1-2
+   - WSLg-Version: 1.0.60
+   - MSRDC-Version: 1.2.5105
+   - Direct3D-Version: 1.611.1-81528511
+   - DXCore-Version: 10.0.25131.1002-220531-1700.rs-onecore-base2-hyp
+   - Windows-Version: 10.0.22631.3235
 - VMware Photon OS 5.0, PHOTON_BUILD_NUMBER=dde71ec57
 
 # Setup
