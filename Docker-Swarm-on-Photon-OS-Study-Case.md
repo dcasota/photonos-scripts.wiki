@@ -56,7 +56,7 @@ systemctl start docker
 docker swarm init
 ```
 
-### Study Case Swarmpit
+## Study Case Swarmpit
 
 Installing Swarmpit as specified with `docker run -it --rm --name swarmpit-installer --volume /var/run/docker.sock:/var/run/docker.sock swarmpit/install:1.9` does not work out-of-the-box on Photon OS. It fails with out-of-memory messages.
 Using the manual installation with `git clone https://github.com/swarmpit/swarmpit -b master`, `docker stack deploy -c swarmpit/docker-compose.yml swarmpit` and `journalctl -f` exposes the following:
@@ -158,5 +158,25 @@ In comparison to the original, there a a few more changes:
 Even with the Java modification, the start of the influxdb container produces a crash. Without the deploy resources limits and reservations, and applying 8 GB ram, influxdb starts successfully.
 
 Using the manual installation, `docker stack deploy -c swarmpit/docker-compose.yml swarmpit` does not work, because of the agent deploy mode global. It fails with `failed to update service swarmpit_agent: Error response from daemon: rpc error: code = Unimplemented desc = service mode change is not allowed`.
+
+
+## Useful commands
+
+```
+docker swarm init
+docker node ls
+docker swarm leave --force
+
+docker stack deploy -c swarmpit/docker-compose.yml swarmpit
+docker start ls
+docker stack rm swarmpit
+
+docker service ls
+docker service logs swarmpit_app
+docker service logs swarmpit_influxdb
+docker service logs swarmpit_db
+docker service logs swarmpit_agent
+```
+
 
 
