@@ -157,7 +157,9 @@ In comparison to the original, there a a few more changes:
 
 Even with the Java modification, the start of the influxdb container produces a crash. Without the deploy resources limits and reservations, and applying 8 GB ram, influxdb starts successfully.
 
-Using the manual installation, `docker stack deploy -c swarmpit/docker-compose.yml swarmpit` does not work, because of the agent deploy mode global. It fails with `failed to update service swarmpit_agent: Error response from daemon: rpc error: code = Unimplemented desc = service mode change is not allowed`.
+To verify: Using the manual installation with original docker-compose.yml and version 3.9, `docker stack deploy -c swarmpit/docker-compose.yml swarmpit` does not work, because of the agent deploy mode global. It fails with `failed to update service swarmpit_agent: Error response from daemon: rpc error: code = Unimplemented desc = service mode change is not allowed`.
+
+Check with `journalctl -f` if there are any other issues. For instance, avoid bridged binding to VMware By Broadcom Workstation for docker swarm using Wifi adapter or usb-2-ethernet-adapter. I haven't found out why those docker swarm setups with dhc/ntp/dns in cascade with Microsoft networking + VMware Workstation + vhw + Photon OS build + Docker networking are not stable enough.
 
 
 ## Useful commands
