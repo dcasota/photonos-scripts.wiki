@@ -149,3 +149,14 @@ EOFdockercompose
 
 docker stack deploy -c swarmpit/docker-compose.yml swarmpit
 ```
+
+In comparison to the original, there a a few more changes:
+   - version 3.9
+   - no deploy resources limits and reservations
+   - no agent deploy mode global
+
+Even with the Java modification, the start of the influxdb container produces a crash. Without the deploy resources limits and reservations, and applying 8 GB ram, influxdb starts successfully.
+
+Using the manual installation, `docker stack deploy -c swarmpit/docker-compose.yml swarmpit` does not work, because of the agent deploy mode global. It fails with `failed to update service swarmpit_agent: Error response from daemon: rpc error: code = Unimplemented desc = service mode change is not allowed`.
+
+
