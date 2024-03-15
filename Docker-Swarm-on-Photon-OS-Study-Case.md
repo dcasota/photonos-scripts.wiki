@@ -30,9 +30,9 @@ UseDNS=false
 UseRoutes=true
 EOF99dhcp
 
+# see https://github.com/vmware/photon/issues/1321#issuecomment-1112158237
 cp /usr/lib/systemd/network/99-default.link /etc/systemd/network/99-default.link
 echo "TransmitChecksumOffload=false" >> /etc/systemd/network/99-default.link
-
 
 iptables -A INPUT -p tcp --dport 2377 -j ACCEPT
 iptables -A INPUT -p tcp --dport 7946 -j ACCEPT
