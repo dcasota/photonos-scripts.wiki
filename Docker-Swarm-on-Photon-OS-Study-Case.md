@@ -109,16 +109,13 @@ Mar 15 13:25:28 photon-machine audit[2298]: ANOM_ABEND auid=4294967295 uid=0 gid
 
 The service description `docker-compose.yml` contains e.g. influxdb. `docker run -it --rm --name influxdb influxdb:1.7 /bin/bash` shows that there is no java component included. This has to be provided by the underlying os. There are little difficulties e.g. openjdk8-jre isn't available on Photon OS 5.0, and the path required is different than e.g. in Ubuntu.
 
-Components needed for Java.
-```
-tdnf install -y openjdk11-jre glibc
-```
-
-In the service description `docker-compose.yml` we will include `/usr/lib/jvm/OpenJDK-1.11.0:/usr/lib/jvm/java-8-openjdk-amd64/jre` to make Java available to influxdb.
+Components needed for Java:
+- E.g. openjdk11-jre and glibc
+- In the service description `docker-compose.yml` we will include `/usr/lib/jvm/OpenJDK-1.11.0:/usr/lib/jvm/java-8-openjdk-amd64/jre` to make Java available to influxdb.
 
 First, let's install Swarmpit.
 ```
-tdnf install -y git 
+tdnf install -y git openjdk11-jre glibc
 git clone https://github.com/swarmpit/swarmpit -b master
 ```
 
