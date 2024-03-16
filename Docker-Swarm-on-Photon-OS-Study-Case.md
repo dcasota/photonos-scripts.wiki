@@ -1,6 +1,8 @@
-DRAFT
+Recently, I came across an issue on the Photon OS GitHub repository, [here](https://github.com/vmware/photon/issues/1545). The issue is intriguing because it involves Docker Swarm, yet the stack experiences crashes.
+I resolved to analyze the problem. In this blog post, I provide a brief description of the x86_64 lab setup using Microsoft Windows 11 and VMware by Broadcom Workstation 17.5. The focus is on running a Docker Swarm, with particular attention to potential issues related to the 'swarmpit' application.
 
-## x86_64 lab setup with Microsoft Windows + VMware By Broadcom Workstation
+
+# x86_64 lab setup with Microsoft Windows + VMware By Broadcom Workstation
 
 Microsoft Windows 11, VMware By Broadcom Workstation 17.5.1
 
@@ -10,7 +12,7 @@ Optional: `tdnf update -y`. Update to 6.1.79.
 
 ### DHCP
 
-First, have a look that the DHCP lease time is not too short.
+**Important: First, have a look that the DHCP lease time is not too short.**
 
 Optimize the dhcp configuration, e.g.
 ```
@@ -89,60 +91,61 @@ Check the output of journalctl. Investigate in issues.
 
 The following use case assumes a fully functional dhcp/ntp/dns/docker-swarm setup.
 
-## Study Case Swarmpit
+# Study Case Swarmpit
 
 In this study case, a tool named swarmpit is used. It is available on https://swarmpit.io.  
 
-### initial issue
-   Running Swarmpit as specified with `docker run -it --rm --name swarmpit-installer --volume /var/run/docker.sock:/var/run/docker.sock 
-   swarmpit/install:1.9` does not work out-of-the-box on Photon OS. It fails with out-of-memory messages.
+   - Initial Issue  
+     Running Swarmpit as specified with
+     `docker run -it --rm --name swarmpit-installer --volume /var/run/docker.sock:/var/run/docker.sock swarmpit/install:1.9`
+     does not work out-of-the-box on Photon OS. It fails with out-of-memory messages.
+     
+     Using the manual installation with `git clone https://github.com/swarmpit/swarmpit -b master`,
+     `docker stack deploy -c swarmpit/docker-compose.yml swarmpit` and `journalctl -f` exposes the following:
+     
+     ```
+     Mar 15 13:25:28 photon-machine kernel: __vm_enough_memory: pid: 2346, comm: java, no enough memory for the allocation
+     Mar 15 13:25:28 photon-machine kernel: __vm_enough_memory: pid: 2346, comm: java, no enough memory for the allocation
+     Mar 15 13:25:28 photon-machine kernel: __vm_enough_memory: pid: 2346, comm: java, no enough memory for the allocation
+     Mar 15 13:25:28 photon-machine kernel: __vm_enough_memory: pid: 2346, comm: java, no enough memory for the allocation
+     Mar 15 13:25:28 photon-machine audit[2298]: ANOM_ABEND auid=4294967295 uid=0 gid=0 ses=4294967295 subj=unconfined pid=2298 comm="java" 
+     exe="/usr/lib/jvm/java-8-openjdk-amd64/jre/bin/java" sig=11 res=1
+     ```
 
-   Using the manual installation with `git clone https://github.com/swarmpit/swarmpit -b master`, `docker stack deploy -c swarmpit/docker-compose.yml 
-   swarmpit` and `journalctl -f` exposes the following:
-   
-   ```
-   Mar 15 13:25:28 photon-machine kernel: __vm_enough_memory: pid: 2346, comm: java, no enough memory for the allocation
-   Mar 15 13:25:28 photon-machine kernel: __vm_enough_memory: pid: 2346, comm: java, no enough memory for the allocation
-   Mar 15 13:25:28 photon-machine kernel: __vm_enough_memory: pid: 2346, comm: java, no enough memory for the allocation
-   Mar 15 13:25:28 photon-machine kernel: __vm_enough_memory: pid: 2346, comm: java, no enough memory for the allocation
-   Mar 15 13:25:28 photon-machine audit[2298]: ANOM_ABEND auid=4294967295 uid=0 gid=0 ses=4294967295 subj=unconfined pid=2298 comm="java" 
-   exe="/usr/lib/jvm/java-8-openjdk-amd64/jre/bin/java" sig=11 res=1
-   ```
-
-There are many issue constellations:
-1. basic networking dhcp/ntp/dns
-2. docker swarm overlay network
-3. inter-service connectivity inside docker swarm service network
-4. docker compose service version
-5. cascade sequence of starting service subcomponents
-6. relaxed no file handling
-7. subcomponents release couchdb, influxdb, swarmpit app and swarmpit agent
-
-All these 7 issue constellations and how to prevent are discussed later.
+     There are many issue constellations:
+     1. basic networking dhcp/ntp/dns
+     2. docker swarm overlay network
+     3. inter-service connectivity inside docker swarm service network
+     4. docker compose service version
+     5. cascade sequence of starting service subcomponents
+     6. relaxed no file handling
+     7. subcomponents release couchdb, influxdb, swarmpit app and swarmpit agent
+     
+     All these 7 issue constellations and how to prevent are discussed later.
 
 First, let's provision carefully a modified swarmpit service  on Photon OS.
 
-### Setup
+## Setup
 
 Create the docker swarm network and specify it e.g. "swarmpit".
 ```
 docker network create --scope=swarm --attachable=true --driver=overlay swarmpit
 ```
-
 Check inter-service connectivity. (todo: check to add for inter-service connectivity).
 
-   To use the docker-compose.yml from below, change the content for each service element with:
-   ```
-       networks:
-         - public
-   ```
-   and replace the service element networks at the bottom with this content.
-   ```
-   networks:
-     public:
-       name: swarmpit_net
-       external: true
-   ```
+   - Optional: To use the docker-compose.yml from below, change the content for each service element with:  
+     ```
+     networks: 
+       - public
+     ``` 
+     
+     and replace the service element networks at the bottom with this content.  
+     ```
+     networks:
+       public:
+         name: swarmpit_net
+         external: true
+     ```
 
 
 Clone the swarmpit github repository.
@@ -272,41 +275,45 @@ swarmpit_app.1.t0ede7zjexpv@photon-machine    | Mar 16, 2024 8:21:41 PM swarmpit
 swarmpit_app.1.t0ede7zjexpv@photon-machine    | INFO: Docker SOCK: /var/run/docker.sock
 ```
 
+In web browser, enter to the docker swarm ip address and port 888.
 
-### Possible culprits and how to avoid them
+<img src="https://github.com/dcasota/photonos-scripts/assets/14890243/168d090c-ffab-42e1-8dae-dc25b65a9316" alt="image" width="200">  
 
-** 1. basic networking dhcp/ntp/dns**
-Check with `journalctl -f` if there are any dhcp/ntp/dns issues during a running docker swarm stack. For instance, with DHCP avoid bridged binding to VMware By Broadcom Workstation for docker swarm using
-- Wifi adapter
-- usb-2-ethernet-adapter
-I haven't found out why those docker swarm setups with dhc/ntp/dns in cascade with Microsoft Windows 11 networking + VMware Workstation 17.5.1 networking + vhw21 + Photon OS 5.0 networking on Linux kernel 6.1.79 + Docker networking are not stable enough.
 
-** 2. docker swarm overlay network**
+## Possible culprits and how to avoid them
+
+### 1. basic networking dhcp/ntp/dns  
+   Check with `journalctl -f` if there are any dhcp/ntp/dns issues during a running docker swarm stack. For instance, with DHCP avoid bridged binding to VMware By Broadcom Workstation for docker swarm using
+   - Wifi adapter
+   - usb-2-ethernet-adapter
+   I haven't found out why those docker swarm setups with dhc/ntp/dns in cascade with Microsoft Windows 11 networking + VMware Workstation 17.5.1 networking + vhw21 + Photon OS 5.0 networking on Linux kernel 6.1.79 + Docker networking are not stable enough.
+
+### 2. docker swarm overlay network  
 Photon OS supports docker overlay network. But depending on Photon OS release&build and docker version, double check the ports for overlay network, Also, see https://github.com/vmware/photon/issues/1321.
 
-** 3. inter-service connectivity inside docker swarm service network**
+### 3. inter-service connectivity inside docker swarm service network  
 
 (to be added)
 
-** 4. docker compose service version **
+### 4. docker compose service version  
 To avoid a few limitation service version limitations, use version 3.9.
 Be care ful: Using the manual installation with original docker-compose.yml and version 3.9, `docker stack deploy -c swarmpit/docker-compose.yml swarmpit` does not work, because of the agent deploy mode global. It fails with `failed to update service swarmpit_agent: Error response from daemon: rpc error: code = Unimplemented desc = service mode change is not allowed`. With service version 3.9 and applying depends_on dependencies, agent deploy mode global can be safely deleted.
 Avoid 'API_VERSION
 
-** 5. cascade sequence of starting service subcomponents**
+### 5. cascade sequence of starting service subcomponents  
 
 The cascade sequence is:
 
-couchdb  --\
-            | -- app -- agent
-influxdb --/
+__ couchdb  --\  
+__             | -- app -- agent  
+__ influxdb --/  
 
 This cascade sequence can be specified with the 'depends_on' element.
 
-6. relaxed no file handling
+### 6. relaxed no file handling  
 Even with the cascade sequence, there can be situations of no attached files in app and couchdb. Therefore, add 'ulimits:nofile' expressions.
 
-7. subcomponents release couchdb, influxdb, swarmpit app and swarmpit agent
+### 7. subcomponents release couchdb, influxdb, swarmpit app and swarmpit agent  
 
 First, start without any cpu and ram limitations and reservations. The application initial scale runs fine with 4gb ram.
 Cpu and ram limitations and reservations help to avoid security issues by specifying only the needed amount of resources. It also can be used to detect memory leaks. With new releases the setup has to be verified very carefully. Also, see Also, see on the forum e.g. https://github.com/swarmpit/swarmpit/issues/643. 
@@ -325,7 +332,7 @@ swarmpit_app.1.ys5btih8201i@photon-machine    | java: /lib/x86_64-linux-gnu/libc
 
 
 
-## Useful commands
+# Useful commands
 
 ```
 docker swarm init
@@ -348,6 +355,6 @@ docker volume prune --all --force
 
 
 
-## Weblinks
+# Weblinks
 - https://github.com/vmware/photon/issues/1321
 - https://gist.github.com/alexellis/8e15f2ea1af7281268ec7274686985ba
