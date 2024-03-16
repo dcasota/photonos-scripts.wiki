@@ -57,7 +57,7 @@ iptables -A INPUT -p icmp -j ACCEPT
 
 iptables-save > /etc/systemd/scripts/ip4save
 
-tdnf install -y docker
+tdnf install -y docker apparmor-parser
 systemctl enable docker
 
 systemctl start docker
@@ -69,10 +69,21 @@ Check the docker setup.
 cd $HOME
 tdnf install -y curl
 curl https://raw.githubusercontent.com/docker/docker/master/contrib/check-config.sh > check-config.sh
+chmod a+x ./check-config.sh
 ./check-config.sh
 ```
 
-ZFS is missing but that's okay.
+All entries should be enabled, and the following entries are declared as missing.
+```
+- CONFIG_MEMCG_SWAP: missing
+    (cgroup swap accounting is currently enabled)
+[...]
+  - "zfs":
+    - /dev/zfs: missing
+    - zfs command: missing
+    - zpool command: missing
+```
+ZFS is missing and acceptable so far.
 
 Add nodes to the docker swarm.
 
