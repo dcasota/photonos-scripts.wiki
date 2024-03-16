@@ -6,9 +6,9 @@ Microsoft Windows 11, VMware By Broadcom Workstation 17.5.1
 
 Import photon-hw15-5.0-dde71ec57.x86_64.ova. Remove floppy, remove CD/DVD. Configure bridged network. Altered vhw upgrade with compatibility 17.5.x.
 
-For the use case swarmpit, use 4gb ram.
+For the use case swarmpit, use **4gb ram**.
 
-Login, change password, configure ssh, login via ssh.
+Login, change password.
 
 Optional: `tdnf update -y`. Update to 6.1.79.
 
@@ -26,17 +26,11 @@ Name=eth0
 DHCP=yes
 IPv6AcceptRA=no
 
-[DHCPv4]
-SendRelease=yes
-KeepConfiguration=no
-
-[Route]
-GatewayOnLink=true
-
 [DHCP]
 UseDNS=true
 UseRoutes=true
 EOF99dhcp
+chmod 644 /etc/systemd/network/99-dhcp-en.network
 
 # see https://github.com/vmware/photon/issues/1321#issuecomment-1112158237
 # cp /usr/lib/systemd/network/99-default.link /etc/systemd/network/99-default.link
@@ -101,7 +95,7 @@ The following use case assumes a fully functional dhcp/ntp/dns/docker-swarm setu
 
 In this study case, a tool named swarmpit is used. It is available on https://swarmpit.io.  
 
-### Issue description
+### initial issue
 Running Swarmpit as specified with `docker run -it --rm --name swarmpit-installer --volume /var/run/docker.sock:/var/run/docker.sock swarmpit/install:1.9` does not work out-of-the-box on Photon OS. It fails with out-of-memory messages.
 
 Using the manual installation with `git clone https://github.com/swarmpit/swarmpit -b master`, `docker stack deploy -c swarmpit/docker-compose.yml swarmpit` and `journalctl -f` exposes the following:
@@ -114,7 +108,109 @@ Mar 15 13:25:28 photon-machine kernel: __vm_enough_memory: pid: 2346, comm: java
 Mar 15 13:25:28 photon-machine audit[2298]: ANOM_ABEND auid=4294967295 uid=0 gid=0 ses=4294967295 subj=unconfined pid=2298 comm="java" exe="/usr/lib/jvm/java-8-openjdk-amd64/jre/bin/java" sig=11 res=1
 ```
 
-### docker swarm swarmpit network
+### Setup
+
+Create the docker swarm network.
+```
+docker swarm init
+docker network create --scope=swarm --attachable=true --driver=overlay swarmpit
+```
+
+Clone the swarmpit github repository.
+```
+cd $HOME
+tdnf install -y git
+git clone https://github.com/swarmpit/swarmpit -b master
+```
+
+Insert:
+```
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+```
+
+
+```
+cat > swarmpit/docker-compose.yml << "EOFdockercompose"
+version: '3.9'
+
+services:
+  app:
+    image: swarmpit/swarmpit:master
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    depends_on:
+      - db
+      - influxdb
+    environment:
+      - SWARMPIT_DB=http://db:5984
+      - SWARMPIT_INFLUXDB=http://influxdb:8086
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - 888:8080
+    networks:
+      - public
+    deploy:
+       placement:
+        constraints:
+          - node.role == manager
+
+  db:
+    image: couchdb:2.3.0
+    volumes:
+      - db-data:/opt/couchdb/data
+    networks:
+      - public
+
+  influxdb:
+    image: influxdb:1.7
+    volumes:
+      - influx-data:/var/lib/influxdb
+    networks:
+      - public
+
+  agent:
+    image: swarmpit/agent:latest
+    depends_on:
+      - app
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - public
+    deploy:
+      labels:
+        swarmpit.agent: 'true'
+
+networks:
+  public:
+    name: swarmpit
+    external: true
+    attachable: true
+
+volumes:
+  db-data:
+    driver: local
+  influx-data:
+    driver: local
+EOFdockercompose
+
+
+docker stack deploy -c swarmpit/docker-compose.yml swarmpit
+```
+
+
+
+
+
+
+
+
+
 
 
 
@@ -130,7 +226,7 @@ tdnf install -y git openjdk11-jre glibc
 mkdir -p /lib/x86_64-linux-gnu/
 ln -s /usr/lib/libc.so.6 /lib/x86_64-linux-gnu
 
-git clone https://github.com/swarmpit/swarmpit -b 1.9
+git clone https://github.com/swarmpit/swarmpit -b master
 ```
 
 The actual service description `docker-compose.yml` crashes. As first step, remove any deploy resources limits and reservations and add the java-related volumes. Run `docker stack deploy -c swarmpit/docker-compose.yml swarmpit`.
@@ -246,6 +342,10 @@ docker service logs swarmpit_app
 docker service logs swarmpit_influxdb
 docker service logs swarmpit_db
 docker service logs swarmpit_agent
+
+docker image prune --all --force
+docker volume prune --all --force
+
 ```
 
 
