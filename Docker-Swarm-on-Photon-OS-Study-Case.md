@@ -113,10 +113,10 @@ Components needed for Java:
 - E.g. openjdk11-jre and glibc
 - In the service description `docker-compose.yml` we will include `/usr/lib/jvm/OpenJDK-1.11.0:/usr/lib/jvm/java-8-openjdk-amd64/jre` to make Java available to influxdb.
 
-First, let's install Swarmpit.
+First, let's install Swarmpit 1.9.
 ```
 tdnf install -y git openjdk11-jre glibc
-git clone https://github.com/swarmpit/swarmpit -b master
+git clone https://github.com/swarmpit/swarmpit -b 1.9
 ```
 
 Modify the service description `docker-compose.yml`.
