@@ -1,4 +1,4 @@
-Recently, I came across an issue on the Photon OS GitHub repository, [here](https://github.com/vmware/photon/issues/1545). The issue is intriguing because it involves Docker Swarm, yet the stack experiences crashes.
+Recently, I came across an issue on the Photon OS GitHub repository, see [here](https://github.com/vmware/photon/issues/1545). The issue is intriguing because it involves Docker Swarm, yet the stack experiences crashes.
 I resolved to analyze the problem. In this blog post, I provide a brief description of the x86_64 lab setup using Microsoft Windows 11 and VMware by Broadcom Workstation 17.5. The focus is on running a Docker Swarm, with particular attention to potential issues related to the 'swarmpit' application.
 
 
