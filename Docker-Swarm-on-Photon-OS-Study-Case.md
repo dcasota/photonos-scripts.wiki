@@ -6,6 +6,8 @@ Microsoft Windows 11, VMware By Broadcom Workstation 17.5.1
 
 Import photon-hw15-5.0-dde71ec57.x86_64.ova. Remove floppy, remove CD/DVD. Configure bridged network. Altered vhw upgrade with compatibility 17.5.x.
 
+For the use case swarmpit, use 4gb ram.
+
 Login, change password, configure ssh, login via ssh.
 
 Optional: `tdnf update -y`. Update to 6.1.79.
@@ -28,7 +30,7 @@ KeepConfiguration=no
 GatewayOnLink=true
 
 [DHCP]
-UseDNS=false
+UseDNS=true
 UseRoutes=true
 EOF99dhcp
 
@@ -116,14 +118,36 @@ Components needed for Java:
 First, let's install Swarmpit 1.9.
 ```
 tdnf install -y git openjdk11-jre glibc
+mkdir -p /lib/x86_64-linux-gnu/
+ln -s /usr/lib/libc.so.6 /lib/x86_64-linux-gnu
+
 git clone https://github.com/swarmpit/swarmpit -b 1.9
 ```
 
-Modify the service description `docker-compose.yml`.
+The actual service description `docker-compose.yml` crashes. As first step, remove any deploy resources limits and reservations and add the java-related volumes. Run `docker stack deploy -c swarmpit/docker-compose.yml swarmpit`.
+
+With 2gb ram only, even with the Java modification, the start of the influxdb container produces a crash. Without the deploy resources limits and reservations, and applying having applied 4 GB ram to the virtual machine, influxdb starts successfully.
+
+Have a look to the service components with `docker service ls`.  
+```
+ID             NAME                MODE         REPLICAS   IMAGE                   PORTS
+mjqe0s89eg7y   swarmpit_agent      global       1/1        swarmpit/agent:2.2
+rh1uvbxkzub9   swarmpit_app        replicated   0/1        swarmpit/swarmpit:1.9   *:888->8080/tcp
+kibwpw3d2zkf   swarmpit_db         replicated   1/1        couchdb:2.3.0
+vxjgc7bd7v6c   swarmpit_influxdb   replicated   1/1        influxdb:1.7
+```
+
+The swarmpit app does not start yet. Let's inspect the logs: `docker service logs swarmpit_app`.  
+```
+swarmpit_app.1.ys5btih8201i@photon-machine    | java: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.34' not found (required by java)
+swarmpit_app.1.ys5btih8201i@photon-machine    | java: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.33' not found (required by /usr/lib/jvm/java-8-openjdk-amd64/jre/bin/../lib/jli/libjli.so)
+```
+
+
 ```
 cp swarmpit/docker-compose.yml swarmpit/docker-compose.original
 cat > swarmpit/docker-compose.yml << "EOFdockercompose"
-version: '3.9'
+version: '3.3'
 
 services:
   app:
@@ -133,7 +157,9 @@ services:
       - SWARMPIT_INFLUXDB=http://influxdb:8086
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - /usr/lib/jvm/OpenJDK-1.11.0:/usr/lib/jvm/java-8-openjdk-amd64/jre
+      - /usr/lib:/lib/x86_64-linux-gnu:ro
+      - /usr/bin:/usr/bin:ro
+      - /usr/lib/jvm/OpenJDK-1.11.0:/usr/lib/jvm/java-8-openjdk-amd64/jre:ro
     ports:
       - 888:8080
     networks:
@@ -154,6 +180,7 @@ services:
     image: influxdb:2.7
     volumes:
       - influx-data:/var/lib/influxdb
+      - /usr/lib/libc.so.6:/lib/x86_64-linux-gnu/libc.so.6:ro
       - /usr/lib/jvm/OpenJDK-1.11.0:/usr/lib/jvm/java-8-openjdk-amd64/jre
     networks:
       - net
@@ -167,6 +194,7 @@ services:
     networks:
       - net
     deploy:
+      mode: global
       labels:
         swarmpit.agent: 'true'
 
@@ -185,19 +213,12 @@ EOFdockercompose
 docker stack deploy -c swarmpit/docker-compose.yml swarmpit
 ```
 
-In comparison to the original, there a a few more changes:
-   - version 3.9
-   - no deploy resources limits and reservations
-   - no agent deploy mode global
-
-Even with the Java modification, the start of the influxdb container produces a crash. Without the deploy resources limits and reservations, and applying 8 GB ram, influxdb starts successfully.
-
-To verify: Using the manual installation with original docker-compose.yml and version 3.9, `docker stack deploy -c swarmpit/docker-compose.yml swarmpit` does not work, because of the agent deploy mode global. It fails with `failed to update service swarmpit_agent: Error response from daemon: rpc error: code = Unimplemented desc = service mode change is not allowed`.
-
 Check with `journalctl -f` if there are any other issues. For instance, with DHCP avoid bridged binding to VMware By Broadcom Workstation for docker swarm using
 - Wifi adapter
 - usb-2-ethernet-adapter
 I haven't found out why those docker swarm setups with dhc/ntp/dns in cascade with Microsoft Windows 11 networking + VMware Workstation 17.5.1 networking + vhw21 + Photon OS 5.0 networking on Linux kernel 6.1.79 + Docker networking are not stable enough.
+
+Remarks for tests with version 3.9 instead of 3.3: Using the manual installation with original docker-compose.yml and version 3.9, `docker stack deploy -c swarmpit/docker-compose.yml swarmpit` does not work, because of the agent deploy mode global. It fails with `failed to update service swarmpit_agent: Error response from daemon: rpc error: code = Unimplemented desc = service mode change is not allowed`.
 
 
 ## Useful commands
@@ -220,3 +241,197 @@ docker service logs swarmpit_agent
 
 
 
+
+
+
+
+
+docker network create --driver overlay \
+  --attachable \
+  --opt com.docker.network.driver.mtu=9001 \
+  swarmpit_net
+
+cd $HOME
+SUBNET=`docker network inspect docker_gwbridge | grep ".0/16" | awk '{ print $2 }' | awk -F '"' '{ print $2}'`
+
+git clone https://github.com/swarmpit/swarmpit -b master
+cd swarmpit
+
+version: '3.9'
+
+services:
+  app:
+    image: swarmpit/swarmpit:latest
+    environment:
+      - SWARMPIT_DB=http://db:5984
+      - SWARMPIT_INFLUXDB=http://influxdb:8086
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - 888:8080
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+    networks:
+      - net
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 1024M
+        reservations:
+          cpus: '0.25'
+          memory: 512M
+      placement:
+        constraints:
+          - node.role == manager
+
+  db:
+    image: couchdb:2.3.0
+    volumes:
+      - db-data:/opt/couchdb/data
+    networks:
+      - net
+
+  influxdb:
+    image: influxdb:1.7
+    volumes:
+      - influx-data:/var/lib/influxdb
+    networks:
+      - net
+    deploy:
+      resources:
+        limits:
+          cpus: '0.60'
+          memory: 512M
+        reservations:
+          cpus: '0.30'
+          memory: 128M
+
+  agent:
+    image: swarmpit/agent:latest
+    environment:
+      - DOCKER_API_VERSION=1.35
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - net
+    deploy:
+      labels:
+        swarmpit.agent: 'true'
+      resources:
+        limits:
+          cpus: '0.10'
+          memory: 64M
+        reservations:
+          cpus: '0.05'
+          memory: 32M
+
+networks:
+  net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.18.0.0/16
+
+volumes:
+  db-data:
+    driver: local
+  influx-data:
+    driver: local
+------------------------------------------------
+
+
+version: '3.9'
+
+services:
+  app:
+    image: swarmpit/swarmpit:latest
+    environment:
+      - SWARMPIT_DB=http://db:5984
+      - SWARMPIT_INFLUXDB=http://influxdb:8086
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - 888:8080
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+    networks:
+      - public
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 1024M
+        reservations:
+          cpus: '0.25'
+          memory: 512M
+      placement:
+        constraints:
+          - node.role == manager
+
+  db:
+    image: couchdb:2.3.0
+    volumes:
+      - db-data:/opt/couchdb/data
+    networks:
+      - public
+    deploy:
+      resources:
+        limits:
+          cpus: '0.30'
+          memory: 256M
+        reservations:
+          cpus: '0.15'
+          memory: 128M
+
+  influxdb:
+    image: influxdb:1.8
+    volumes:
+      - influx-data:/var/lib/influxdb
+    networks:
+      - public
+    deploy:
+      resources:
+        limits:
+          cpus: '0.60'
+          memory: 512M
+        reservations:
+          cpus: '0.30'
+          memory: 128M
+
+  agent:
+    image: swarmpit/agent:latest
+    environment:
+      - DOCKER_API_VERSION=1.35
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - public
+    deploy:
+      mode: global
+      labels:
+        swarmpit.agent: 'true'
+      resources:
+        limits:
+          cpus: '0.10'
+          memory: 64M
+        reservations:
+          cpus: '0.05'
+          memory: 32M
+
+networks:
+  public:
+    name: swarmpit_net
+    external: true
+
+volumes:
+  db-data:
+    driver: local
+  influx-data:
+    driver: local
