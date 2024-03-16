@@ -8,7 +8,7 @@ Microsoft Windows 11, VMware By Broadcom Workstation 17.5.1
 
 Import photon-hw15-5.0-dde71ec57.x86_64.ova. Remove floppy, remove CD/DVD. Configure bridged network. For the use case swarmpit, use **4gb ram**. Altered vhw upgrade with compatibility 17.5.x. Login, change password.
 
-Optional: `tdnf update -y`. Update to 6.1.79.
+Optional: `tdnf update -y`. Update to latest.
 
 ### DHCP
 
