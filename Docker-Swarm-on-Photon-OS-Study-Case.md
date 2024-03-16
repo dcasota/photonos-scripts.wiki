@@ -1,14 +1,16 @@
 DRAFT
 
-## Labsetup with Microsoft Windows + VMware By Broadcom Workstation
+## x86_64 lab setup with Microsoft Windows + VMware By Broadcom Workstation
+
+Microsoft Windows 11, VMware By Broadcom Workstation 17.5.1
 
 Import photon-hw15-5.0-dde71ec57.x86_64.ova. Remove floppy, remove CD/DVD. Configure bridged network. Altered vhw upgrade with compatibility 17.5.x.
 
-Login, change pwd, configure ssh, login via sssh.
+Login, change password, configure ssh, login via ssh.
 
-The following setup assumes a fully functional dhcp/ntp/dns setup.
+Optional: `tdnf update -y`. Update to 6.1.79.
 
-
+Optimize dhcp configuration, e.g.
 ```
 cat > /etc/systemd/network/99-dhcp-en.network << "EOF99dhcp"
 [Match]
@@ -34,27 +36,49 @@ EOF99dhcp
 cp /usr/lib/systemd/network/99-default.link /etc/systemd/network/99-default.link
 echo "TransmitChecksumOffload=false" >> /etc/systemd/network/99-default.link
 
+systemctl stop systemd-networkd
+systemctl stop systemd-networkd.socket
+systemctl start systemd-networkd
+systemctl restart systemd-resolved
+```
+
+Install and configure docker. Initialize swarm.
+```
+# see https://github.com/vmware/photon/issues/1321
 iptables -A INPUT -p tcp --dport 2377 -j ACCEPT
 iptables -A INPUT -p tcp --dport 7946 -j ACCEPT
 iptables -A INPUT -p udp --dport 7946 -j ACCEPT
 iptables -A INPUT -p udp --dport 4789 -j ACCEPT
 iptables -A INPUT -p esp -j ACCEPT
 iptables -A OUTPUT -p esp -j ACCEPT
+
+# Allow icmp (ping)
 iptables -A INPUT -p icmp -j ACCEPT
+
 iptables-save > /etc/systemd/scripts/ip4save
 
-systemctl stop systemd-networkd
-systemctl stop systemd-networkd.socket
-systemctl start systemd-networkd
-```
-
-Install and configure docker.
-```
 tdnf install -y docker
 systemctl enable docker
+
 systemctl start docker
 docker swarm init
 ```
+
+Check the docker setup.
+```
+cd $HOME
+tdnf install -y curl
+curl https://raw.githubusercontent.com/docker/docker/master/contrib/check-config.sh > check-config.sh
+./check-config.sh
+```
+
+ZFS is missing but that's okay.
+
+Add nodes to the docker swarm.
+
+Check the output of journalctl. Investigate in issues.
+
+The following use case assumes a fully functional dhcp/ntp/dns/docker-swarm setup.
 
 ## Study Case Swarmpit
 
@@ -159,7 +183,10 @@ Even with the Java modification, the start of the influxdb container produces a 
 
 To verify: Using the manual installation with original docker-compose.yml and version 3.9, `docker stack deploy -c swarmpit/docker-compose.yml swarmpit` does not work, because of the agent deploy mode global. It fails with `failed to update service swarmpit_agent: Error response from daemon: rpc error: code = Unimplemented desc = service mode change is not allowed`.
 
-Check with `journalctl -f` if there are any other issues. For instance, avoid bridged binding to VMware By Broadcom Workstation for docker swarm using Wifi adapter or usb-2-ethernet-adapter. I haven't found out why those docker swarm setups with dhc/ntp/dns in cascade with Microsoft networking + VMware Workstation + vhw + Photon OS build + Docker networking are not stable enough.
+Check with `journalctl -f` if there are any other issues. For instance, with DHCP avoid bridged binding to VMware By Broadcom Workstation for docker swarm using
+- Wifi adapter
+- usb-2-ethernet-adapter
+I haven't found out why those docker swarm setups with dhc/ntp/dns in cascade with Microsoft Windows 11 networking + VMware Workstation 17.5.1 networking + vhw21 + Photon OS 5.0 networking on Linux kernel 6.1.79 + Docker networking are not stable enough.
 
 
 ## Useful commands
