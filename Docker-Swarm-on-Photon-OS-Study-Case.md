@@ -304,9 +304,9 @@ Avoid 'API_VERSION
 
 The cascade sequence is:
 
-__ couchdb  --\  
-__             | -- app -- agent  
-__ influxdb --/  
+-- couchdb  -- \  
+---------------- | -- app -- agent  
+-- influxdb --- /  
 
 This cascade sequence can be specified with the 'depends_on' element.
 
