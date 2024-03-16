@@ -4,11 +4,7 @@ DRAFT
 
 Microsoft Windows 11, VMware By Broadcom Workstation 17.5.1
 
-Import photon-hw15-5.0-dde71ec57.x86_64.ova. Remove floppy, remove CD/DVD. Configure bridged network. Altered vhw upgrade with compatibility 17.5.x.
-
-For the use case swarmpit, use **4gb ram**.
-
-Login, change password.
+Import photon-hw15-5.0-dde71ec57.x86_64.ova. Remove floppy, remove CD/DVD. Configure bridged network. For the use case swarmpit, use **4gb ram**. Altered vhw upgrade with compatibility 17.5.x. Login, change password.
 
 Optional: `tdnf update -y`. Update to 6.1.79.
 
@@ -33,6 +29,8 @@ EOF99dhcp
 chmod 644 /etc/systemd/network/99-dhcp-en.network
 
 # see https://github.com/vmware/photon/issues/1321#issuecomment-1112158237
+# Check journalctl as soon as the docker swarm is up and running about ChecksumOffload eligibility.
+# Actually, do not use TransmitChecksumOffload=false for a non-physical ethernet adapter e.g. Microsoft hyperv vethernet adapter. 
 # cp /usr/lib/systemd/network/99-default.link /etc/systemd/network/99-default.link
 # echo "TransmitChecksumOffload=false" >> /etc/systemd/network/99-default.link
 
@@ -64,7 +62,7 @@ systemctl start docker
 docker swarm init
 ```
 
-Check the docker setup.
+Check the docker setup more granularly.
 ```
 cd $HOME
 tdnf install -y curl
@@ -96,25 +94,56 @@ The following use case assumes a fully functional dhcp/ntp/dns/docker-swarm setu
 In this study case, a tool named swarmpit is used. It is available on https://swarmpit.io.  
 
 ### initial issue
-Running Swarmpit as specified with `docker run -it --rm --name swarmpit-installer --volume /var/run/docker.sock:/var/run/docker.sock swarmpit/install:1.9` does not work out-of-the-box on Photon OS. It fails with out-of-memory messages.
+   Running Swarmpit as specified with `docker run -it --rm --name swarmpit-installer --volume /var/run/docker.sock:/var/run/docker.sock 
+   swarmpit/install:1.9` does not work out-of-the-box on Photon OS. It fails with out-of-memory messages.
 
-Using the manual installation with `git clone https://github.com/swarmpit/swarmpit -b master`, `docker stack deploy -c swarmpit/docker-compose.yml swarmpit` and `journalctl -f` exposes the following:
+   Using the manual installation with `git clone https://github.com/swarmpit/swarmpit -b master`, `docker stack deploy -c swarmpit/docker-compose.yml 
+   swarmpit` and `journalctl -f` exposes the following:
+   
+   ```
+   Mar 15 13:25:28 photon-machine kernel: __vm_enough_memory: pid: 2346, comm: java, no enough memory for the allocation
+   Mar 15 13:25:28 photon-machine kernel: __vm_enough_memory: pid: 2346, comm: java, no enough memory for the allocation
+   Mar 15 13:25:28 photon-machine kernel: __vm_enough_memory: pid: 2346, comm: java, no enough memory for the allocation
+   Mar 15 13:25:28 photon-machine kernel: __vm_enough_memory: pid: 2346, comm: java, no enough memory for the allocation
+   Mar 15 13:25:28 photon-machine audit[2298]: ANOM_ABEND auid=4294967295 uid=0 gid=0 ses=4294967295 subj=unconfined pid=2298 comm="java" 
+   exe="/usr/lib/jvm/java-8-openjdk-amd64/jre/bin/java" sig=11 res=1
+   ```
 
-```
-Mar 15 13:25:28 photon-machine kernel: __vm_enough_memory: pid: 2346, comm: java, no enough memory for the allocation
-Mar 15 13:25:28 photon-machine kernel: __vm_enough_memory: pid: 2346, comm: java, no enough memory for the allocation
-Mar 15 13:25:28 photon-machine kernel: __vm_enough_memory: pid: 2346, comm: java, no enough memory for the allocation
-Mar 15 13:25:28 photon-machine kernel: __vm_enough_memory: pid: 2346, comm: java, no enough memory for the allocation
-Mar 15 13:25:28 photon-machine audit[2298]: ANOM_ABEND auid=4294967295 uid=0 gid=0 ses=4294967295 subj=unconfined pid=2298 comm="java" exe="/usr/lib/jvm/java-8-openjdk-amd64/jre/bin/java" sig=11 res=1
-```
+There are many issue constellations:
+1. basic networking dhcp/ntp/dns
+2. docker swarm overlay network
+3. inter-service connectivity inside docker swarm service network
+4. docker compose service version
+5. cascade sequence of starting service subcomponents
+6. relaxed no file handling
+7. subcomponents release couchdb, influxdb, swarmpit app and swarmpit agent
+
+All these 7 issue constellations and how to prevent are discussed later.
+
+First, let's provision carefully a modified swarmpit service  on Photon OS.
 
 ### Setup
 
-Create the docker swarm network.
+Create the docker swarm network and specify it e.g. "swarmpit".
 ```
-docker swarm init
 docker network create --scope=swarm --attachable=true --driver=overlay swarmpit
 ```
+
+Check inter-service connectivity. (todo: check to add for inter-service connectivity).
+
+   To use the docker-compose.yml from below, change the content for each service element with:
+   ```
+       networks:
+         - public
+   ```
+   and replace the service element networks at the bottom with this content.
+   ```
+   networks:
+     public:
+       name: swarmpit_net
+       external: true
+   ```
+
 
 Clone the swarmpit github repository.
 ```
@@ -123,29 +152,20 @@ tdnf install -y git
 git clone https://github.com/swarmpit/swarmpit -b master
 ```
 
-Insert:
-```
-    ulimits:
-      nofile:
-        soft: 65536
-        hard: 65536
-```
-
-
+Replace docker-compose.yml and deploy.
 ```
 cat > swarmpit/docker-compose.yml << "EOFdockercompose"
 version: '3.9'
 
 services:
   app:
-    image: swarmpit/swarmpit:master
+    image: swarmpit/swarmpit:1.9
+    depends_on:
+      - db
     ulimits:
       nofile:
         soft: 65536
         hard: 65536
-    depends_on:
-      - db
-      - influxdb
     environment:
       - SWARMPIT_DB=http://db:5984
       - SWARMPIT_INFLUXDB=http://influxdb:8086
@@ -153,120 +173,11 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     ports:
       - 888:8080
-    networks:
-      - public
-    deploy:
-       placement:
-        constraints:
-          - node.role == manager
-
-  db:
-    image: couchdb:2.3.0
-    volumes:
-      - db-data:/opt/couchdb/data
-    networks:
-      - public
-
-  influxdb:
-    image: influxdb:1.7
-    volumes:
-      - influx-data:/var/lib/influxdb
-    networks:
-      - public
-
-  agent:
-    image: swarmpit/agent:latest
-    depends_on:
-      - app
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    networks:
-      - public
-    deploy:
-      labels:
-        swarmpit.agent: 'true'
-
-networks:
-  public:
-    name: swarmpit
-    external: true
-    attachable: true
-
-volumes:
-  db-data:
-    driver: local
-  influx-data:
-    driver: local
-EOFdockercompose
-
-
-docker stack deploy -c swarmpit/docker-compose.yml swarmpit
-```
-
-
-
-
-
-
-
-
-
-
-
-
-The service description `docker-compose.yml` contains e.g. influxdb. `docker run -it --rm --name influxdb influxdb:1.7 /bin/bash` shows that there is no java component included. This has to be provided by the underlying os. There are little difficulties e.g. openjdk8-jre isn't available on Photon OS 5.0, and the path required is different than e.g. in Ubuntu.
-
-Components needed for Java:
-- E.g. openjdk11-jre and glibc
-- In the service description `docker-compose.yml` we will include `/usr/lib/jvm/OpenJDK-1.11.0:/usr/lib/jvm/java-8-openjdk-amd64/jre` to make Java available to influxdb.
-
-First, let's install Swarmpit 1.9.
-```
-tdnf install -y git openjdk11-jre glibc
-mkdir -p /lib/x86_64-linux-gnu/
-ln -s /usr/lib/libc.so.6 /lib/x86_64-linux-gnu
-
-git clone https://github.com/swarmpit/swarmpit -b master
-```
-
-The actual service description `docker-compose.yml` crashes. As first step, remove any deploy resources limits and reservations and add the java-related volumes. Run `docker stack deploy -c swarmpit/docker-compose.yml swarmpit`.
-
-With 2gb ram only, even with the Java modification, the start of the influxdb container produces a crash. Without the deploy resources limits and reservations, and applying having applied 4 GB ram to the virtual machine, influxdb starts successfully.
-
-Have a look to the service components with `docker service ls`.  
-```
-ID             NAME                MODE         REPLICAS   IMAGE                   PORTS
-mjqe0s89eg7y   swarmpit_agent      global       1/1        swarmpit/agent:2.2
-rh1uvbxkzub9   swarmpit_app        replicated   0/1        swarmpit/swarmpit:1.9   *:888->8080/tcp
-kibwpw3d2zkf   swarmpit_db         replicated   1/1        couchdb:2.3.0
-vxjgc7bd7v6c   swarmpit_influxdb   replicated   1/1        influxdb:1.7
-```
-
-The swarmpit app does not start yet. Let's inspect the logs: `docker service logs swarmpit_app`.  
-```
-swarmpit_app.1.ys5btih8201i@photon-machine    | java: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.34' not found (required by java)
-swarmpit_app.1.ys5btih8201i@photon-machine    | java: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.33' not found (required by /usr/lib/jvm/java-8-openjdk-amd64/jre/bin/../lib/jli/libjli.so)
-```
-
-
-```
-cp swarmpit/docker-compose.yml swarmpit/docker-compose.original
-cat > swarmpit/docker-compose.yml << "EOFdockercompose"
-version: '3.3'
-
-services:
-  app:
-    image: swarmpit/swarmpit:1.9
-    environment:
-      - SWARMPIT_DB=http://db:5984
-      - SWARMPIT_INFLUXDB=http://influxdb:8086
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - /usr/lib:/lib/x86_64-linux-gnu:ro
-      - /usr/bin:/usr/bin:ro
-      - /usr/lib/jvm/OpenJDK-1.11.0:/usr/lib/jvm/java-8-openjdk-amd64/jre:ro
-    ports:
-      - 888:8080
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
     networks:
       - net
     deploy:
@@ -275,38 +186,40 @@ services:
           - node.role == manager
 
   db:
-    image: couchdb:2.3.0
+    image: couchdb:2.3.1
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     volumes:
       - db-data:/opt/couchdb/data
     networks:
       - net
 
   influxdb:
-    image: influxdb:2.7
+    image: influxdb:1.7
     volumes:
       - influx-data:/var/lib/influxdb
-      - /usr/lib/libc.so.6:/lib/x86_64-linux-gnu/libc.so.6:ro
-      - /usr/lib/jvm/OpenJDK-1.11.0:/usr/lib/jvm/java-8-openjdk-amd64/jre
     networks:
       - net
 
   agent:
     image: swarmpit/agent:2.2
-    environment:
-      - DOCKER_API_VERSION=1.35
+    depends_on:
+      - app
+      - db
+      - influxdb
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
       - net
     deploy:
-      mode: global
       labels:
         swarmpit.agent: 'true'
 
 networks:
   net:
     driver: overlay
-    attachable: true
 
 volumes:
   db-data:
@@ -315,15 +228,101 @@ volumes:
     driver: local
 EOFdockercompose
 
+
 docker stack deploy -c swarmpit/docker-compose.yml swarmpit
 ```
 
-Check with `journalctl -f` if there are any other issues. For instance, with DHCP avoid bridged binding to VMware By Broadcom Workstation for docker swarm using
+Check the service status with `docker service ls`.
+
+Also, check if the swarmpit_app component is up with `docker service logs swarmpit_app`.
+
+If the swarmpit service has successful started, you get a log similar to the following.
+
+```
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | Mar 16, 2024 8:20:15 PM swarmpit.server invoke
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | INFO: Swarmpit is starting...
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | Mar 16, 2024 8:20:15 PM swarmpit.database invoke
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | INFO: Waiting for CouchDB ...
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | Mar 16, 2024 8:21:41 PM org.apache.http.impl.execchain.RetryExec execute
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | INFO: I/O exception (java.net.NoRouteToHostException) caught when processing request to {}->http://db:5984: No route to host (Host unreachable)
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | Mar 16, 2024 8:21:41 PM org.apache.http.impl.execchain.RetryExec execute
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | INFO: Retrying request to {}->http://db:5984
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | Mar 16, 2024 8:21:41 PM swarmpit.database invoke
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | INFO: ... connected after 76 sec
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | Mar 16, 2024 8:21:41 PM swarmpit.database invoke
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | INFO: DB schema created
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | Single node setup finished
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | Default token secret created
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | Change reg types finished
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | Mar 16, 2024 8:21:41 PM swarmpit.database invoke
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | INFO: Waiting for InfluxDB ...
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | Mar 16, 2024 8:21:41 PM swarmpit.database invoke
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | INFO: ... connected after 0 sec
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | Mar 16, 2024 8:21:41 PM swarmpit.database invoke
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | INFO: InfluxDB RP: #{autogen an_hour a_day}
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | Mar 16, 2024 8:21:41 PM swarmpit.database invoke
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | INFO: InfluxDB CQ: #{}
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | Mar 16, 2024 8:21:41 PM swarmpit.server invoke
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | INFO: Swarmpit running on port 8080
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | Mar 16, 2024 8:21:41 PM swarmpit.setup invoke
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | INFO: Docker API: 1.43
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | Mar 16, 2024 8:21:41 PM swarmpit.setup invoke
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | INFO: Docker ENGINE: 24.0.5
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | Mar 16, 2024 8:21:41 PM swarmpit.setup invoke
+swarmpit_app.1.t0ede7zjexpv@photon-machine    | INFO: Docker SOCK: /var/run/docker.sock
+```
+
+
+### Possible culprits and how to avoid them
+
+** 1. basic networking dhcp/ntp/dns**
+Check with `journalctl -f` if there are any dhcp/ntp/dns issues during a running docker swarm stack. For instance, with DHCP avoid bridged binding to VMware By Broadcom Workstation for docker swarm using
 - Wifi adapter
 - usb-2-ethernet-adapter
 I haven't found out why those docker swarm setups with dhc/ntp/dns in cascade with Microsoft Windows 11 networking + VMware Workstation 17.5.1 networking + vhw21 + Photon OS 5.0 networking on Linux kernel 6.1.79 + Docker networking are not stable enough.
 
-Remarks for tests with version 3.9 instead of 3.3: Using the manual installation with original docker-compose.yml and version 3.9, `docker stack deploy -c swarmpit/docker-compose.yml swarmpit` does not work, because of the agent deploy mode global. It fails with `failed to update service swarmpit_agent: Error response from daemon: rpc error: code = Unimplemented desc = service mode change is not allowed`.
+** 2. docker swarm overlay network**
+Photon OS supports docker overlay network. But depending on Photon OS release&build and docker version, double check the ports for overlay network, Also, see https://github.com/vmware/photon/issues/1321.
+
+** 3. inter-service connectivity inside docker swarm service network**
+
+(to be added)
+
+** 4. docker compose service version **
+To avoid a few limitation service version limitations, use version 3.9.
+Be care ful: Using the manual installation with original docker-compose.yml and version 3.9, `docker stack deploy -c swarmpit/docker-compose.yml swarmpit` does not work, because of the agent deploy mode global. It fails with `failed to update service swarmpit_agent: Error response from daemon: rpc error: code = Unimplemented desc = service mode change is not allowed`. With service version 3.9 and applying depends_on dependencies, agent deploy mode global can be safely deleted.
+Avoid 'API_VERSION
+
+** 5. cascade sequence of starting service subcomponents**
+
+The cascade sequence is:
+
+couchdb  --\
+            | -- app -- agent
+influxdb --/
+
+This cascade sequence can be specified with the 'depends_on' element.
+
+6. relaxed no file handling
+Even with the cascade sequence, there can be situations of no attached files in app and couchdb. Therefore, add 'ulimits:nofile' expressions.
+
+7. subcomponents release couchdb, influxdb, swarmpit app and swarmpit agent
+
+First, start without any cpu and ram limitations and reservations. The application initial scale runs fine with 4gb ram.
+Cpu and ram limitations and reservations help to avoid security issues by specifying only the needed amount of resources. It also can be used to detect memory leaks. With new releases the setup has to be verified very carefully. Also, see Also, see on the forum e.g. https://github.com/swarmpit/swarmpit/issues/643. 
+
+Couchdb up to 2.3.1 supports 'admin party mode' and can be used without any modifications on the logic.
+Do not use Influxdb 1.8 because of issues. The setup uses 1.7, maybe release above 2.0 e.g. 2.7 would be fine, too.
+
+Avoid too low initial memory and use cascade sequence and 'ulimits:nofile' specifications. The original service description `docker-compose.yml` crashes and you might see swarmpit_app entries (`docker service logs swarmpit_app`) like the following:
+
+With 2gb ram only, even with the Java modification, the start of the influxdb container produces a crash. Without the deploy resources limits and reservations, and applying having applied 4 GB ram to the virtual machine, influxdb starts successfully.
+
+```
+swarmpit_app.1.ys5btih8201i@photon-machine    | java: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.34' not found (required by java)
+swarmpit_app.1.ys5btih8201i@photon-machine    | java: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.33' not found (required by /usr/lib/jvm/java-8-openjdk-amd64/jre/bin/../lib/jli/libjli.so)
+```
+
 
 
 ## Useful commands
@@ -345,194 +344,10 @@ docker service logs swarmpit_agent
 
 docker image prune --all --force
 docker volume prune --all --force
-
 ```
 
 
 
-
-
-cd $HOME
-SUBNET=`docker network inspect docker_gwbridge | grep ".0/16" | awk '{ print $2 }' | awk -F '"' '{ print $2}'`
-
-git clone https://github.com/swarmpit/swarmpit -b master
-cd swarmpit
-
-version: '3.9'
-
-services:
-  app:
-    image: swarmpit/swarmpit:latest
-    environment:
-      - SWARMPIT_DB=http://db:5984
-      - SWARMPIT_INFLUXDB=http://influxdb:8086
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    ports:
-      - 888:8080
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080"]
-      interval: 60s
-      timeout: 10s
-      retries: 3
-    networks:
-      - net
-    deploy:
-      resources:
-        limits:
-          cpus: '0.50'
-          memory: 1024M
-        reservations:
-          cpus: '0.25'
-          memory: 512M
-      placement:
-        constraints:
-          - node.role == manager
-
-  db:
-    image: couchdb:2.3.0
-    volumes:
-      - db-data:/opt/couchdb/data
-    networks:
-      - net
-
-  influxdb:
-    image: influxdb:1.7
-    volumes:
-      - influx-data:/var/lib/influxdb
-    networks:
-      - net
-    deploy:
-      resources:
-        limits:
-          cpus: '0.60'
-          memory: 512M
-        reservations:
-          cpus: '0.30'
-          memory: 128M
-
-  agent:
-    image: swarmpit/agent:latest
-    environment:
-      - DOCKER_API_VERSION=1.35
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    networks:
-      - net
-    deploy:
-      labels:
-        swarmpit.agent: 'true'
-      resources:
-        limits:
-          cpus: '0.10'
-          memory: 64M
-        reservations:
-          cpus: '0.05'
-          memory: 32M
-
-networks:
-  net:
-    driver: bridge
-    ipam:
-      config:
-        - subnet: 172.18.0.0/16
-
-volumes:
-  db-data:
-    driver: local
-  influx-data:
-    driver: local
-------------------------------------------------
-
-
-version: '3.9'
-
-services:
-  app:
-    image: swarmpit/swarmpit:latest
-    environment:
-      - SWARMPIT_DB=http://db:5984
-      - SWARMPIT_INFLUXDB=http://influxdb:8086
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    ports:
-      - 888:8080
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080"]
-      interval: 60s
-      timeout: 10s
-      retries: 3
-    networks:
-      - public
-    deploy:
-      resources:
-        limits:
-          cpus: '0.50'
-          memory: 1024M
-        reservations:
-          cpus: '0.25'
-          memory: 512M
-      placement:
-        constraints:
-          - node.role == manager
-
-  db:
-    image: couchdb:2.3.0
-    volumes:
-      - db-data:/opt/couchdb/data
-    networks:
-      - public
-    deploy:
-      resources:
-        limits:
-          cpus: '0.30'
-          memory: 256M
-        reservations:
-          cpus: '0.15'
-          memory: 128M
-
-  influxdb:
-    image: influxdb:1.8
-    volumes:
-      - influx-data:/var/lib/influxdb
-    networks:
-      - public
-    deploy:
-      resources:
-        limits:
-          cpus: '0.60'
-          memory: 512M
-        reservations:
-          cpus: '0.30'
-          memory: 128M
-
-  agent:
-    image: swarmpit/agent:latest
-    environment:
-      - DOCKER_API_VERSION=1.35
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    networks:
-      - public
-    deploy:
-      mode: global
-      labels:
-        swarmpit.agent: 'true'
-      resources:
-        limits:
-          cpus: '0.10'
-          memory: 64M
-        reservations:
-          cpus: '0.05'
-          memory: 32M
-
-networks:
-  public:
-    name: swarmpit_net
-    external: true
-
-volumes:
-  db-data:
-    driver: local
-  influx-data:
-    driver: local
+## Weblinks
+- https://github.com/vmware/photon/issues/1321
+- https://gist.github.com/alexellis/8e15f2ea1af7281268ec7274686985ba
