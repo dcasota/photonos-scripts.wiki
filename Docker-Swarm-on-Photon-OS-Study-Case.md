@@ -12,7 +12,11 @@ Login, change password, configure ssh, login via ssh.
 
 Optional: `tdnf update -y`. Update to 6.1.79.
 
-Optimize dhcp configuration, e.g.
+### DHCP
+
+First, have a look that the DHCP lease time is not too short.
+
+Optimize the dhcp configuration, e.g.
 ```
 cat > /etc/systemd/network/99-dhcp-en.network << "EOF99dhcp"
 [Match]
@@ -35,8 +39,8 @@ UseRoutes=true
 EOF99dhcp
 
 # see https://github.com/vmware/photon/issues/1321#issuecomment-1112158237
-cp /usr/lib/systemd/network/99-default.link /etc/systemd/network/99-default.link
-echo "TransmitChecksumOffload=false" >> /etc/systemd/network/99-default.link
+# cp /usr/lib/systemd/network/99-default.link /etc/systemd/network/99-default.link
+# echo "TransmitChecksumOffload=false" >> /etc/systemd/network/99-default.link
 
 systemctl stop systemd-networkd
 systemctl stop systemd-networkd.socket
@@ -242,14 +246,6 @@ docker service logs swarmpit_agent
 
 
 
-
-
-
-
-docker network create --driver overlay \
-  --attachable \
-  --opt com.docker.network.driver.mtu=9001 \
-  swarmpit_net
 
 cd $HOME
 SUBNET=`docker network inspect docker_gwbridge | grep ".0/16" | awk '{ print $2 }' | awk -F '"' '{ print $2}'`
