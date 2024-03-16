@@ -101,6 +101,7 @@ The following use case assumes a fully functional dhcp/ntp/dns/docker-swarm setu
 
 In this study case, a tool named swarmpit is used. It is available on https://swarmpit.io.  
 
+### Issue description
 Running Swarmpit as specified with `docker run -it --rm --name swarmpit-installer --volume /var/run/docker.sock:/var/run/docker.sock swarmpit/install:1.9` does not work out-of-the-box on Photon OS. It fails with out-of-memory messages.
 
 Using the manual installation with `git clone https://github.com/swarmpit/swarmpit -b master`, `docker stack deploy -c swarmpit/docker-compose.yml swarmpit` and `journalctl -f` exposes the following:
@@ -112,6 +113,10 @@ Mar 15 13:25:28 photon-machine kernel: __vm_enough_memory: pid: 2346, comm: java
 Mar 15 13:25:28 photon-machine kernel: __vm_enough_memory: pid: 2346, comm: java, no enough memory for the allocation
 Mar 15 13:25:28 photon-machine audit[2298]: ANOM_ABEND auid=4294967295 uid=0 gid=0 ses=4294967295 subj=unconfined pid=2298 comm="java" exe="/usr/lib/jvm/java-8-openjdk-amd64/jre/bin/java" sig=11 res=1
 ```
+
+### docker swarm swarmpit network
+
+
 
 The service description `docker-compose.yml` contains e.g. influxdb. `docker run -it --rm --name influxdb influxdb:1.7 /bin/bash` shows that there is no java component included. This has to be provided by the underlying os. There are little difficulties e.g. openjdk8-jre isn't available on Photon OS 5.0, and the path required is different than e.g. in Ubuntu.
 
