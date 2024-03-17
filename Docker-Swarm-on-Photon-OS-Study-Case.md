@@ -12,7 +12,8 @@ Optional: `tdnf update -y`. Update to latest.
 
 ### DHCP
 
-**Important: First, have a look that the DHCP lease time is not too short.**
+DHCP for swarm nodes is commonly a bad choice. Use static ip adresses.
+Nevertheless, if dhcp, have a look that the DHCP lease time is not too short.
 
 Optimize the dhcp configuration, e.g.
 ```
@@ -123,7 +124,7 @@ In this study case, a tool named swarmpit is used. It is available on https://sw
      
      All these 7 issue constellations and how to prevent are discussed later.
 
-First, let's provision carefully a modified swarmpit service  on Photon OS.
+Let's provision carefully a modified swarmpit service on Photon OS.
 
 ## Setup
 
