@@ -172,102 +172,47 @@ Remarks:
    createrepo /mnt/local/root/photon-updates-4.0-x86_64
    createrepo /mnt/local/root/photon-updates-5.0-x86_64
    
-   cat > /etc/yum.repos.d/photon-updates_3.0.repo << "EOF-updates_3.0"
-   [Local photon-updates 3.0 $basearch]
-   name=Local VMware Photon Linux 3.0 ($basearch) Updates
-   baseurl=file:///mnt/local/root/photon-updates-3.0-$basearch
+   cat > /etc/yum.repos.d/photon-release_3.0.repo << "EOF-release"
+   [Local photon-release $basearch]
+   name=Local VMware Photon Linux $releasever ($basearch)
+   baseurl=file:///mnt/local/root/photon-release-$releasever-$basearch
    enabled=1
    gpgcheck=0
    skip_if_unavailable=1
-   EOF-updates_3.0
-   
-   cat > /etc/yum.repos.d/photon-release_3.0.repo << "EOF-release_3.0"
-   [Local photon-release 3.0 $basearch]
-   name=Local VMware Photon Linux 3.0 ($basearch)
-   baseurl=file:///mnt/local/root/photon-release-3.0-$basearch
-   enabled=1
-   gpgcheck=0
-   skip_if_unavailable=1
-   EOF-release_3.0
-   
-   cat > /etc/yum.repos.d/photon-extras_4.0.repo << "EOF-extras_4.0"
-   [Local photon-extras 4.0 $basearch]
-   name=Local VMware Photon Linux Extras 4.0 ($basearch)
-   baseurl=file:///mnt/local/root/photon-extras-4.0-$basearch
-   enabled=1
-   gpgcheck=0
-   skip_if_unavailable=1
-   EOF-extras_4.0
-   
-   cat > /etc/yum.repos.d/photon-updates_4.0.repo << "EOF-updates_4.0"
-   [Local photon-updates 4.0 $basearch]
-   name=Local VMware Photon Linux 4.0 ($basearch) Updates
-   baseurl=file:///mnt/local/root/photon-updates-4.0-$basearch
-   enabled=1
-   gpgcheck=0
-   skip_if_unavailable=1
-   EOF-updates_4.0
-   
-   cat > /etc/yum.repos.d/photon-release_4.0.repo << "EOF-release_4.0"
-   [Local photon-release 4.0 $basearch]
-   name=Local VMware Photon Linux 4.0 ($basearch)
-   baseurl=file:///mnt/local/root/photon-release-4.0-$basearch
-   enabled=1
-   gpgcheck=0
-   skip_if_unavailable=1
-   EOF-release_4.0
-   
-   cat > /etc/yum.repos.d/photon-extras_5.0.repo << "EOF-extras_5.0"
-   [Local photon-extras 5.0 $basearch]
-   name=Local VMware Photon Linux Extras 5.0 ($basearch)
-   baseurl=file:///mnt/local/root/photon-extras-5.0-$basearch
-   enabled=1
-   gpgcheck=0
-   skip_if_unavailable=1
-   EOF-extras_5.0
-   
-   cat > /etc/yum.repos.d/photon-updates_5.0.repo << "EOF-updates_5.0"
-   [Local photon-updates 5.0 $basearch]
-   name=Local VMware Photon Linux 5.0 ($basearch) Updates
-   baseurl=file:///mnt/local/root/photon-updates-5.0-$basearch
-   enabled=1
-   gpgcheck=0
-   skip_if_unavailable=1
-   EOF-updates_5.0
-   
-   cat > /etc/yum.repos.d/photon-release_5.0.repo << "EOF-release_5.0"
-   [Local photon-release 5.0 $basearch]
-   name=Local VMware Photon Linux 5.0 ($basearch)
-   baseurl=file:///mnt/local/root/photon-release-5.0-$basearch
-   enabled=1
-   gpgcheck=0
-   skip_if_unavailable=1
-   EOF-release_5.0
+   EOF-release
 
+   cat > /etc/yum.repos.d/photon-updates_releasever.repo << "EOF-updates"
+   [Local photon-updates $basearch]
+   name=Local VMware Photon Linux $releasever ($basearch) Updates
+   baseurl=file:///mnt/local/root/photon-updates-$releasever-$basearch
+   enabled=1
+   gpgcheck=0
+   skip_if_unavailable=1
+   EOF-updates
+   
+   cat > /etc/yum.repos.d/photon-extras_releasever.repo << "EOF-extras"
+   [Local photon-extras $basearch]
+   name=Local VMware Photon Linux Extras $releasever ($basearch)
+   baseurl=file:///mnt/local/root/photon-extras-$releasever-$basearch
+   enabled=0
+   gpgcheck=0
+   skip_if_unavailable=1
+   EOF-extras
+   
    chmod 644 /etc/yum.repos.d/*.repo
 
-   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-updates_3.0.repo /etc/yum.repos.d/photon-release_3.0.repo
-   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras_4.0.repo /etc/yum.repos.d/photon-updates_4.0.repo /etc/yum.repos.d/photon-release_4.0.repo
-   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras_5.0.repo /etc/yum.repos.d/photon-updates_5.0.repo /etc/yum.repos.d/photon-release_5.0.repo
+   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras_releasever.repo /etc/yum.repos.d/photon-updates_releasever.repo /etc/yum.repos.d/photon-release_releasever.repo
 
-   # Disable all original repos
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-debuginfo.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-extras.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-iso.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-updates.repo
+   # Switch to offline repos
+   cp /etc/yum.repos.d/photon-release_releasever.repo /etc/yum.repos.d/photon.repo 
+   cp /etc/yum.repos.d/photon-updates_releasever.repo /etc/yum.repos.d/photon-updates.repo 
+   cp /etc/yum.repos.d/photon-extras_releasever.repo /etc/yum.repos.d/photon-extras.repo
 
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-extras_5.0.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-updates_5.0.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-release_5.0.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-extras_4.0.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-updates_4.0.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-release_4.0.repo
+   # avoid duplicate repos
+   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-release_releasever.repo /etc/yum.repos.d/photon-updates_releasever.repo
 
-   # Actually only the two offline provided 3.0 repos are available
-   # photon-updates_3.0.repo
-   # photon-release_3.0.repo
+   # these repos should already be disabled
+   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-debuginfo.repo /etc/yum.repos.d/photon-iso.repo
 
    tdnf makecache
    ```
@@ -311,13 +256,19 @@ Remarks:
 
    tdnf install -y photon-upgrade
 
-   # Enable 4.0 repos
-   sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon-extras_4.0.repo
-   sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon-updates_4.0.repo
-   sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon-release_4.0.repo
-
-   tdnf clean all
-   tdnf makecache
+   # In /etc/yum.repos.d, the migration of the files photon.repo, photon-updates and photon-extras.repo are prepared by .rpmnew files.
+   # We overwrite those files with the offline repos.
+   cp /etc/yum.repos.d/photon-release_releasever.repo /etc/yum.repos.d/photon.repo.rpmnew
+   cp /etc/yum.repos.d/photon-updates_releasever.repo /etc/yum.repos.d/photon-updates.repo.rpmnew
+   cp /etc/yum.repos.d/photon-extras_releasever.repo /etc/yum.repos.d/photon-extras.repo.rpmnew
+   sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon.repo.rpmnew /etc/yum.repos.d/photon-updates.repo.rpmnew /etc/yum.repos.d/photon-extras.repo.rpmnew
+   sed -i "s/gpgcheck=0/gpgcheck=1/g" /etc/yum.repos.d/photon.repo.rpmnew /etc/yum.repos.d/photon-updates.repo.rpmnew /etc/yum.repos.d/photon-extras.repo.rpmnew
+   echo "gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096">>/etc/yum.repos.d/photon.repo.rpmnew
+   echo "gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096">>/etc/yum.repos.d/photon-updates.repo.rpmnew
+   echo "gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096">>/etc/yum.repos.d/photon-extras.repo.rpmnew
+   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon.repo.rpmnew
+   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon-updates.repo.rpmnew
+   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon-extras.repo.rpmnew
 
    /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes
    ```
@@ -329,21 +280,21 @@ Remarks:
    ```
    tdnf install -y photon-upgrade
 
-   # Enable 5.0 repos
-   sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon-extras_5.0.repo
-   sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon-updates_5.0.repo
-   sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon-release_5.0.repo
-   
-   # Disable 3.0 repos
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-extras_3.0.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-updates_3.0.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-srpms_3.0.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-release_3.0.repo
+   # In /etc/yum.repos.d, the migration of the files photon.repo, photon-updates and photon-extras.repo are prepared by .rpmnew files.
+   # We overwrite those files with the offline repos.
+   cp /etc/yum.repos.d/photon-release_releasever.repo /etc/yum.repos.d/photon.repo.rpmnew
+   cp /etc/yum.repos.d/photon-updates_releasever.repo /etc/yum.repos.d/photon-updates.repo.rpmnew
+   cp /etc/yum.repos.d/photon-extras_releasever.repo /etc/yum.repos.d/photon-extras.repo.rpmnew
+   sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon.repo.rpmnew /etc/yum.repos.d/photon-updates.repo.rpmnew /etc/yum.repos.d/photon-extras.repo.rpmnew
+   sed -i "s/gpgcheck=0/gpgcheck=1/g" /etc/yum.repos.d/photon.repo.rpmnew /etc/yum.repos.d/photon-updates.repo.rpmnew /etc/yum.repos.d/photon-extras.repo.rpmnew
+   echo "gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096">>/etc/yum.repos.d/photon.repo.rpmnew
+   echo "gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096">>/etc/yum.repos.d/photon-updates.repo.rpmnew
+   echo "gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096">>/etc/yum.repos.d/photon-extras.repo.rpmnew
+   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon.repo.rpmnew
+   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon-updates.repo.rpmnew
+   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon-extras.repo.rpmnew
 
-   tdnf clean all
-   tdnf makecache
-
-   /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes --to-ver=5.0
+   /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes
    ```
 
    G. Reboot
