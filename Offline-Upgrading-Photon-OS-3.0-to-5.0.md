@@ -67,17 +67,6 @@ Remarks:
    skip_if_unavailable=1
    EOF-release_3.0
    
-   cat > /etc/yum.repos.d/photon_4.0.repo << "EOF_4.0"
-   [photon-4.0-$basearch]
-   name=VMware Photon Linux 4.0 ($basearch)
-   baseurl=https://packages.vmware.com/photon/4.0/photon_4.0_$basearch
-   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
-   gpgcheck=1
-   enabled=1
-   skip_if_unavailable=1
-   skip_md_filelists=1
-   EOF_4.0
-   
    cat > /etc/yum.repos.d/photon-extras_4.0.repo << "EOF-extras_4.0"
    [photon-extras-4.0-$basearch]
    name=VMware Photon Linux Extras 4.0 ($basearch)
@@ -119,17 +108,6 @@ Remarks:
    enabled=1
    skip_if_unavailable=1
    EOF-release_4.0
-   
-   cat > /etc/yum.repos.d/photon_5.0.repo << "EOF_5.0"
-   [photon-5.0-$basearch]
-   name=VMware Photon Linux 5.0 ($basearch)
-   baseurl=https://packages.vmware.com/photon/5.0/photon_5.0_$basearch
-   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
-   gpgcheck=1
-   enabled=1
-   skip_if_unavailable=1
-   skip_md_filelists=1
-   EOF_5.0
    
    cat> /etc/yum.repos.d/photon-extras_5.0.repo << "EOF-extras_5.0"
    [photon-extras-5.0-$basearch]
@@ -220,8 +198,6 @@ Remarks:
 
    C. Configure the local repositories.
    ```
-   chmod 644 -R /mnt/local/root/photon-4.0-x86_64
-   chmod 644 -R /mnt/local/root/photon-5.0-x86_64
    chmod 644 -R /mnt/local/root/photon-extras-4.0-x86_64
    chmod 644 -R /mnt/local/root/photon-extras-5.0-x86_64
    chmod 644 -R /mnt/local/root/photon-release-3.0-x86_64
@@ -233,8 +209,6 @@ Remarks:
 
    rpm -ivh /mnt/local/root/photon-updates-3.0-x86_64/x86_64/createrepo_c-0.11.1-5.ph3.x86_64.rpm
 
-   createrepo /mnt/local/root/photon-4.0-x86_64
-   createrepo /mnt/local/root/photon-5.0-x86_64
    createrepo /mnt/local/root/photon-extras-4.0-x86_64
    createrepo /mnt/local/root/photon-extras-5.0-x86_64
    createrepo /mnt/local/root/photon-release-3.0-x86_64
