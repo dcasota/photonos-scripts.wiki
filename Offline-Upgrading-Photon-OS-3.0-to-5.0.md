@@ -257,18 +257,18 @@ Remarks:
    tdnf install -y photon-upgrade
 
    # In /etc/yum.repos.d, the migration of the files photon.repo, photon-updates and photon-extras.repo are prepared by .rpmnew files.
-   # We overwrite those files with the offline repos.
-   cp /etc/yum.repos.d/photon-release_releasever.repo /etc/yum.repos.d/photon.repo.rpmnew
-   cp /etc/yum.repos.d/photon-updates_releasever.repo /etc/yum.repos.d/photon-updates.repo.rpmnew
-   cp /etc/yum.repos.d/photon-extras_releasever.repo /etc/yum.repos.d/photon-extras.repo.rpmnew
-   sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon.repo.rpmnew /etc/yum.repos.d/photon-updates.repo.rpmnew /etc/yum.repos.d/photon-extras.repo.rpmnew
-   sed -i "s/gpgcheck=0/gpgcheck=1/g" /etc/yum.repos.d/photon.repo.rpmnew /etc/yum.repos.d/photon-updates.repo.rpmnew /etc/yum.repos.d/photon-extras.repo.rpmnew
-   echo "gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096">>/etc/yum.repos.d/photon.repo.rpmnew
-   echo "gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096">>/etc/yum.repos.d/photon-updates.repo.rpmnew
-   echo "gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096">>/etc/yum.repos.d/photon-extras.repo.rpmnew
-   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon.repo.rpmnew
-   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon-updates.repo.rpmnew
-   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon-extras.repo.rpmnew
+   # We overwrite the files with the offline repos.
+   cp /etc/yum.repos.d/photon-release_releasever.repo /etc/yum.repos.d/photon.repo
+   cp /etc/yum.repos.d/photon-updates_releasever.repo /etc/yum.repos.d/photon-updates.repo
+   cp /etc/yum.repos.d/photon-extras_releasever.repo /etc/yum.repos.d/photon-extras.repo
+   sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon.repo /etc/yum.repos.d/photon-updates.repo /etc/yum.repos.d/photon-extras.repo
+   sed -i "s/gpgcheck=0/gpgcheck=1/g" /etc/yum.repos.d/photon.repo.rpmnew /etc/yum.repos.d/photon-updates.repo.rpmnew /etc/yum.repos.d/photon-extras.repo
+   echo "gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096">>/etc/yum.repos.d/photon.repo
+   echo "gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096">>/etc/yum.repos.d/photon-updates.repo
+   echo "gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096">>/etc/yum.repos.d/photon-extras.repo
+   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon.repo
+   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon-updates.repo
+   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon-extras.repo
 
    /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes
    ```
