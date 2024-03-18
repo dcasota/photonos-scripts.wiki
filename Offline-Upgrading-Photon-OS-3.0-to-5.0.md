@@ -249,7 +249,7 @@ Remarks:
    echo "UUID=$UUID    /mnt/local ext4 defaults 0 2">>/etc/fstab
    ```
 
-   D. Apply the upgrade to 4.0
+   D. Apply the upgrade to 4.0  
    ```
    # remove packages which cause issues on upgrade e.g. liota
    tdnf remove -y liota
@@ -273,10 +273,10 @@ Remarks:
    /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes
    ```
 
-   E. Reboot
+   E. Reboot  
    Proceed a `reboot`.
 
-   F. Apply the upgrade to 5.0
+   F. Apply the upgrade to 5.0  
    ```
    tdnf install -y photon-upgrade
 
@@ -297,10 +297,10 @@ Remarks:
    /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes
    ```
 
-   G. Reboot
+   G. Reboot  
    Proceed a `reboot`.
 
-   H. Save the status after upgrade for debug purposes.
+   H. Save the status after upgrade for debug purposes.  
    ```
    cat /etc/photon-release
    uname -a
