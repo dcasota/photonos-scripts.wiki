@@ -217,15 +217,6 @@ Remarks:
    createrepo /mnt/local/root/photon-updates-3.0-x86_64
    createrepo /mnt/local/root/photon-updates-4.0-x86_64
    createrepo /mnt/local/root/photon-updates-5.0-x86_64
-
-   cat > /etc/yum.repos.d/photon-extras_3.0.repo << "EOF-extras_3.0"
-   [Local photon-extras 3.0 $basearch]
-   name=Local VMware Photon Linux Extras 3.0 ($basearch)
-   baseurl=file:///mnt/local/root/photon-extras-3.0-$basearch
-   enabled=1
-   gpgcheck=0
-   skip_if_unavailable=1
-   EOF-extras_3.0
    
    cat > /etc/yum.repos.d/photon-updates_3.0.repo << "EOF-updates_3.0"
    [Local photon-updates 3.0 $basearch]
