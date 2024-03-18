@@ -24,18 +24,7 @@ Remarks:
 
    Hint: The following code snippet adds all repositories but 3.0 GA-, iso- and debuginfo-repos.
 
-   ```
-   cat > /etc/yum.repos.d/photon-extras_3.0.repo << "EOF-extras_3.0"
-   [photon-extras-3.0-$basearch]
-   name=VMware Photon Linux Extras 3.0 ($basearch)
-   baseurl=https://packages.vmware.com/photon/3.0/photon_extras_3.0_$basearch
-   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
-   gpgcheck=1
-   enabled=1
-   skip_if_unavailable=1
-   skip_md_filelists=1
-   EOF-extras_3.0
-   
+   ```  
    cat > /etc/yum.repos.d/photon-updates_3.0.repo << "EOF-updates_3.0"
    [photon-updates-3.0-$basearch]
    name=VMware Photon Linux 3.0 ($basearch) Updates
@@ -45,17 +34,6 @@ Remarks:
    enabled=1
    skip_if_unavailable=1
    EOF-updates_3.0
-   
-   cat > /etc/yum.repos.d/photon-srpms_3.0.repo << "EOF-srpms_3.0"
-   [photon-srpms-3.0-$basearch]
-   name=VMware Photon Linux 3.0 ($basearch) Source Packages
-   baseurl=https://packages.vmware.com/photon/3.0/photon_srpms_3.0_$basearch
-   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
-   gpgcheck=1
-   enabled=0
-   skip_if_unavailable=1
-   skip_md_filelists=1
-   EOF-srpms_3.0
    
    cat > /etc/yum.repos.d/photon-release_3.0.repo << "EOF-release_3.0"
    [photon-release-3.0-$basearch]
@@ -88,17 +66,6 @@ Remarks:
    skip_if_unavailable=1
    EOF-updates_4.0
    
-   cat > /etc/yum.repos.d/photon-srpms_4.0.repo << "EOF-srpms_4.0"
-   [photon-srpms-4.0-$basearch]
-   name=VMware Photon Linux 4.0 ($basearch) Source Packages
-   baseurl=https://packages.vmware.com/photon/4.0/photon_srpms_4.0_$basearch
-   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
-   gpgcheck=1
-   enabled=0
-   skip_if_unavailable=1
-   skip_md_filelists=1
-   EOF-srpms_4.0
-   
    cat > /etc/yum.repos.d/photon-release_4.0.repo << "EOF-release_4.0"
    [photon-release-4.0-$basearch]
    name=VMware Photon Linux 4.0 ($basearch)
@@ -129,17 +96,6 @@ Remarks:
    enabled=1
    skip_if_unavailable=1
    EOF-updates_5.0
-   
-   cat > /etc/yum.repos.d/photon-srpms_5.0.repo << "EOF-srpms_5.0"
-   [photon-srpms-5.0-$basearch]
-   name=VMware Photon Linux 5.0 ($basearch) Source Packages
-   baseurl=https://packages.vmware.com/photon/5.0/photon_srpms_5.0_$basearch
-   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
-   gpgcheck=1
-   enabled=0
-   skip_if_unavailable=1
-   skip_md_filelists=1
-   EOF-srpms_5.0
 
    cat > /etc/yum.repos.d/photon-release_5.0.repo << "EOF-release_5.0"
    [photon-release-5.0-$basearch]
@@ -153,18 +109,16 @@ Remarks:
 
    chmod 644 /etc/yum.repos.d/*.repo
 
-   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras_3.0.repo /etc/yum.repos.d/photon-updates_3.0.repo /etc/yum.repos.d/photon-srpms_3.0.repo /etc/yum.repos.d/photon-release_3.0.repo
-   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras_4.0.repo /etc/yum.repos.d/photon-updates_4.0.repo /etc/yum.repos.d/photon-srpms_4.0.repo /etc/yum.repos.d/photon-release_4.0.repo
-   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras_5.0.repo /etc/yum.repos.d/photon-updates_5.0.repo /etc/yum.repos.d/photon-srpms_5.0.repo /etc/yum.repos.d/photon-release_5.0.repo
+   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-updates_3.0.repo /etc/yum.repos.d/photon-release_3.0.repo
+   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras_4.0.repo /etc/yum.repos.d/photon-updates_4.0.repo /etc/yum.repos.d/photon-release_4.0.repo
+   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras_5.0.repo /etc/yum.repos.d/photon-updates_5.0.repo /etc/yum.repos.d/photon-release_5.0.repo
 
    # Disable repo which were configured during installation of the helper vm
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-debuginfo.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-extras.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-iso.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-updates.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-release.repo
 
    tdnf makecache
    tdnf reposync
