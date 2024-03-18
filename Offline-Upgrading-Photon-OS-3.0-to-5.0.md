@@ -227,15 +227,6 @@ Remarks:
    skip_if_unavailable=1
    EOF-updates_3.0
    
-   cat > /etc/yum.repos.d/photon-srpms_3.0.repo << "EOF-srpms_3.0"
-   [Local photon-srpms 3.0 $basearch]
-   name=Local VMware Photon Linux 3.0 ($basearch) Source Packages
-   baseurl=file:///mnt/local/root/photon-srpms-3.0-$basearch
-   enabled=0
-   gpgcheck=0
-   skip_if_unavailable=1
-   EOF-srpms_3.0
-   
    cat > /etc/yum.repos.d/photon-release_3.0.repo << "EOF-release_3.0"
    [Local photon-release 3.0 $basearch]
    name=Local VMware Photon Linux 3.0 ($basearch)
@@ -262,15 +253,6 @@ Remarks:
    gpgcheck=0
    skip_if_unavailable=1
    EOF-updates_4.0
-   
-   cat > /etc/yum.repos.d/photon-srpms_4.0.repo << "EOF-srpms_4.0"
-   [Local photon-srpms 4.0 $basearch]
-   name=Local VMware Photon Linux 4.0 ($basearch) Source Packages
-   baseurl=file:///mnt/local/root/photon-srpms-4.0-$basearch
-   enabled=0
-   gpgcheck=0
-   skip_if_unavailable=1
-   EOF-srpms_4.0
    
    cat > /etc/yum.repos.d/photon-release_4.0.repo << "EOF-release_4.0"
    [Local photon-release 4.0 $basearch]
@@ -299,15 +281,6 @@ Remarks:
    skip_if_unavailable=1
    EOF-updates_5.0
    
-   cat > /etc/yum.repos.d/photon-srpms_5.0.repo << "EOF-srpms_5.0"
-   [Local photon-srpms 5.0 $basearch]
-   name=Local VMware Photon Linux 5.0 ($basearch) Source Packages
-   baseurl=file:///mnt/local/root/photon-srpms-5.0-$basearch
-   enabled=0
-   gpgcheck=0
-   skip_if_unavailable=1
-   EOF-srpms_5.0
-   
    cat > /etc/yum.repos.d/photon-release_5.0.repo << "EOF-release_5.0"
    [Local photon-release 5.0 $basearch]
    name=Local VMware Photon Linux 5.0 ($basearch)
@@ -319,9 +292,9 @@ Remarks:
 
    chmod 644 /etc/yum.repos.d/*.repo
 
-   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras_3.0.repo /etc/yum.repos.d/photon-updates_3.0.repo /etc/yum.repos.d/photon-srpms_3.0.repo /etc/yum.repos.d/photon-release_3.0.repo
-   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras_4.0.repo /etc/yum.repos.d/photon-updates_4.0.repo /etc/yum.repos.d/photon-srpms_4.0.repo /etc/yum.repos.d/photon-release_4.0.repo
-   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras_5.0.repo /etc/yum.repos.d/photon-updates_5.0.repo /etc/yum.repos.d/photon-srpms_5.0.repo /etc/yum.repos.d/photon-release_5.0.repo
+   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-updates_3.0.repo /etc/yum.repos.d/photon-release_3.0.repo
+   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras_4.0.repo /etc/yum.repos.d/photon-updates_4.0.repo /etc/yum.repos.d/photon-release_4.0.repo
+   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras_5.0.repo /etc/yum.repos.d/photon-updates_5.0.repo /etc/yum.repos.d/photon-release_5.0.repo
 
    # Disable all original repos
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon.repo
@@ -330,22 +303,17 @@ Remarks:
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-iso.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-updates.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-release.repo
 
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-extras_5.0.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-updates_5.0.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-srpms_5.0.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-release_5.0.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-extras_4.0.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-updates_4.0.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-srpms_4.0.repo
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-release_4.0.repo
 
-   # allow certain 3.0 repos
-   sed -i "s/enabled=1/enabled=1/g" /etc/yum.repos.d/photon-extras_3.0.repo
-   sed -i "s/enabled=1/enabled=1/g" /etc/yum.repos.d/photon-updates_3.0.repo
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-srpms_3.0.repo
-   sed -i "s/enabled=1/enabled=1/g" /etc/yum.repos.d/photon-release_3.0.repo
+   # Actually only the two offline provided 3.0 repos are available
+   # photon-updates_3.0.repo
+   # photon-release_3.0.repo
 
    tdnf makecache
    ```
