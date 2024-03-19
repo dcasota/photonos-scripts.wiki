@@ -263,7 +263,6 @@ Remarks:
    tdnf install -y photon-upgrade
 
    # Before upgrade, redirect to $releasever offline repositories
-
    cat > /etc/yum.repos.d/photon.repo << "EOF-release"
    [Local photon-release $basearch]
    name=Local VMware Photon Linux $releasever ($basearch)
@@ -284,16 +283,8 @@ Remarks:
    skip_if_unavailable=1
    EOF-updates
    
-   cat > /etc/yum.repos.d/photon-extras.repo << "EOF-extras"
-   [Local photon-extras $basearch]
-   name=Local VMware Photon Linux Extras $releasever ($basearch)
-   baseurl=file:///mnt/local/root/photon-extras-$releasever-$basearch
-   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY
-   gpgcheck=1
-   enabled=1
-   skip_if_unavailable=1
-   EOF-extras
-   chmod 644 /etc/yum.repos.d/*.repo
+   # Add extras-repository and transport it, or delete the entry.
+   rm /etc/yum.repos.d/photon-extras.repo
 
    /usr/bin/photon-upgrade.sh --precheckonly
 
@@ -315,10 +306,8 @@ Remarks:
 
    # upgrade without reboot
    tdnf install -y photon-upgrade
-   /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes
 
    # Before reboot, redirect to offline repositories
-
    cat > /etc/yum.repos.d/photon.repo << "EOF-release"
    [Local photon-release $basearch]
    name=Local VMware Photon Linux $releasever ($basearch)
@@ -349,6 +338,10 @@ Remarks:
    skip_if_unavailable=1
    EOF-extras
    chmod 644 /etc/yum.repos.d/*.repo
+
+   /usr/bin/photon-upgrade.sh --precheckonly
+
+   /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes
    ```
 
    G. Reboot  
