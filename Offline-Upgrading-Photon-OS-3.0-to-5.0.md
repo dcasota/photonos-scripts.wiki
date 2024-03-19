@@ -237,11 +237,16 @@ Remarks:
    B. Apply a 3.0 distro-sync
    ```
    tdnf update tdnf -y
+   # solve distroverpkg issue
+   tdnf update rpm -y --releasever=3.0
+   tdnf update photon-release -y --releasever=3.0
+   tdnf makecache
 
-   # solve conflict before distro-sync
-   tdnf remove bc -y --releasever=3.0
-   tdnf distro-sync -y --releasever=3.0
+   tdnf update -y
    rm /etc/yum.repos.d/*.rpmnew
+   
+   tdnf install dracut -y
+   mkinitrd -q /boot/initrd.img-$(uname -r) $(uname -r)
    ```
 
    C. Make virtual disk mount permanently.
