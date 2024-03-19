@@ -215,7 +215,7 @@ Remarks:
    ls -ll /etc/systemd/network
    ```
 
-   B. Make virtual disk mount permanently.
+   B. Make virtual disk mount permanently. Check /dev/sdb3 to the virtual disk attached.
    ```
    tdnf install awk -y
    cp /etc/fstab /etc/fstab.org
@@ -375,6 +375,7 @@ Remarks:
 
       ```
       # fill-in
+      rm /etc/fstab.org
       ```
 
    C. Install additional software  e.g.
