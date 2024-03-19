@@ -245,7 +245,8 @@ Remarks:
    
    # apply mkinitrd (no need to reboot)
    tdnf install dracut -y
-   mkinitrd -q /boot/initrd.img-$(uname -r) $(uname -r)
+   mkinitrd
+   # mkinitrd -q /boot/initrd.img-$(uname -r) $(uname -r)
    ```
 
    D. Apply the upgrade to 4.0  
