@@ -178,6 +178,7 @@ Remarks:
    baseurl=file:///mnt/local/root/photon-release-$releasever-$basearch
    enabled=1
    gpgcheck=0
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
    skip_if_unavailable=1
    EOF-release
 
@@ -187,6 +188,7 @@ Remarks:
    baseurl=file:///mnt/local/root/photon-updates-$releasever-$basearch
    enabled=1
    gpgcheck=0
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
    skip_if_unavailable=1
    EOF-updates
    
@@ -196,6 +198,7 @@ Remarks:
    baseurl=file:///mnt/local/root/photon-extras-$releasever-$basearch
    enabled=0
    gpgcheck=0
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
    skip_if_unavailable=1
    EOF-extras
    
@@ -234,13 +237,24 @@ Remarks:
    ls -ll /etc/systemd/network
    ```
 
-   B. Apply a 3.0 distro-sync
+   B. Make virtual disk mount permanently.
+   ```
+   tdnf install awk -y
+   cp /etc/fstab /etc/fstab.org
+   UUID=`blkid /dev/sdb3 | awk '{ print $2 }' | awk -F '=' '{ print $2}' | awk -F '"' '{ print $2}'`
+   echo "UUID=$UUID    /mnt/local ext4 defaults 0 2">>/etc/fstab
+   ```
+
+   C. Apply a 3.0 distro-sync
    ```
    tdnf update tdnf -y
    # solve distroverpkg issue
    tdnf update rpm -y --releasever=3.0
    tdnf update photon-release -y --releasever=3.0
    tdnf makecache
+
+   # Put here packages which cause conflict on update/upgrade
+   # tdnf remove bc liota -y
 
    tdnf update -y
    rm /etc/yum.repos.d/*.rpmnew
@@ -249,18 +263,8 @@ Remarks:
    mkinitrd -q /boot/initrd.img-$(uname -r) $(uname -r)
    ```
 
-   C. Make virtual disk mount permanently.
-   ```
-   tdnf install awk -y
-   cp /etc/fstab /etc/fstab.org
-   UUID=`blkid /dev/sdb3 | awk '{ print $2 }' | awk -F '=' '{ print $2}' | awk -F '"' '{ print $2}'`
-   echo "UUID=$UUID    /mnt/local ext4 defaults 0 2">>/etc/fstab
-   ```
-
    D. Apply the upgrade to 4.0  
    ```
-   # remove packages which cause issues on upgrade e.g. liota
-   tdnf remove -y liota
 
    tdnf install -y photon-upgrade
 
@@ -270,9 +274,6 @@ Remarks:
    cp /etc/yum.repos.d/photon-extras_releasever.repo /etc/yum.repos.d/photon-extras.repo
    sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon.repo /etc/yum.repos.d/photon-updates.repo
    sed -i "s/gpgcheck=0/gpgcheck=1/g" /etc/yum.repos.d/photon.repo /etc/yum.repos.d/photon-updates.repo /etc/yum.repos.d/photon-extras.repo
-   echo "gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096">>/etc/yum.repos.d/photon.repo
-   echo "gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096">>/etc/yum.repos.d/photon-updates.repo
-   echo "gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096">>/etc/yum.repos.d/photon-extras.repo
    echo "skip_md_filelists=1">>/etc/yum.repos.d/photon.repo
    echo "skip_md_filelists=1">>/etc/yum.repos.d/photon-updates.repo
    echo "skip_md_filelists=1">>/etc/yum.repos.d/photon-extras.repo
