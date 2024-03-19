@@ -261,15 +261,14 @@ Remarks:
 
    # upgrade without reboot
    tdnf install -y photon-upgrade
-   /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes
 
-   # Before reboot, redirect to offline repositories
+   # Before upgrade, redirect to $releasever offline repositories
 
    cat > /etc/yum.repos.d/photon.repo << "EOF-release"
    [Local photon-release $basearch]
    name=Local VMware Photon Linux $releasever ($basearch)
    baseurl=file:///mnt/local/root/photon-release-$releasever-$basearch
-   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY
    gpgcheck=1
    enabled=1
    skip_if_unavailable=1
@@ -279,7 +278,7 @@ Remarks:
    [Local photon-updates $basearch]
    name=Local VMware Photon Linux $releasever ($basearch) Updates
    baseurl=file:///mnt/local/root/photon-updates-$releasever-$basearch
-   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY
    gpgcheck=1
    enabled=1
    skip_if_unavailable=1
@@ -289,12 +288,16 @@ Remarks:
    [Local photon-extras $basearch]
    name=Local VMware Photon Linux Extras $releasever ($basearch)
    baseurl=file:///mnt/local/root/photon-extras-$releasever-$basearch
-   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY
    gpgcheck=1
    enabled=1
    skip_if_unavailable=1
    EOF-extras
    chmod 644 /etc/yum.repos.d/*.repo
+
+   /usr/bin/photon-upgrade.sh --precheckonly
+
+   /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes
    ```
 
    E. Reboot  
