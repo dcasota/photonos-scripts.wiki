@@ -241,6 +241,7 @@ Remarks:
    # solve conflict before distro-sync
    tdnf remove bc -y --releasever=3.0
    tdnf distro-sync -y --releasever=3.0
+   rm /etc/yum.repos.d/*.rpmnew
    ```
 
    C. Make virtual disk mount permanently.
