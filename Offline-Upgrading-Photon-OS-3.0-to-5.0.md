@@ -177,7 +177,7 @@ Remarks:
    name=Local VMware Photon Linux $releasever ($basearch)
    baseurl=file:///mnt/local/root/photon-release-$releasever-$basearch
    enabled=1
-   gpgcheck=0
+   gpgcheck=1
    gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
    skip_if_unavailable=1
    EOF-release
@@ -187,7 +187,7 @@ Remarks:
    name=Local VMware Photon Linux $releasever ($basearch) Updates
    baseurl=file:///mnt/local/root/photon-updates-$releasever-$basearch
    enabled=1
-   gpgcheck=0
+   gpgcheck=1
    gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
    skip_if_unavailable=1
    EOF-updates
@@ -197,7 +197,7 @@ Remarks:
    name=Local VMware Photon Linux Extras $releasever ($basearch)
    baseurl=file:///mnt/local/root/photon-extras-$releasever-$basearch
    enabled=0
-   gpgcheck=0
+   gpgcheck=1
    gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
    skip_if_unavailable=1
    EOF-extras
@@ -251,7 +251,12 @@ Remarks:
    # solve distroverpkg issue
    tdnf update rpm -y --releasever=3.0
    tdnf update photon-release -y --releasever=3.0
-   tdnf makecache
+   # see https://github.com/vmware/photon/issues/1530
+   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon.repo
+   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon-updates.repo
+   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon-extras.repo
+   rm -rf /var/cache/tdnf/
+   tdnf makecache --refresh
 
    # Put here packages which cause conflict on update/upgrade
    # tdnf remove bc liota -y
@@ -265,18 +270,7 @@ Remarks:
 
    D. Apply the upgrade to 4.0  
    ```
-
    tdnf install -y photon-upgrade
-
-   # Overwrite the files with the offline repos with variables $HOSTTYPE and $releasever.
-   cp /etc/yum.repos.d/photon-release_releasever.repo /etc/yum.repos.d/photon.repo
-   cp /etc/yum.repos.d/photon-updates_releasever.repo /etc/yum.repos.d/photon-updates.repo
-   cp /etc/yum.repos.d/photon-extras_releasever.repo /etc/yum.repos.d/photon-extras.repo
-   sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon.repo /etc/yum.repos.d/photon-updates.repo
-   sed -i "s/gpgcheck=0/gpgcheck=1/g" /etc/yum.repos.d/photon.repo /etc/yum.repos.d/photon-updates.repo /etc/yum.repos.d/photon-extras.repo
-   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon.repo
-   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon-updates.repo
-   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon-extras.repo
 
    /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes
    ```
