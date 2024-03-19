@@ -201,7 +201,9 @@ Remarks:
    
    chmod 644 /etc/yum.repos.d/*.repo
 
+   # 3.0 cannot read variables, hence replace them with hardcoded values.
    sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras_releasever.repo /etc/yum.repos.d/photon-updates_releasever.repo /etc/yum.repos.d/photon-release_releasever.repo
+   sed -i "s/\$releasever/3.0/g" /etc/yum.repos.d/photon-extras_releasever.repo /etc/yum.repos.d/photon-updates_releasever.repo /etc/yum.repos.d/photon-release_releasever.repo
 
    # Switch to offline repos
    cp /etc/yum.repos.d/photon-release_releasever.repo /etc/yum.repos.d/photon.repo 
@@ -256,8 +258,7 @@ Remarks:
 
    tdnf install -y photon-upgrade
 
-   # In /etc/yum.repos.d, the migration of the files photon.repo, photon-updates and photon-extras.repo are prepared by .rpmnew files.
-   # We overwrite the files with the offline repos.
+   # Overwrite the files with the offline repos with variables $HOSTTYPE and $releasever.
    cp /etc/yum.repos.d/photon-release_releasever.repo /etc/yum.repos.d/photon.repo
    cp /etc/yum.repos.d/photon-updates_releasever.repo /etc/yum.repos.d/photon-updates.repo
    cp /etc/yum.repos.d/photon-extras_releasever.repo /etc/yum.repos.d/photon-extras.repo
