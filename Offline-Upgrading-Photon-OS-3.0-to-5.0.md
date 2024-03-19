@@ -152,69 +152,47 @@ Remarks:
 
    C. Configure the local repositories.
    ```
-   chmod 644 -R /mnt/local/root/photon-extras-4.0-x86_64
-   chmod 644 -R /mnt/local/root/photon-extras-5.0-x86_64
    chmod 644 -R /mnt/local/root/photon-release-3.0-x86_64
-   chmod 644 -R /mnt/local/root/photon-release-4.0-x86_64
-   chmod 644 -R /mnt/local/root/photon-release-5.0-x86_64
    chmod 644 -R /mnt/local/root/photon-updates-3.0-x86_64
-   chmod 644 -R /mnt/local/root/photon-updates-4.0-x86_64
-   chmod 644 -R /mnt/local/root/photon-updates-5.0-x86_64
-
    rpm -ivh /mnt/local/root/photon-updates-3.0-x86_64/x86_64/createrepo_c-0.11.1-5.ph3.x86_64.rpm
-
-   createrepo /mnt/local/root/photon-extras-4.0-x86_64
-   createrepo /mnt/local/root/photon-extras-5.0-x86_64
    createrepo /mnt/local/root/photon-release-3.0-x86_64
-   createrepo /mnt/local/root/photon-release-4.0-x86_64
-   createrepo /mnt/local/root/photon-release-5.0-x86_64
    createrepo /mnt/local/root/photon-updates-3.0-x86_64
-   createrepo /mnt/local/root/photon-updates-4.0-x86_64
-   createrepo /mnt/local/root/photon-updates-5.0-x86_64
    
-   cat > /etc/yum.repos.d/photon-release_releasever.repo << "EOF-release"
+   cat > /etc/yum.repos.d/photon.repo << "EOF-release"
    [Local photon-release $basearch]
    name=Local VMware Photon Linux $releasever ($basearch)
    baseurl=file:///mnt/local/root/photon-release-$releasever-$basearch
    enabled=1
    gpgcheck=1
-   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY
    skip_if_unavailable=1
    EOF-release
 
-   cat > /etc/yum.repos.d/photon-updates_releasever.repo << "EOF-updates"
+   cat > /etc/yum.repos.d/photon-updates.repo << "EOF-updates"
    [Local photon-updates $basearch]
    name=Local VMware Photon Linux $releasever ($basearch) Updates
    baseurl=file:///mnt/local/root/photon-updates-$releasever-$basearch
    enabled=1
    gpgcheck=1
-   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY
    skip_if_unavailable=1
    EOF-updates
    
-   cat > /etc/yum.repos.d/photon-extras_releasever.repo << "EOF-extras"
+   cat > /etc/yum.repos.d/photon-extras.repo << "EOF-extras"
    [Local photon-extras $basearch]
    name=Local VMware Photon Linux Extras $releasever ($basearch)
    baseurl=file:///mnt/local/root/photon-extras-$releasever-$basearch
    enabled=0
    gpgcheck=1
-   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY
    skip_if_unavailable=1
    EOF-extras
    
    chmod 644 /etc/yum.repos.d/*.repo
 
    # 3.0 cannot read variables, hence replace them with hardcoded values.
-   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras_releasever.repo /etc/yum.repos.d/photon-updates_releasever.repo /etc/yum.repos.d/photon-release_releasever.repo
-   sed -i "s/\$releasever/3.0/g" /etc/yum.repos.d/photon-extras_releasever.repo /etc/yum.repos.d/photon-updates_releasever.repo /etc/yum.repos.d/photon-release_releasever.repo
-
-   # Switch to offline repos
-   cp /etc/yum.repos.d/photon-release_releasever.repo /etc/yum.repos.d/photon.repo 
-   cp /etc/yum.repos.d/photon-updates_releasever.repo /etc/yum.repos.d/photon-updates.repo 
-   cp /etc/yum.repos.d/photon-extras_releasever.repo /etc/yum.repos.d/photon-extras.repo
-
-   # avoid duplicate repos
-   sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-release_releasever.repo /etc/yum.repos.d/photon-updates_releasever.repo
+   sed -i "s/\$basearch/$HOSTTYPE/g" /etc/yum.repos.d/photon-extras.repo /etc/yum.repos.d/photon-updates.repo /etc/yum.repos.d/photon-release.repo
+   sed -i "s/\$releasever/3.0/g" /etc/yum.repos.d/photon-extras.repo /etc/yum.repos.d/photon-updates.repo /etc/yum.repos.d/photon-release.repo
 
    # these repos should already be disabled
    sed -i "s/enabled=1/enabled=0/g" /etc/yum.repos.d/photon-debuginfo.repo /etc/yum.repos.d/photon-iso.repo
@@ -251,28 +229,71 @@ Remarks:
    # solve distroverpkg issue
    tdnf update rpm -y --releasever=3.0
    tdnf update photon-release -y --releasever=3.0
-   # see https://github.com/vmware/photon/issues/1530
+   # solve issue https://github.com/vmware/photon/issues/1530
    echo "skip_md_filelists=1">>/etc/yum.repos.d/photon.repo
    echo "skip_md_filelists=1">>/etc/yum.repos.d/photon-updates.repo
    echo "skip_md_filelists=1">>/etc/yum.repos.d/photon-extras.repo
    rm -rf /var/cache/tdnf/
    tdnf makecache --refresh
-
+   
    # Put here packages which cause conflict on update/upgrade
    # tdnf remove bc liota -y
-
+   
+   # apply update
    tdnf update -y
    rm /etc/yum.repos.d/*.rpmnew
    
+   # apply mkinitrd (no need to reboot)
    tdnf install dracut -y
    mkinitrd -q /boot/initrd.img-$(uname -r) $(uname -r)
    ```
 
    D. Apply the upgrade to 4.0  
    ```
-   tdnf install -y photon-upgrade
+   # Prepare the 4.0 repositories without declaring them yet in /etc/yum.repos.d/.
+   chmod 644 -R /mnt/local/root/photon-extras-4.0-x86_64
+   chmod 644 -R /mnt/local/root/photon-release-4.0-x86_64
+   chmod 644 -R /mnt/local/root/photon-updates-4.0-x86_64
+   createrepo /mnt/local/root/photon-extras-4.0-x86_64
+   createrepo /mnt/local/root/photon-release-4.0-x86_64
+   createrepo /mnt/local/root/photon-updates-4.0-x86_64
 
+   # upgrade without reboot
+   tdnf install -y photon-upgrade
    /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes
+
+   # Before reboot, redirect to offline repositories
+
+   cat > /etc/yum.repos.d/photon.repo << "EOF-release"
+   [Local photon-release $basearch]
+   name=Local VMware Photon Linux $releasever ($basearch)
+   baseurl=file:///mnt/local/root/photon-release-$releasever-$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=1
+   skip_if_unavailable=1
+   EOF-release
+
+   cat > /etc/yum.repos.d/photon-updates.repo << "EOF-updates"
+   [Local photon-updates $basearch]
+   name=Local VMware Photon Linux $releasever ($basearch) Updates
+   baseurl=file:///mnt/local/root/photon-updates-$releasever-$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=1
+   skip_if_unavailable=1
+   EOF-updates
+   
+   cat > /etc/yum.repos.d/photon-extras.repo << "EOF-extras"
+   [Local photon-extras $basearch]
+   name=Local VMware Photon Linux Extras $releasever ($basearch)
+   baseurl=file:///mnt/local/root/photon-extras-$releasever-$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=1
+   skip_if_unavailable=1
+   EOF-extras
+   chmod 644 /etc/yum.repos.d/*.repo
    ```
 
    E. Reboot  
@@ -280,23 +301,50 @@ Remarks:
 
    F. Apply the upgrade to 5.0  
    ```
+   # Prepare the 5.0 repositories without declaring them yet in /etc/yum.repos.d/.
+   chmod 644 -R /mnt/local/root/photon-extras-5.0-x86_64
+   chmod 644 -R /mnt/local/root/photon-release-5.0-x86_64
+   chmod 644 -R /mnt/local/root/photon-updates-5.0-x86_64
+   createrepo /mnt/local/root/photon-extras-5.0-x86_64
+   createrepo /mnt/local/root/photon-release-5.0-x86_64
+   createrepo /mnt/local/root/photon-updates-5.0-x86_64
+
+   # upgrade without reboot
    tdnf install -y photon-upgrade
-
-   # In /etc/yum.repos.d, the migration of the files photon.repo, photon-updates and photon-extras.repo are prepared by .rpmnew files.
-   # We overwrite those files with the offline repos.
-   cp /etc/yum.repos.d/photon-release_releasever.repo /etc/yum.repos.d/photon.repo.rpmnew
-   cp /etc/yum.repos.d/photon-updates_releasever.repo /etc/yum.repos.d/photon-updates.repo.rpmnew
-   cp /etc/yum.repos.d/photon-extras_releasever.repo /etc/yum.repos.d/photon-extras.repo.rpmnew
-   sed -i "s/enabled=0/enabled=1/g" /etc/yum.repos.d/photon.repo.rpmnew /etc/yum.repos.d/photon-updates.repo.rpmnew /etc/yum.repos.d/photon-extras.repo.rpmnew
-   sed -i "s/gpgcheck=0/gpgcheck=1/g" /etc/yum.repos.d/photon.repo.rpmnew /etc/yum.repos.d/photon-updates.repo.rpmnew /etc/yum.repos.d/photon-extras.repo.rpmnew
-   echo "gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096">>/etc/yum.repos.d/photon.repo.rpmnew
-   echo "gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096">>/etc/yum.repos.d/photon-updates.repo.rpmnew
-   echo "gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096">>/etc/yum.repos.d/photon-extras.repo.rpmnew
-   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon.repo.rpmnew
-   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon-updates.repo.rpmnew
-   echo "skip_md_filelists=1">>/etc/yum.repos.d/photon-extras.repo.rpmnew
-
    /usr/bin/photon-upgrade.sh --upgrade-os --assume-yes
+
+   # Before reboot, redirect to offline repositories
+
+   cat > /etc/yum.repos.d/photon.repo << "EOF-release"
+   [Local photon-release $basearch]
+   name=Local VMware Photon Linux $releasever ($basearch)
+   baseurl=file:///mnt/local/root/photon-release-$releasever-$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=1
+   skip_if_unavailable=1
+   EOF-release
+
+   cat > /etc/yum.repos.d/photon-updates.repo << "EOF-updates"
+   [Local photon-updates $basearch]
+   name=Local VMware Photon Linux $releasever ($basearch) Updates
+   baseurl=file:///mnt/local/root/photon-updates-$releasever-$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=1
+   skip_if_unavailable=1
+   EOF-updates
+   
+   cat > /etc/yum.repos.d/photon-extras.repo << "EOF-extras"
+   [Local photon-extras $basearch]
+   name=Local VMware Photon Linux Extras $releasever ($basearch)
+   baseurl=file:///mnt/local/root/photon-extras-$releasever-$basearch
+   gpgkey=file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY file:///etc/pki/rpm-gpg/VMWARE-RPM-GPG-KEY-4096
+   gpgcheck=1
+   enabled=1
+   skip_if_unavailable=1
+   EOF-extras
+   chmod 644 /etc/yum.repos.d/*.repo
    ```
 
    G. Reboot  
@@ -322,20 +370,12 @@ Remarks:
    B. Cleanup of the local repositories.  
 
       ```
-      rm -f /etc/yum.repos.d/photon*_3.0.repo
-      rm -f /etc/yum.repos.d/photon*_4.0.repo
-      rm -f /etc/yum.repos.d/photon-extras.repo
-      rm -f /etc/yum.repos.d/photon-iso.repo
-      rm -f /etc/yum.repos.d/photon-release.repo
-      rm -f /etc/yum.repos.d/photon-srpms.repo
-      rm -f /etc/yum.repos.d/photon-debuginfo.repo
-      rm -f /etc/yum.repos.d/photon-updates.repo
-      tdnf makecache --releasever=5.0
+      # fill-in
       ```
 
    C. Install additional software  e.g.
       ```
-      tdnf install open-vm-tools -y --releasever=5.0
+      tdnf install open-vm-tools -y
       ```
    
    D. Delete snapshot(s) if not needed anymore.
@@ -343,7 +383,7 @@ Remarks:
    E. Apply the recipe in production.
 
    Before, consider the following TODO list.
-   - How to copy the repo to the first disk and to relink the packages before detaching the virtual disk.
+   - How to copy the repo to the first disk and to relink the packages before detaching the virtual disk?
    - For testing purposes, the custom recipe syncs lot of packages from packages.vmware.com/photon. Hence the disk file needed is 250GB. How to identify only necessary packages 3.0, 4.0 and 5.0 ? 
    - The custom recipe requires that the virtual disk with packages is attached, but it doesn't copy the packages to the local disk. Hence it is not possible yet to get rid of the attached virtual disk. How to relink copied packages as '@system' ?
    - gpgcheck isn't implemented, no cert-checks.
