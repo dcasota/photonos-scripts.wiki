@@ -172,7 +172,7 @@ Remarks:
    createrepo /mnt/local/root/photon-updates-4.0-x86_64
    createrepo /mnt/local/root/photon-updates-5.0-x86_64
    
-   cat > /etc/yum.repos.d/photon-release_3.0.repo << "EOF-release"
+   cat > /etc/yum.repos.d/photon-release_releasever.repo << "EOF-release"
    [Local photon-release $basearch]
    name=Local VMware Photon Linux $releasever ($basearch)
    baseurl=file:///mnt/local/root/photon-release-$releasever-$basearch
