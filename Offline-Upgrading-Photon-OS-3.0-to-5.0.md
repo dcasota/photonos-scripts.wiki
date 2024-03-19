@@ -200,7 +200,7 @@ Remarks:
 
 ## 4. Apply the upgrade.
 
-   A. Save the status before upgrade for debug purposes.
+   A. Save the status before upgrade for debug purposes. Save the following commands output.
    ```
    cat /etc/photon-release
    uname -a
@@ -345,7 +345,7 @@ Remarks:
    G. Reboot  
    Proceed a `reboot`.
 
-   H. Save the status after upgrade for debug purposes.  
+   H. Save the status after upgrade for debug purposes. Save the following commands output. Analyze the differences.
    ```
    cat /etc/photon-release
    uname -a
