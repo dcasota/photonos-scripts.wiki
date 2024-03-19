@@ -245,7 +245,7 @@ Remarks:
    echo "UUID=$UUID    /mnt/local ext4 defaults 0 2">>/etc/fstab
    ```
 
-   C. Apply a 3.0 distro-sync
+   C. Apply a 3.0 update
    ```
    tdnf update tdnf -y
    # solve distroverpkg issue
