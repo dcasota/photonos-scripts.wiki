@@ -1,6 +1,7 @@
-# https://vmweventbroker.io/kb/contribute-appliance
+
 
 ```
+# https://vmweventbroker.io/kb/contribute-appliance
 tdnf install -y curl unzip jq git powershell
 
 # https://developer.vmware.com/web/tool/ovf-tool/
