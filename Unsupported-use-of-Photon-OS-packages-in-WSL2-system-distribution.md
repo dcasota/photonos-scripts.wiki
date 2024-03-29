@@ -1,6 +1,6 @@
 When starting WSL2 system distribution with `wsl --distribution Ph5 --system --user root` the cbl-mariner distribution is started.
 
-The following recipe is non-persisted. This means the changes will be lost with `wsl --shutdown`.
+The following recipe is non-persistent. This means the changes will be lost with `wsl --shutdown`.
 
 1. Copy from a Photon OS installation the files VMWARE-RPM-GPG-KEY and VMWARE-RPM-GPG-KEY-4096 in directory `/etc/pki/rpm-gpg/`.  
    Copy the files temporarily stored on Windows e.g. by `cp /mnt/c/Users/Public/VMWARE-RPM-GPG* /etc//pki/rpm-gpg`.
