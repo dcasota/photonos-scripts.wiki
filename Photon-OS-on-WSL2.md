@@ -596,3 +596,6 @@ The cbl-mariner system distribution can be explored started using
 
 ## Weblinks
   How to recompile the Linux Kernel: - https://github.com/PINTO0309/wsl2_linux_kernel_usbcam_enable_conf/tree/main
+
+## Notes
+For smartcard support, you need at least release 5.15.150.1, see https://github.com/microsoft/WSL/issues/10581
