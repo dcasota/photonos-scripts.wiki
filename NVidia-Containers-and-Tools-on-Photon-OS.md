@@ -43,9 +43,9 @@ export TERM=linux
 sudo tdnf install -y git git-lfs
 
 # add local user to docker
-newgrp docker
+sudo newgrp docker
 
-echo LOCALUSER="dcaso"
+LOCALUSER="dcaso"
 sudo usermod -aG docker $LOCALUSER
 
 # need to log out and log back in for it to take effect.
@@ -57,7 +57,7 @@ Log back in.
 wsl -d $distroname -u $ROOTLESS_USER -e /bin/bash
 ```
 
-Run Isaac ROS script.
+Run Isaac ROS script. DOES NOT WORK YET.
 ```
 cd $HOME
 cd isaac_ros_common/
