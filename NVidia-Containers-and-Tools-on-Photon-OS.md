@@ -29,6 +29,12 @@ mv buildx-v0.12.0.linux-amd64 docker-buildx
 sudo chmod +x docker-buildx
 cd $HOME
 
+# cuda toolkit
+wget https://developer.download.nvidia.com/compute/cuda/12.4.1/local_installers/cuda_12.4.1_550.54.15_linux.run
+sudo sh cuda_12.4.1_550.54.15_linux.run
+PATH=/usr/local/cuda-12.4/bin:$PATH
+LD_LIBRARY_PATH=/usr/local/cuda-12.4/lib64:$LD_LIBRARY_PATH
+
 # tao toolkit
 sudo tdnf install -y wget unzip python3-pip
 sudo pip3 install --upgrade pip
