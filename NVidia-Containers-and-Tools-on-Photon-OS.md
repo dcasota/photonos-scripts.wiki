@@ -73,6 +73,7 @@ sudo git lfs pull -X "" -I "resources/rosbags"
 
 cd ${ISAAC_ROS_WS}/src/isaac_ros_common && \
 sudo sed -i "s/--runtime nvidia/--gpus=\"device=0\"/g" ./scripts/run_dev.sh
+sudo sed -i "s/-v \$ISAAC_ROS_DEV_DIR:\/workspaces\/isaac_ros-dev/-v \$ISAAC_ROS_DEV_DIR:~\/workspaces\/isaac_ros-dev/g" ./scripts/run_dev.sh
 ./scripts/run_dev.sh
 
 sudo apt-get install -y ros-humble-isaac-ros-detectnet ros-humble-isaac-ros-triton ros-humble-isaac-ros-dnn-image-encoder
