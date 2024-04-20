@@ -94,6 +94,18 @@ ros2 doctor
 ros2 interface list
 ```
 
+To proceed through a USB camera, see https://forums.developer.nvidia.com/t/isaac-ros-object-detection-usb-camera/278457
+DOES NOT WORK YET.
+```
+cd /workspaces/isaac_ros-dev/src
+# https://github.com/ros-drivers/usb_cam
+git clone https://github.com/ros-drivers/usb_cam.git
+cd usb_cam
+rosdep install --from-paths src --ignore-src -y
+colcon build
+source install/setup.bash
+```
+
 ## Vulkansdk
 See Nvidia VulkanSDK https://developer.nvidia.com/vulkan.
 
