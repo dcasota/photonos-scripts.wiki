@@ -5,11 +5,6 @@
 To make run Nvidia Isaac ROS, first prepare on Photon OS on WSL2 as described in https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2.
 Then use the code snippets below.
 
-Useful weblinks
-- https://nvidia-isaac-ros.github.io/getting_started/index.html
-- https://github.com/NVIDIA-ISAAC-ROS
-- https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_common/index.html
-
 ```
 # install nvidia container toolkit
 cd $HOME
@@ -63,7 +58,7 @@ Log back in.
 wsl -d $distroname -u $ROOTLESS_USER -e /bin/bash
 ```
 
-Configure. DOES NOT WORK YET
+Configure.
 ```
 # see https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_object_detection/isaac_ros_detectnet/index.html
 cd $HOME
@@ -76,21 +71,24 @@ sudo git clone https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_object_detection.gi
 cd isaac_ros_object_detection/isaac_ros_detectnet/
 sudo git lfs pull -X "" -I "resources/rosbags"
 
-# does not work on Photon OS
-# sudo apt-get install -y ros-humble-isaac-ros-detectnet ros-humble-isaac-ros-triton ros-humble-isaac-ros-dnn-image-encoder
-
 cd ${ISAAC_ROS_WS}/src/isaac_ros_common && \
 sudo sed -i "s/--runtime nvidia/--gpus=\"device=0\"/g" ./scripts/run_dev.sh
 ./scripts/run_dev.sh
 
+sudo apt-get install -y ros-humble-isaac-ros-detectnet ros-humble-isaac-ros-triton ros-humble-isaac-ros-dnn-image-encoder
+cd /workspaces/isaac_ros-dev/src/isaac_ros_object_detection/isaac_ros_detectnet && \
+  ./scripts/setup_model.sh --height 632 --width 1200 --config-file resources/quickstart_config.pbtxt
+cd /workspaces/isaac_ros-dev && \
+  ros2 launch isaac_ros_detectnet isaac_ros_detectnet_quickstart.launch.py
+```
 
-cd /workspaces/src/isaac_ros_object_detection/isaac_ros_detectnet
-./scripts/setup_model.sh --height 632 --width 1200 --config-file resources/quickstart_config.pbtxt
-cd /workspaces/src/isaac_ros_object_detection/isaac_ros_detectnet/launch
-# with the following ros2 launch, the window opens, but there is no camera screen.
-ros2 launch isaac_ros_detectnet isaac_ros_detectnet_quickstart.launch.py
+Detectnet works.
+![image](https://github.com/dcasota/photonos-scripts/assets/14890243/c773ce6e-42e1-45dc-bee7-328fe12016b4)
 
-# to check the installation, run ros2 doctor. Seems okay.
+
+If you need to check the installation, run ros2 doctor.
+```
+# 
 ros2 doctor
 
 # to list interfaces, run ros2 interface list. Also, run ros2 interface show sensor_msgs/msg/CameraInfo. So far, this the last step of findings.
@@ -213,3 +211,9 @@ sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/xorg-x11-server/1.20.
 
 /bin/Xvfb --help
 ```
+
+
+Useful weblinks
+- https://nvidia-isaac-ros.github.io/getting_started/index.html
+- https://github.com/NVIDIA-ISAAC-ROS
+- https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_common/index.html
