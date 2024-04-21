@@ -98,9 +98,15 @@ ros2 doctor
 ros2 interface list
 ```
 
-To proceed through a USB camera, see https://forums.developer.nvidia.com/t/isaac-ros-object-detection-usb-camera/278457
+### Is it possible to do the same with own jpeg fotos?
 DOES NOT WORK YET.
+It should, but I haven't found a solution for that. Simply exchanging `src/isaac_ros_object_detection/isaac_ros_detectnet/resources/test_image.jpg` does not work.
+
+### How to proceed through an USB camera?
+DOES NOT WORK YET. It should , accordingly to https://forums.developer.nvidia.com/t/isaac-ros-object-detection-usb-camera/278457
+
 ```
+sudo apt-get install ros-humble-usb-cam
 cd /workspaces/isaac_ros-dev/src
 # https://github.com/ros-drivers/usb_cam
 git clone https://github.com/ros-drivers/usb_cam.git
@@ -108,6 +114,18 @@ cd usb_cam
 rosdep install --from-paths src --ignore-src -y
 colcon build
 source install/setup.bash
+hash -r
+python -m pip install --upgrade pip
+pip3 install pydantic
+```
+
+`ros2 launch usb_cam camera.launch.py` fails with
+```
+[ERROR] [launch]: Caught exception in launch (see debug for traceback): Caught multiple exceptions when trying to load file of format [py]:
+ - PydanticUserError: If you use `@root_validator` with pre=False (the default) you MUST specify `skip_on_failure=True`. Note that `@root_validator` is deprecated and should be replaced with `@model_validator`.
+
+For further information visit https://errors.pydantic.dev/2.7/u/root-validator-pre-skip
+ - InvalidFrontendLaunchFileError: The launch file may have a syntax error, or its format is unknown
 ```
 
 Useful weblinks
