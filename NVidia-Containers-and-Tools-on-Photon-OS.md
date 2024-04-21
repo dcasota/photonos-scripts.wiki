@@ -110,6 +110,13 @@ colcon build
 source install/setup.bash
 ```
 
+Useful weblinks
+- https://nvidia-isaac-ros.github.io/getting_started/index.html
+- https://github.com/NVIDIA-ISAAC-ROS
+- https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_common/index.html
+
+# Various
+
 ## Vulkansdk
 See Nvidia VulkanSDK https://developer.nvidia.com/vulkan.
 
@@ -159,9 +166,6 @@ Image '/workspace/images/mug.jpg':
     13.224326 (968) = CUP
     10.422965 (505) = COFFEEPOT
 ```
-
-
-# various UNFINISHED
 
 ## Triton Inference Server without docker container
 
@@ -226,9 +230,3 @@ sudo rpm -ivh https://kojipkgs.fedoraproject.org//packages/xorg-x11-server/1.20.
 
 /bin/Xvfb --help
 ```
-
-
-Useful weblinks
-- https://nvidia-isaac-ros.github.io/getting_started/index.html
-- https://github.com/NVIDIA-ISAAC-ROS
-- https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_common/index.html
