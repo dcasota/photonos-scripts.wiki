@@ -73,7 +73,11 @@ sudo git lfs pull -X "" -I "resources/rosbags"
 
 cd ${ISAAC_ROS_WS}/src/isaac_ros_common && \
 sudo sed -i "s/--runtime nvidia/--gpus=\"device=0\"/g" ./scripts/run_dev.sh
+./scripts/run_dev.sh
+```
 
+Run inside the container.
+```
 sudo apt-get install -y ros-humble-isaac-ros-detectnet ros-humble-isaac-ros-triton ros-humble-isaac-ros-dnn-image-encoder
 cd /workspaces/isaac_ros-dev/src/isaac_ros_object_detection/isaac_ros_detectnet && \
   ./scripts/setup_model.sh --height 632 --width 1200 --config-file resources/quickstart_config.pbtxt
