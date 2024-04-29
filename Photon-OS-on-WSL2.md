@@ -381,6 +381,13 @@ The following recipe to accomplish the installation and configuration has been t
     ```
     You should get a similar [sample output](https://github.com/dcasota/photonos-scripts/files/13948048/v4l2-ctl.output.txt).
 
+   Option: Install sound utils (not stable, DOES NOT WORK)
+   ```
+   sudo tdnf install sysdig linux-drivers-sound linux-drivers-gpu alsa-utils
+   speaker-test -t sine -f 1000 -l 1
+   # issue: ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+   ```
+
 # Additional information
 
 ## Option: Prepare make use of vCenter Converter
