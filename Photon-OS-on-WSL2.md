@@ -266,6 +266,7 @@ The following recipe to accomplish the installation and configuration has been t
 
     # For dockerized Photon OS 5.0 with Kernel 6.1
     tag="6.1.21.2" 
+    sudo tdnf install -y rsync
 
     # For dockerized Photon OS 5.0 with Kernel 5.15
     # tag="5.15.153.1" 
