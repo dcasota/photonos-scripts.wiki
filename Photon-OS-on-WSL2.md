@@ -264,10 +264,11 @@ The following recipe to accomplish the installation and configuration has been t
 
     #see https://github.com/microsoft/WSL2-Linux-Kernel/releases
 
-    # For Photon OS 5.0 with Kernel 6.1
+    # For dockerized Photon OS 5.0 with Kernel 6.1
     tag="6.1.21.2" 
-    # For Photon OS 4.0
-    tag="5.15.153.1" 
+
+    # For dockerized Photon OS 5.0 with Kernel 5.15
+    # tag="5.15.153.1" 
 
     tagname=linux-msft-wsl-${tag}
     
