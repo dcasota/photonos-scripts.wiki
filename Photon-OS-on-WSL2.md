@@ -394,12 +394,6 @@ The following recipe to accomplish the installation and configuration has been t
     ```
     You should get a similar [sample output](https://github.com/dcasota/photonos-scripts/files/13948048/v4l2-ctl.output.txt).
 
-   Option: Install sound utils (not stable, DOES NOT WORK)
-   ```
-   sudo tdnf install sysdig linux-drivers-sound linux-drivers-gpu alsa-utils
-   speaker-test -t sine -f 1000 -l 1
-   # issue: ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
-   ```
 
 # Additional information
 
@@ -543,6 +537,136 @@ The following recipe to accomplish the installation and configuration has been t
   GNS: Processing Next Message Successful (0x20001)
   Returning LxGnsMessageResult [131073 - ]
   ```
+
+### ISSUE: Sound does not work. ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+
+   ```
+   sudo tdnf install sysdig linux-drivers-sound linux-drivers-gpu alsa-utils
+   speaker-test -t sine -f 1000 -l 1
+   # issue: ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+   ```
+
+   In `/mnt/wslg` there are logs.
+   stderr.log
+   ```
+   [11:31:52.825] <3>WSLGd: LogException:75: Exception: No such file or directory @../FontMonitor.cpp:280 (Start)
+   
+   [11:31:52.825] <5>WSLGd: Stop:330: FontMonitor: monitoring stopped.
+   dbus[16]: Unknown username "pulse" in message bus configuration file
+   glamor: 'wl_drm' not supported
+   Missing Wayland requirements for glamor GBM backend
+   Failed to initialize glamor, falling back to sw
+   The XKEYBOARD keymap compiler (xkbcomp) reports:
+   > Warning:          Unsupported maximum keycode 569, clipping.
+   >                   X11 cannot support keycodes above 255.
+   Errors from xkbcomp are not fatal to the X server
+   ```
+
+   pulseaudio.log
+   ```
+   (   0.000|   0.000) W: [pulseaudio] authkey.c: Failed to open cookie file '/home/wslg/.config/pulse/cookie': No such file or directory
+   (   0.000|   0.000) W: [pulseaudio] authkey.c: Failed to load authentication key '/home/wslg/.config/pulse/cookie': No such file or directory
+   (   0.000|   0.000) W: [pulseaudio] authkey.c: Failed to open cookie file '/home/wslg/.pulse-cookie': No such file or directory
+   (   0.000|   0.000) W: [pulseaudio] authkey.c: Failed to load authentication key '/home/wslg/.pulse-cookie': No such file or directory
+   (   0.005|   0.005) E: [pulseaudio] module-console-kit.c: GetSessionsForUnixUser() call failed: org.freedesktop.DBus.Error.ServiceUnknown: The name    org.freedesktop.ConsoleKit was not provided by any .service files
+   (   0.005|   0.000) E: [pulseaudio] module.c: Failed to load module "module-console-kit" (argument: ""): initialization failed.
+   (   0.007|   0.001) W: [pulseaudio] cli-command.c: stat('/etc/pulse/default.pa.d'): No such file or directory
+   (   0.513|   0.506) E: [rdp-sink] module-rdp-sink.c: RDP Sink - Trying to connect to /mnt/wslg/PulseAudioRDPSink
+   (   0.513|   0.000) E: [rdp-sink] module-rdp-sink.c: Connected failed
+   (   5.514|   4.999) E: [rdp-sink] module-rdp-sink.c: RDP Sink - Trying to connect to /mnt/wslg/PulseAudioRDPSink
+   (   5.514|   0.000) E: [rdp-sink] module-rdp-sink.c: RDP Sink - Connected to fd 1
+   ```
+
+   and two additional logs weston.log, wlog.log.
+
+
+
+   Research notes.
+   ```
+   # 1st attempt
+   sudo tdnf install -y dbus dbus-devel dbus-glib dbus-glib-devel dbus-broker
+   sudo systemctl restart dbus
+
+   # 2nd attempt
+   sudo tdnf install libcap-devel valgrind
+   sudo git clone https://github.com/microsoft/PulseAudio-mirror
+   cd PulseAudio-mirror
+   sudo meson build
+   sudo meson compile -C build
+   sudo build/src/daemon/pulseaudio -n -F build/src/daemon/default.pa -p $(pwd)/build/src/modules/
+   autoreconv -vif
+   # libflac, libogg,
+   # configure: WARNING: *** libvorbis and libopus)
+   # "MPEG support selected but external Lame library cannot be found.
+
+   # 3rd attempt
+   sudo git clone https://github.com/xiph/ogg
+   cd ogg
+   sudo ./autogen.sh
+   sudo ./configure
+   sudo make
+   sudo make install
+   cd ..
+
+   export LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
+
+   sudo ldconfig
+
+   sudo git clone https://github.com/xiph/vorbis
+   cd vorbis
+   sudo ./autogen.sh
+   sudo ./configure
+   sudo make
+   sudo make install
+   cd ..
+
+   sudo ldconfig
+
+   sudo git clone https://github.com/xiph/flac
+   cd flac
+   sudo ./autogen.sh
+   sudo ./configure
+   sudo make
+   sudo make install
+
+   sudo ldconfig
+
+   sudo git clone https://github.com/xiph/opus
+   cd opus
+   sudo ./autogen.sh
+   sudo ./configure
+   sudo make
+   sudo make install
+
+   sudo ldconfig
+
+   cd $HOME
+   curl -J -L -O https://johnvansickle.com/ffmpeg/builds/ffmpeg-git-amd64-static.tar.xz
+   sudo tar -xvf ffmpeg-git-amd64-static.tar.xz
+   export PATH=$HOME/ffmpeg-git-20240504-amd64-static:$PATH
+
+   sudo git clone https://github.com/libsndfile/libsndfile
+   cd libsndfile
+   sudo ./configure --enable-werror
+   sudo ./Scripts/cmake-build.sh
+   cd ..
+
+   sudo tdnf install -y autoconf-archive
+   sudo git clone https://github.com/chirlu/sox.git
+   cd sox
+   sudo autoreconf -i
+   sudo ./configure --enable-pulseaudio
+
+   sudo git clone https://gitlab.freedesktop.org/pipewire/pipewire.git
+   cd pipewire
+   sudo tdnf install -y dbus dbus-glib dbus-glib-devel
+   sudo ./autogen.sh
+   sudo make
+   sudo make install
+
+   sudo tdnf remove alsa-lib
+   sudo rpm -ivh https://ftp.lysator.liu.se/pub/opensuse/distribution/leap/15.5/repo/oss/x86_64/libasound2-1.2.8-150500.1.1.x86_64.rpm
+   ```
 
 ### ISSUE: dmesg and journalctl show a few error messages. How to avoid these?
 `PCI (not supported)`  
