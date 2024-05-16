@@ -262,7 +262,13 @@ The following recipe to accomplish the installation and configuration has been t
     ROOTLESS_USER="dcaso"
     distroname="Ph5"
 
-    tag="5.15.146.1" #see https://github.com/microsoft/WSL2-Linux-Kernel/releases
+    #see https://github.com/microsoft/WSL2-Linux-Kernel/releases
+
+    # For Photon OS 5.0 with Kernel 6.1
+    tag="6.1.21.2" 
+    # For Photon OS 4.0
+    tag="5.15.153.1" 
+
     tagname=linux-msft-wsl-${tag}
     
     sudo tdnf makecache
