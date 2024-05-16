@@ -39,7 +39,9 @@ The following recipe to accomplish the installation and configuration has been t
     ```
     start-process "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe"
     ```
-   Close the Powershell window.
+    Close the Powershell window.
+    Issue Docker Desktop releases 4.29, 4.30: If it does not start, stop WSL Service.
+                                              In Docker Desktop remove WSL 2 integration, and restart Docker Desktop.
 
 3) Open a new Powershell Terminal (Administrator) and prepare Photon OS docker container 
 
