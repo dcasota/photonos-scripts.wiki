@@ -289,10 +289,10 @@ The following recipe to accomplish the installation and configuration has been t
     sudo chmod 777 .config
     # enter on each question item the default selection
     sudo make -j$(nproc) KCONFIG_CONFIG=.config
-    sudo make modules_install -j$(nproc)
+    sudo make modules_install headers_install -j$(nproc)
     sudo make install -j$(nproc)
-    
-    cp /usr/local/src/${tag}-microsoft-standard/vmlinux /mnt/c/Users/$ROOTLESS_USER/$distroname/vmlinux
+    cp /usr/local/src/${tag}-microsoft-standard/arch/x86/boot/bzImage /mnt/c/Users/$ROOTLESS_USER/$distroname/vmlinux
+    # cp /usr/local/src/${tag}-microsoft-standard/vmlinux /mnt/c/Users/$ROOTLESS_USER/$distroname/vmlinux
     exit
     ```
 
