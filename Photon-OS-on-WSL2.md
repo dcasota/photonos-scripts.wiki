@@ -321,10 +321,13 @@ The following recipe to accomplish the installation and configuration has been t
     winget install --interactive --exact dorssel.usbipd-win --force
     
     # close Powershell Terminal (Administrator)
+    ```
     
-    # In Docker Desktop > Settings > Resources > WSL integration > Enable integration with additional distros: Ph5 > Apply & restart, if needed,
+    If using Docker Desktop, in Docker Desktop > Settings > Resources > WSL integration > Enable integration with additional distros: Ph5 > Apply & restart, if needed.
     
-    # reopen Powershell Terminal (Administrator)
+
+    Reopen Powershell Terminal (Administrator).
+    ```
     #change here
     $ROOTLESS_USER="dcaso"
     $distroname="Ph5"
