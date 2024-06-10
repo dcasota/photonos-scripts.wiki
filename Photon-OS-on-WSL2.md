@@ -685,6 +685,50 @@ The following recipe to accomplish the installation and configuration has been t
 
    sudo tdnf remove alsa-lib
    sudo rpm -ivh https://ftp.lysator.liu.se/pub/opensuse/distribution/leap/15.5/repo/oss/x86_64/libasound2-1.2.8-150500.1.1.x86_64.rpm
+
+   # another attempt
+   sudo tdnf install -y autogen
+   sudo git clone -b master https://github.com/libsndfile/libsndfile/
+   cd src
+   sudo curl -J -L -O https://raw.githubusercontent.com/libsndfile/libsndfile/master-evpobr/src/test_endswap.c
+   cd ..
+   cd tests
+   sudo git clone -b master-evpobr https://github.com/libsndfile/libsndfile/
+   sudo cp ./libsndfile/tests/*.c .
+   sudo rm -r -f libsndfile/
+   cd ..
+   sudo make install
+
+
+   sudo tdnf install -y wayland wayland-devel wayland-protocols wayland-protocols-devel
+   sudo tdnf install -y libxkbcommon libxkbcommon-devel libxkbcommon-x11 libxkbcommon-x11-devel
+   sudo groupadd audio
+   sudo useradd pulse -m -g users -G sudo,wheel
+   echo "pulse ALL=(ALL) NOPASSWD: ALL" | sudo tee -a /etc/sudoers
+   sudo usermod -a -G audio pulse
+
+   cd $HOME
+   git clone https://github.com/libsdl-org/SDL
+   cd SDL
+   sudo cmake -S . -B build
+   sudo cmake --build build
+   sudo cmake --install build
+
+
+   wsl -d Ph5 --system -u root
+   cp -vr /home/wslg/ /mnt/c/Users/dcaso
+   exit
+   wsl -d Ph5 -u dcaso -e /bin/bash
+   sudo cp -vr /mnt/c/Users/dcaso/wslg /home
+   sudo chmod 777 /home/wslg/.config/pulse/cookie
+   sudo mkdir -p /etc/pulse/default.pa.d
+
+
+   sudo tdnf install -y gstreamer gstreamer-devel gstreamer-plugins-base gstreamer-plugins-base-devel gst-plugins-bad gst-plugins-bad-devel
+   sudo tdnf install -y libdrm libdrm-devel mesa mesa-libgbm mesa-libgbm-devel mesa-vulkan-drivers vulkan-headers vulkan-loader-devel vulkan-tools 
+   sudo tdnf install -y python3-lxml python3-sphinx libapparmor-devel readline-devel
+   sudo tdnf install -y dbus-glib dbus-glib-devel glib-devel glibc-devel glibc-i18n glibc-tools glibmm-devel json-glib-devel linux-drivers-intel-i40e linux-drivers-intel-ice
+
    ```
 
 ### ISSUE: dmesg and journalctl show a few error messages. How to avoid these?
