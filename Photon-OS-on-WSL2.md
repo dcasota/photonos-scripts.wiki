@@ -601,15 +601,21 @@ The following recipe to accomplish the installation and configuration has been t
 
    Research notes.
    ```
-   # 1st attempt
-   sudo tdnf install -y dbus dbus-devel dbus-glib dbus-glib-devel dbus-broker
-   sudo systemctl restart dbus
-
-   # 2nd attempt
-   sudo tdnf install libcap-devel valgrind
+   sudo tdnf install -y git meson build-essential which clang doxygen cmake libgssglue json-c systemd-devel libjpeg-turbo libjpeg-turbo-devel libgudev alsa-lib alsa-lib-devel alsa-utils json-c-devel libgssglue-devel libXcursor-devel libXi-devel libXinerama-devel libXrandr-devel ninja-build
+    sudo tdnf install -y gstreamer gstreamer-devel gstreamer-plugins-base gstreamer-plugins-base-devel libtiff libtiff-devel lttng-tools lttng-ust lttng-ust-devel libglvnd-devel libglvnd-opengl mesa
+   sudo tdnf install -y dbus dbus-devel dbus-glib dbus-glib-devel dbus-broker libcap-devel valgrind autogen
    sudo git clone https://github.com/microsoft/PulseAudio-mirror
    cd PulseAudio-mirror
-   sudo meson build
+
+   sudo git clone https://github.com/libsndfile/libsndfile
+   cd libsndfile
+   sudo autoreconf -vif
+   sudo ./configure --enable-werror
+   sudo make
+   sudo make install
+   cd ..
+
+   sudo meson build # FAILS
    sudo meson compile -C build
    sudo build/src/daemon/pulseaudio -n -F build/src/daemon/default.pa -p $(pwd)/build/src/modules/
    autoreconv -vif
@@ -663,12 +669,7 @@ The following recipe to accomplish the installation and configuration has been t
    sudo tar -xvf ffmpeg-git-amd64-static.tar.xz
    export PATH=$HOME/ffmpeg-git-20240504-amd64-static:$PATH
 
-   sudo git clone https://github.com/libsndfile/libsndfile
-   cd libsndfile
-   sudo ./configure --enable-werror
-   sudo ./Scripts/cmake-build.sh
-   cd ..
-
+   
    sudo tdnf install -y autoconf-archive
    sudo git clone https://github.com/chirlu/sox.git
    cd sox
