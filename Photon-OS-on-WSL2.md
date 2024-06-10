@@ -269,6 +269,7 @@ The following recipe to accomplish the installation and configuration has been t
 
     # Unsure if needed or not
     sudo tdnf install -y sysdig linux-drivers-sound linux-drivers-gpu alsa-utils alsa-lib linux-devel linux-firmware
+    sudo tdnf install -y grub2-efi grub2-efi-image dmidecode dracut
 
     # see https://github.com/microsoft/WSL2-Linux-Kernel/releases
 
