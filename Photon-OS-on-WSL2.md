@@ -293,7 +293,7 @@ The following recipe to accomplish the installation and configuration has been t
     # Option1: use the kernel template Microsoft/config-wsl
     sudo cp Microsoft/config-wsl .config
 
-    # Option2: ake actual Photon OS kernel as template
+    # Option2: use actual Photon OS kernel as template
     # sudo cp /proc/config.gz config.gz
     # sudo gunzip config.gz
     # sudo cp config .config
