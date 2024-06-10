@@ -289,10 +289,6 @@ The following recipe to accomplish the installation and configuration has been t
     # prepare
     export TERM=linux
     sudo make clean
-    sudo make prepare modules_prepare
-
-    sudo cp /proc/config.gz config.gz
-    sudo gunzip config.gz
     
     # Option1: use the kernel template Microsoft/config-wsl
     sudo cp Microsoft/config-wsl .config
@@ -308,8 +304,8 @@ The following recipe to accomplish the installation and configuration has been t
 
     # configure kernel by `sudo make menuconfig` if necessary
     sudo chmod 777 .config
+    sudo make prepare modules_prepare
     # sudo make menuconfig
-
 
     sudo make -j$(nproc --all)
     sudo make -j$(nproc --all) modules_install headers_install install
