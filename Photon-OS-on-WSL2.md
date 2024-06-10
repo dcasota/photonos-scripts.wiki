@@ -277,7 +277,6 @@ The following recipe to accomplish the installation and configuration has been t
     tag="6.1.21.2"
     tagname=linux-msft-wsl-${tag}
     sudo git clone --depth 1 -b ${tagname} https://github.com/microsoft/WSL2-Linux-Kernel.git ${tag}-microsoft-standard
-    cd WSL2-Linux-Kernel
     sudo ln -s ${tag}-microsoft-standard ${tag}-microsoft-standard-WSL2+
     cd ${tag}-microsoft-standard-WSL2+
 
