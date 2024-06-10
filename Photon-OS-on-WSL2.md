@@ -308,6 +308,21 @@ The following recipe to accomplish the installation and configuration has been t
     sudo make prepare modules_prepare
     # sudo make menuconfig
 
+    sudo cp .config .config1
+    sed "s/CONFIG_VIDEO_DEV=m/CONFIG_VIDEO_DEV=y/" .config1 | sudo tee .config
+    sudo cp .config .config1
+    sed "s/# CONFIG_USB_VIDEO_CLASS is not set/CONFIG_USB_VIDEO_CLASS=y/" .config1 | sudo tee .config
+    sudo cp .config .config1
+    sed "s/CONFIG_SOUND=m/CONFIG_SOUND=y/" .config1 | sudo tee .config
+    sudo cp .config .config1
+    sed "s/CONFIG_SOUNDWIRE=m/CONFIG_SOUNDWIRE=y/" .config1 | sudo tee .config
+    echo "CONFIG_VIDEO_V4L2_SUBDEV_API=y" | sudo tee -a .config
+    echo "CONFIG_USB_VIDEO_CLASS_INPUT_EVDEV=y" | sudo tee -a .config
+    echo "CONFIG_VIDEOBUF2_CORE=y" | sudo tee -a .config
+    echo "CONFIG_VIDEOBUF2_V4L2=y" | sudo tee -a .config
+    echo "CONFIG_VIDEOBUF2_MEMOPS=y" | sudo tee -a .config
+    echo "CONFIG_VIDEOBUF2_VMALLOC=y" | sudo tee -a .config
+
     sudo make -j$(nproc --all)
     sudo make -j$(nproc --all) modules_install headers_install install
 
