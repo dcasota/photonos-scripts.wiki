@@ -274,17 +274,19 @@ The following recipe to accomplish the installation and configuration has been t
     # see https://github.com/microsoft/WSL2-Linux-Kernel/releases
 
     # For dockerized Photon OS 5.0 with Kernel 6.1
-    # tag="6.1.21.2"
-    # tagname=linux-msft-wsl-${tag}
-    # sudo git clone --depth 1 -b ${tagname} https://github.com/microsoft/WSL2-Linux-Kernel.git ${tag}-microsoft-standard
-    # cd WSL2-Linux-Kernel
-
-    # For dockerized Photon OS 5.0 with Kernel 5.15 e.g. "5.15.137.3", "5.15.146.1", "5.15.150.1", "5.15.153.1"
-    tag="5.15.137.3" 
+    tag="6.1.21.2"
     tagname=linux-msft-wsl-${tag}
     sudo git clone --depth 1 -b ${tagname} https://github.com/microsoft/WSL2-Linux-Kernel.git ${tag}-microsoft-standard
+    cd WSL2-Linux-Kernel
     sudo ln -s ${tag}-microsoft-standard ${tag}-microsoft-standard-WSL2+
     cd ${tag}-microsoft-standard-WSL2+
+
+    # For dockerized Photon OS 5.0 with Kernel 5.15 e.g. "5.15.137.3", "5.15.146.1", "5.15.150.1", "5.15.153.1"
+    # tag="5.15.137.3" 
+    # tagname=linux-msft-wsl-${tag}
+    # sudo git clone --depth 1 -b ${tagname} https://github.com/microsoft/WSL2-Linux-Kernel.git ${tag}-microsoft-standard
+    # sudo ln -s ${tag}-microsoft-standard ${tag}-microsoft-standard-WSL2+
+    # cd ${tag}-microsoft-standard-WSL2+
 
     # prepare
     export TERM=linux
