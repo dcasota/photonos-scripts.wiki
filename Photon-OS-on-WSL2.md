@@ -267,7 +267,10 @@ The following recipe to accomplish the installation and configuration has been t
     sudo tdnf install -y git ncurses-devel dwarves openssl-devel bc build-essential unzip elfutils-devel rsync
     cd /usr/local/src
 
-    #see https://github.com/microsoft/WSL2-Linux-Kernel/releases
+    # Unsure if needed or not
+    sudo tdnf install -y sysdig linux-drivers-sound linux-drivers-gpu alsa-utils alsa-lib linux-devel linux-firmware
+
+    # see https://github.com/microsoft/WSL2-Linux-Kernel/releases
 
     # For dockerized Photon OS 5.0 with Kernel 6.1
     # tag="6.1.21.2"
