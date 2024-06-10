@@ -274,7 +274,7 @@ The following recipe to accomplish the installation and configuration has been t
     tagname=linux-msft-wsl-${tag}
     
     sudo tdnf makecache
-    sudo tdnf install -y git ncurses-devel openssl-devel bc build-essential unzip elfutils-devel
+    sudo tdnf install -y git ncurses-devel dwarves openssl-devel bc build-essential unzip elfutils-devel
     cd /usr/local/src
     sudo git clone --depth 1 -b ${tagname} https://github.com/microsoft/WSL2-Linux-Kernel.git ${tag}-microsoft-standard
     sudo ln -s ${tag}-microsoft-standard ${tag}-microsoft-standard-WSL2+
