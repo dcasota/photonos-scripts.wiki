@@ -262,38 +262,55 @@ The following recipe to accomplish the installation and configuration has been t
     ROOTLESS_USER="dcaso"
     distroname="Ph5"
 
+    # prerequisites
+    sudo tdnf makecache
+    sudo tdnf install -y git ncurses-devel dwarves openssl-devel bc build-essential unzip elfutils-devel rsync
+    cd /usr/local/src
+
     #see https://github.com/microsoft/WSL2-Linux-Kernel/releases
 
     # For dockerized Photon OS 5.0 with Kernel 6.1
-    tag="6.1.21.2" 
-    sudo tdnf install -y rsync
+    # tag="6.1.21.2"
+    # tagname=linux-msft-wsl-${tag}
+    # sudo git clone --depth 1 -b ${tagname} https://github.com/microsoft/WSL2-Linux-Kernel.git ${tag}-microsoft-standard
+    # cd WSL2-Linux-Kernel
 
     # For dockerized Photon OS 5.0 with Kernel 5.15
-    # tag="5.15.153.1" 
-
+    tag="5.15.137.1" 
     tagname=linux-msft-wsl-${tag}
-    
-    sudo tdnf makecache
-    sudo tdnf install -y git ncurses-devel dwarves openssl-devel bc build-essential unzip elfutils-devel
-    cd /usr/local/src
     sudo git clone --depth 1 -b ${tagname} https://github.com/microsoft/WSL2-Linux-Kernel.git ${tag}-microsoft-standard
     sudo ln -s ${tag}-microsoft-standard ${tag}-microsoft-standard-WSL2+
     cd ${tag}-microsoft-standard-WSL2+
+
+    # prepare
+    export TERM=linux
+    sudo make clean
+    sudo make prepare modules_prepare
+
     sudo cp /proc/config.gz config.gz
     sudo gunzip config.gz
     
-    export TERM=linux
-    # sudo mv config .config
-    # Configure kernel by `sudo make menuconfig` or use the kernel template
-    sudo make clean
-    sudo curl -J -L -O https://github.com/dcasota/photonos-scripts/files/13948054/config-ubuntu22.04.txt
-    sudo mv config-ubuntu22.04.txt .config
+    # Option1: use the kernel template Microsoft/config-wsl
+    sudo cp Microsoft/config-wsl .config
+
+    # Option2: ake actual Photon OS kernel as template
+    # sudo cp /proc/config.gz config.gz
+    # sudo gunzip config.gz
+    # sudo cp config .config
+
+    # Option3: use the custom kernel template config-ubuntu22.04.txt
+    # sudo curl -J -L -O https://github.com/dcasota/photonos-scripts/files/13948054/config-ubuntu22.04.txt
+    # sudo mv config-ubuntu22.04.txt .config
+
+    # configure kernel by `sudo make menuconfig` if necessary
     sudo chmod 777 .config
-    # enter on each question item the default selection
-    sudo make -j$(nproc) KCONFIG_CONFIG=.config
-    sudo make modules_install headers_install -j$(nproc)
-    sudo make install -j$(nproc)
-    cp /usr/local/src/${tag}-microsoft-standard/arch/x86/boot/bzImage /mnt/c/Users/$ROOTLESS_USER/$distroname/vmlinux
+    # sudo make menuconfig
+
+
+    sudo make -j$(nproc --all)
+    sudo make -j$(nproc --all) modules_install headers_install install
+
+    cp /usr/local/src/${tag}-microsoft-standard/arch/x86_64/boot/bzImage /mnt/c/Users/$ROOTLESS_USER/$distroname/vmlinux
     # cp /usr/local/src/${tag}-microsoft-standard/vmlinux /mnt/c/Users/$ROOTLESS_USER/$distroname/vmlinux
     exit
     ```
