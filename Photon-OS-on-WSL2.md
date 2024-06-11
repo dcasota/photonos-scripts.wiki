@@ -318,6 +318,8 @@ The following recipe to accomplish the installation and configuration has been t
     sed "s/CONFIG_SOUND=m/CONFIG_SOUND=y/" .config1 | sudo tee .config
     sudo cp .config .config1
     sed "s/CONFIG_SOUNDWIRE=m/CONFIG_SOUNDWIRE=y/" .config1 | sudo tee .config
+    sudo cp .config .config1
+    sed "s/# CONFIG_SND_USB_AUDIO is not set/CONFIG_SND_USB_AUDIO=y/" .config1 | sudo tee .config
     echo "CONFIG_VIDEO_V4L2_SUBDEV_API=y" | sudo tee -a .config
     echo "CONFIG_USB_VIDEO_CLASS_INPUT_EVDEV=y" | sudo tee -a .config
     echo "CONFIG_VIDEOBUF2_CORE=y" | sudo tee -a .config
