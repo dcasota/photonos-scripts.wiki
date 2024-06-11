@@ -252,7 +252,7 @@ The following recipe to accomplish the installation and configuration has been t
     ```
     sudo chmod a+x $HOME/install.sh
     sudo /bin/bash $HOME/install.sh
-     
+    sudo rm $HOME/install.sh
     ```
 
 8) Option 2: Recompile kernel to make use of usb video connectivity.
