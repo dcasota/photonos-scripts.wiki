@@ -305,9 +305,11 @@ The following recipe to accomplish the installation and configuration has been t
 
     # configure kernel by `sudo make menuconfig` if necessary
     sudo chmod 777 .config
+
     sudo make prepare modules_prepare
     # sudo make menuconfig
 
+    # modifications
     sudo cp .config .config1
     sed "s/CONFIG_VIDEO_DEV=m/CONFIG_VIDEO_DEV=y/" .config1 | sudo tee .config
     sudo cp .config .config1
