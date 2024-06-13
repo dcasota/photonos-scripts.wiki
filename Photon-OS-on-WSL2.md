@@ -1,21 +1,32 @@
 To make run various Nvidia tutorials directly on a user laptop, the idea came up to use Photon OS on WSL2. The initiative has been specified at https://github.com/vmware/photon/issues/1532.
 
-The following recipe to accomplish the installation and configuration has been tested on
-- Lenovo Yoga Pro i9 with Nvidia RTX4070
-- Windows 11 Version 10.0.22631.3235
-- Powershell 5.1.22621.2506
-- WSL-Version: 2.1.5.0
-   - Kernelversion: 5.15.146.1-2
-   - WSLg-Version: 1.0.60
-   - MSRDC-Version: 1.2.5105
-   - Direct3D-Version: 1.611.1-81528511
-   - DXCore-Version: 10.0.25131.1002-220531-1700.rs-onecore-base2-hyp
-   - Windows-Version: 10.0.22631.3235
-- VMware Photon OS 5.0, PHOTON_BUILD_NUMBER=dde71ec57
+# Environment
 
-# Setup
+1) Summary
+   The following Photon OS recipe to accomplish the installation and configuration in WSL2 has been tested on
+   - Lenovo Yoga Pro i9 with Nvidia RTX4070  
+     https://pcsupport.lenovo.com/us/en/products/laptops-and-netbooks/yoga-series/yoga-pro-9-16irp8/downloads/driver-list
+     https://www.nvidia.com/de-de/geforce/drivers/
+   - Windows 11 Version 10.0.22631.3235  
+     https://www.microsoft.com/en-us/software-download/windows11
+   - Powershell 5.1.22621.2506  
+     https://github.com/PowerShell/powershell/releases
+   - WSL-Version: 2.1.5.0  
+     https://github.com/microsoft/WSL/releases
+      - Kernelversion: 5.15.146.1-2
+      - WSLg-Version: 1.0.60
+      - MSRDC-Version: 1.2.5105
+      - Direct3D-Version: 1.611.1-81528511
+      - DXCore-Version: 10.0.25131.1002-220531-1700.rs-onecore-base2-hyp
+      - Windows-Version: 10.0.22631.3235
+   - usbipd-Version: 4.2.0  
+     https://github.com/dorssel/usbipd-win
 
-1) Ensure WSL2 is installed and configured. 
+   Good to know:  
+   WSL-Version 2.1.5.0 works flawlessly. The newer WSL-Version 2.2.4 seems to block network traffic, luckily a downgrade to 2.1.5 is supported.
+   
+
+2) Ensure WSL2 is installed and configured. 
     ```
     # Open a Powershell Terminal (Administrator) 
     # see https://learn.microsoft.com/en-us/windows/wsl/install-manual#step-1---enable-the-windows-subsystem-for-linux
@@ -30,20 +41,26 @@ The following recipe to accomplish the installation and configuration has been t
    Optional: run `wsl --update`, install latest WSL2 release from https://github.com/microsoft/WSL/releases and
              WSL2 GUI (wslg) from https://github.com/microsoft/wslg/releases.
 
-2) Install Docker Desktop to make use of it importing Photon OS docker in WSL2 e.g. x86_64 version.
+2) Ensure Docker Desktop is installed to make use of it importing Photon OS docker in WSL2 e.g. x86_64 version.
     ```
     invoke-webrequest https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe -outfile "$env:userprofile\downloads\Docker Desktop Installer.exe"
     $oprocess = start-process "$env:userprofile\downloads\Docker Desktop Installer.exe" -passthru
     ```
-    Start Docker Desktop and configure it initially.
+
+# (Re-)Setup
+
+1) Docker  
+    Start Docker Desktop and configure it initially if necessary.
     ```
     start-process "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe"
     ```
-    Close the Powershell window.
-    Issue Docker Desktop releases 4.29, 4.30: If it does not start, stop WSL Service.
-                                              In Docker Desktop remove WSL 2 integration, and restart Docker Desktop.
+    Close the Powershell window.  
 
-3) Open a new Powershell Terminal (Administrator) and prepare Photon OS docker container 
+    Good to know:  
+    - Issue in Docker Desktop releases 4.29 + 4.30:  
+      If docker does not start, open services .msc and stop WSL Service. In Docker Desktop remove WSL 2 integration, and restart Docker Desktop.
+
+2) Open a new Powershell Terminal (Administrator) and prepare Photon OS docker container 
 
     ```   
     docker pull photon:latest # docker pull photon release from https://hub.docker.com/_/photon/
@@ -57,7 +74,7 @@ The following recipe to accomplish the installation and configuration has been t
     docker container prune --force # docker container stop and prune
     ```
 
-4) Import Photon OS docker container and configure as WSL2 distro. 
+3) Import Photon OS docker container and configure as WSL2 distro. 
 
    Importing or starting a WSL2 distribution under Windows 11, actually starts two distributions:
    - the user Linux distribution
@@ -98,7 +115,7 @@ The following recipe to accomplish the installation and configuration has been t
     wsl -d $distroname -u root -e /bin/bash # Keep calm as it starts with "ERROR: UtilTranslatePathList". time settings will fix this.
     ```
 
-5) With the first boot, configure the following steps.
+4) With the first boot, configure the following steps.
     ```
     # this is a preparation to run Photon OS on WSL2 with a user. In addition, the user is used for docker rootless.
     # Change here.
@@ -199,7 +216,7 @@ The following recipe to accomplish the installation and configuration has been t
     exit
     ```
 
-6) Shutdown Photon OS on WSL2. 
+5) Shutdown Photon OS on WSL2. 
     ```
     wsl -d $distroname --shutdown
     ```
@@ -211,7 +228,7 @@ The following recipe to accomplish the installation and configuration has been t
     ```
     You can use this wsl'ified Photon OS now more or less like a typical installation.
   
-7)  Option 1: Configure Photon OS system to make use of docker and ssh. 
+6)  Option 1: Configure Photon OS system to make use of docker and ssh. 
     ```
     sudo cat <<EOFInstall | sudo tee $HOME/install.sh
      
@@ -255,8 +272,16 @@ The following recipe to accomplish the installation and configuration has been t
     sudo rm $HOME/install.sh
     ```
 
-8) Option 2: Recompile kernel to make use of usb video connectivity.
-    By default, usb video is not enabled. Hence, the first step is to recompile the kernel by using the kernel template e.g. [this](https://github.com/dcasota/photonos-scripts/files/13948054/config-ubuntu22.04.txt). It has been adopted from Ubuntu and works for Photon OS.
+7) Option 2: Recompile kernel to make use of usb connectivity.
+    By default, usb is not enabled. To enable the use of usb video and usb audio, the kernel configuration file .config has to be modified.  
+    
+    Here a configuration which enables usb video and audio. A bunch of vendor usb devices are marked as enabled.
+    - [kernel configuration file ](https://github.com/user-attachments/files/15818477/config-photon.txt)
+ 
+    (Do not use anymore: [old configuration](https://github.com/dcasota/photonos-scripts/files/13948054/config-ubuntu22.04.txt) )
+
+    The configuration file will be downloaded and used for the kernel recompilation.
+
     ```
     # change here
     ROOTLESS_USER="dcaso"
@@ -267,12 +292,10 @@ The following recipe to accomplish the installation and configuration has been t
     sudo tdnf install -y git ncurses-devel dwarves openssl-devel bc build-essential unzip elfutils-devel rsync
     cd /usr/local/src
 
-    # Unsure if needed or not
-    sudo tdnf install -y sysdig linux-drivers-sound linux-drivers-gpu alsa-utils alsa-lib linux-devel linux-firmware
-    sudo tdnf install -y grub2-efi grub2-efi-image dmidecode dracut
+    # sound utils
+    sudo tdnf install -y sysdig linux-drivers-sound linux-drivers-gpu alsa-utils alsa-lib linux-devel linux-firmware tree
 
     # see https://github.com/microsoft/WSL2-Linux-Kernel/releases
-
     # For dockerized Photon OS 5.0 with Kernel 6.1
     tag="6.1.21.2"
     tagname=linux-msft-wsl-${tag}
@@ -292,41 +315,25 @@ The following recipe to accomplish the installation and configuration has been t
     sudo make clean
     
     # Option1: use the kernel template Microsoft/config-wsl
-    sudo cp Microsoft/config-wsl .config
+    # sudo cp Microsoft/config-wsl .config
 
     # Option2: use actual Photon OS kernel as template
     # sudo cp /proc/config.gz config.gz
     # sudo gunzip config.gz
     # sudo cp config .config
 
-    # Option3: use the custom kernel template config-ubuntu22.04.txt
-    # sudo curl -J -L -O https://github.com/dcasota/photonos-scripts/files/13948054/config-ubuntu22.04.txt
-    # sudo mv config-ubuntu22.04.txt .config
+    # Option3: use the custom kernel template config-photon.txt
+    sudo curl -J -L -O https://github.com/user-attachments/files/15818477/config-photon.txt
+    sudo mv config-photon.txt .config
 
-    # configure kernel by `sudo make menuconfig` if necessary
+    # prepare
     sudo chmod 777 .config
-
     sudo make prepare modules_prepare
+
+    # reconfigure kernel by `sudo make menuconfig` if necessary
     # sudo make menuconfig
 
-    # modifications
-    sudo cp .config .config1
-    sed "s/CONFIG_VIDEO_DEV=m/CONFIG_VIDEO_DEV=y/" .config1 | sudo tee .config
-    sudo cp .config .config1
-    sed "s/# CONFIG_USB_VIDEO_CLASS is not set/CONFIG_USB_VIDEO_CLASS=y/" .config1 | sudo tee .config
-    sudo cp .config .config1
-    sed "s/CONFIG_SOUND=m/CONFIG_SOUND=y/" .config1 | sudo tee .config
-    sudo cp .config .config1
-    sed "s/CONFIG_SOUNDWIRE=m/CONFIG_SOUNDWIRE=y/" .config1 | sudo tee .config
-    sudo cp .config .config1
-    sed "s/# CONFIG_SND_USB_AUDIO is not set/CONFIG_SND_USB_AUDIO=y/" .config1 | sudo tee .config
-    echo "CONFIG_VIDEO_V4L2_SUBDEV_API=y" | sudo tee -a .config
-    echo "CONFIG_USB_VIDEO_CLASS_INPUT_EVDEV=y" | sudo tee -a .config
-    echo "CONFIG_VIDEOBUF2_CORE=y" | sudo tee -a .config
-    echo "CONFIG_VIDEOBUF2_V4L2=y" | sudo tee -a .config
-    echo "CONFIG_VIDEOBUF2_MEMOPS=y" | sudo tee -a .config
-    echo "CONFIG_VIDEOBUF2_VMALLOC=y" | sudo tee -a .config
-
+    # compile
     sudo make -j$(nproc --all)
     sudo make -j$(nproc --all) modules_install headers_install install
 
@@ -356,6 +363,8 @@ The following recipe to accomplish the installation and configuration has been t
     exit
     ```
 
+    If using Docker Desktop, in Docker Desktop > Settings > Resources > WSL integration > Enable integration with additional distros: Ph5 > Apply & restart, if needed.
+
     Install and configure usbip to redirect and use usb devices in wsl2.
     ```
     # update wsl
@@ -369,9 +378,9 @@ The following recipe to accomplish the installation and configuration has been t
     # close Powershell Terminal (Administrator)
     ```
     
-    If using Docker Desktop, in Docker Desktop > Settings > Resources > WSL integration > Enable integration with additional distros: Ph5 > Apply & restart, if needed.
+    In the following example, the laptop has a built-in video camera which is detected as usb camera .  
+    In addition, an attached Isy 14-1-usb-c adapter has an audio jack which is detected as usb audio device.  
     
-
     Reopen Powershell Terminal (Administrator).
     ```
     #change here
@@ -379,26 +388,33 @@ The following recipe to accomplish the installation and configuration has been t
     $distroname="Ph5"
     
     # find busid
-    PS C:\Users\youruser> usbipd list
+    PS C:\Users\dcaso> usbipd list
     Connected:
     BUSID  VID:PID    DEVICE                                                        STATE
-    2-4    04f2:b7c1  Integrated Camera, Integrated IR Camera, APP Mode             Not shared
+    2-4    04f2:b7c1  Integrated Camera, Integrated IR Camera, APP Mode             Attached
     2-10   8087:0033  Intel(R) Wireless Bluetooth(R)                                Not shared
-    3-2    0bda:8153  Realtek USB GbE Family Controller                             Not shared
-    4-1    046d:c046  USB-Eingabegerät                                              Not shared
+    3-1    1b3f:2008  USB Audio Device, USB-Eingabegerät                            Attached
+    3-2    05e3:0751  USB-Massenspeichergerät                                       Not shared
     4-3    046d:c316  USB-Eingabegerät                                              Not shared
+    4-4    046d:c046  USB-Eingabegerät                                              Not shared
+    5-1    0bda:8153  Realtek USB GbE Family Controller                             Not shared
     
     Persisted:
     GUID                                  DEVICE
+    23f3a5e2-bceb-4014-8b3c-4ac4034a646e  VMware USB Device
     
-    # bind the preferred device by busid
+    # bind the usb camera device by busid (already done)
     usbipd bind -b 2-4
+
+    # bind the usb audio device by busid (already done)
+    usbipd bind -b 3-1
     
     # start wsl and exit to background
     wsl -d $distroname -u $ROOTLESS_USER -e /bin/bash -c "echo 'wsl running in background..';exit"
     
-    # attach
-    usbipd attach --wsl -b 2-4
+    # attach usb devices
+    usbipd attach --wsl -b 2-4  
+    usbipd attach --wsl -b 3-1  
     
     # enter wsl again
     wsl -d $distroname -u $ROOTLESS_USER -e /bin/bash
@@ -406,17 +422,40 @@ The following recipe to accomplish the installation and configuration has been t
     # install utils
     sudo tdnf install -y usbutils
     
-    localuser [ /mnt/c/Users/youruser ]# lsusb
+    dcaso [ /mnt/c/Users/dcaso ]# lsusb
     Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+    Bus 001 Device 003: ID 1b3f:2008 Generalplus Technology Inc. USB Audio Device
     Bus 001 Device 002: ID 04f2:b7c1 Chicony Electronics Co., Ltd Integrated Camera
     Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
     
+      
+    # snd directory must be present
+    ls /dev/snd  
+    by-id    controlC0  controlC2  controlC4  pcmC0D0c  pcmC1D0c  pcmC1D1c  pcmC3D0p  pcmC4D0p  timer  
+    by-path  controlC1  controlC3  midiC2D0   pcmC0D0p  pcmC1D0p  pcmC1D1p  pcmC4D0c  seq  
+
+    # check the output for aplay  
+    sudo aplay -l | grep card
+    card 0: Dummy [Dummy], device 0: Dummy PCM [Dummy PCM]
+    card 1: Loopback [Loopback], device 0: Loopback PCM [Loopback PCM]
+    card 1: Loopback [Loopback], device 1: Loopback PCM [Loopback PCM]
+    card 3: pcsp [pcsp], device 0: pcspeaker [pcsp]
+    card 4: Device [USB Audio Device], device 0: USB Audio [USB Audio]
+
+    # configure usb audio device (card 4) as default audio device
+    sudo cat <<EOFSound | sudo tee /etc/asound.conf
+    defaults.pcm.card 4
+    defaults.ctl.card 4
+    EOFSound
+
+    # check sound
+    sudo aplay /usr/share/sounds/alsa/Front_Center.wav
+    speaker-test -t sine -f 1000 -l 1
+    
     # video0 must be present
     ls /dev/video0
-    ```
 
-    Option: Install video 4 linux.
-    ```
+    # Option: Install video 4 linux
     cd $HOME
     sudo tdnf install -y git meson build-essential which clang doxygen cmake libgssglue json-c systemd-devel libjpeg-turbo libjpeg-turbo-devel libgudev alsa-lib alsa-lib-devel alsa-utils json-c-devel libgssglue-devel libXcursor-devel libXi-devel libXinerama-devel libXrandr-devel ninja-build
     sudo tdnf install -y gstreamer gstreamer-devel gstreamer-plugins-base gstreamer-plugins-base-devel libtiff libtiff-devel lttng-tools lttng-ust lttng-ust-devel libglvnd-devel libglvnd-opengl mesa
@@ -557,7 +596,7 @@ The following recipe to accomplish the installation and configuration has been t
   echo "export PATH=/usr/bin:\$PATH" >> $HOME/.bashrc
   echo export DOCKER_HOST=unix:///run/user/$ROOTLESS_USER/docker.sock >> $HOME/.bashrc
   
-  docker run -it hello-world # does not work. docker daemon not detected
+  sudo docker run -it hello-world
   ```
 
 ### ISSUE: How to avoid check connection?
@@ -576,13 +615,15 @@ The following recipe to accomplish the installation and configuration has been t
   Returning LxGnsMessageResult [131073 - ]
   ```
 
-### ISSUE: Sound does not work. ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+### ISSUE: Sound in WSL2 does not work. 
+   This has to be distinguished in
+   - 1) Pulseaudio support -> does not work yet
+   - 2) laptop built-in audio hardware support -> does not work yet
+   - 3) usb-c attached audio devices -> works (see above)
 
-   ```
-   sudo tdnf install sysdig linux-drivers-sound linux-drivers-gpu alsa-utils
-   speaker-test -t sine -f 1000 -l 1
-   # issue: ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
-   ```
+#### Pulseaudio support 
+
+   Pulse audio support seems to be an issue in the actual Photon OS setup and configuration.
 
    In `/mnt/wslg` there are logs.
    stderr.log
@@ -616,7 +657,6 @@ The following recipe to accomplish the installation and configuration has been t
    ```
 
    and two additional logs weston.log, wlog.log.
-
 
 
    Research notes.
@@ -751,21 +791,56 @@ The following recipe to accomplish the installation and configuration has been t
 
    ```
 
-### ISSUE: dmesg and journalctl show a few error messages. How to avoid these?
-`PCI (not supported)`  
-`hv_vmbus (unknown guid)`  
-`libcuda.so.1 (not asymbolic link)`  
+#### laptop built-in audio hardware support
+   The laptop built-in audio hardware isn't detected automatically.
+
+   A speaker-test `speaker-test -t sine -f 1000 -l 1`fails with `ALSA lib confmisc.c:855:(parse_card) cannot find card '0'`.
+
+   Output alsa-info.sh.
+   ```
+   ALSA Information Script v 0.5.3
+   --------------------------------
+   
+   This script visits the following commands/files to collect diagnostic
+   information about your ALSA installation and sound related hardware.
+   
+     dmesg
+     lspci
+     aplay
+     amixer
+     alsactl
+     rpm, dpkg
+     /proc/asound/
+     /sys/class/sound/
+     ~/.asoundrc (etc.)
+   
+   See '/usr/sbin/alsa-info.sh --help' for command line options.
+   
+   /usr/sbin/alsa-info.sh: line 478: /proc/asound/modules: No such file or directory
+   cat: /tmp/alsa-info.Cy535VqKIW/sdwstatus.tmp: No such file or directory
+   cat: /tmp/alsa-info.Cy535VqKIW/alsamodules.tmp: No such file or directory
+   cat: /proc/asound/modules: No such file or directory
+   
+   Your ALSA information is in /tmp/alsa-info.txt.2SNknRW67y
+   ```
+
+   `sudo alsamixer` opens the user interface, but the laptop built-in audio device is not recognized.  Same for `sudo amixer`.
+   ![image](https://github.com/dcasota/photonos-scripts/assets/14890243/3d251fbc-e3ed-44f2-88c5-acc0fcb0bcf3)
+
+
+### ISSUE: dmesg and journalctl show a few error messages in Photon OS 5.x with WSL-kernel 6.1.21. How to avoid these?
 `dxgk (dxgkio_query_adapter_info: Ioctl failed: -22)`  
 `potentially unexpected fatal signal 11`  
 `systemd-coredump (Failed to connect to coredump service: No such file or directory)`  
+`ERROR: WaitForBootProcess:3335: /sbin/init failed to start within 10000`
+`(udev-worker)[106]: controlC4: Process '/usr/sbin/alsactl restore 4' failed with exit code 99`
 `usr/lib/udev/rules.d/60-block-scheduler.rules (Failed to write ATTR), etc/udev/rules.d/60-ioschedulers.rules (Failed to write ATTR)`  
 `/proc/sys/fs/binfmt_misc/WSLInterop-late (Permission denied)`  
-`iptables (Module nf_conntrack not found in directory /lib/modules/5.15.133.1-microsoft-standard-WSL2`  
-`Module xt_LOG not found in directory /lib/modules/5.15.133.1-microsoft-standard-WSL2)`  
+`modprobe: FATAL: Module aufs not found in directory /lib/modules/6.1.21.2-microsoft-standard-WSL2+`
 `Kernel reports TIME_ERROR: 0x41 (Clock Unsynchronized)`  
 
-[dmesg.txt](https://github.com/vmware/photon/files/13855505/dmesg.txt)
-[journal.txt](https://github.com/vmware/photon/files/13855507/journal.txt)
+[(old) dmesg.txt](https://github.com/vmware/photon/files/13855505/dmesg.txt)
+[(old) journal.txt](https://github.com/vmware/photon/files/13855507/journal.txt)
 
 ### How to use Photon OS kernel?
 How to use Photon OS kernel instead of cbl mariner as default ? (and not only the dockerized Photon OS distro.)
