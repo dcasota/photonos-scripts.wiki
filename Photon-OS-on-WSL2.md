@@ -19,11 +19,13 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
       - Direct3D-Version: 1.611.1-81528511
       - DXCore-Version: 10.0.25131.1002-220531-1700.rs-onecore-base2-hyp
       - Windows-Version: 10.0.22631.3235
+     Use `wsl --update` to update if necessary.
+     Good to know:  
+     WSL-Version 2.1.5.0 works flawlessly. The newer WSL-Version 2.2.4 seems to block network traffic, luckily a downgrade to 2.1.5 is supported.
    - usbipd-Version: 4.2.0  
      https://github.com/dorssel/usbipd-win
 
-   Good to know:  
-   WSL-Version 2.1.5.0 works flawlessly. The newer WSL-Version 2.2.4 seems to block network traffic, luckily a downgrade to 2.1.5 is supported.
+
    
 
 2) Ensure WSL2 is installed and configured. 
@@ -369,13 +371,10 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     If using Docker Desktop, in Docker Desktop > Settings > Resources > WSL integration > Enable integration with additional distros: Ph5 > Apply & restart, if needed.
 
     Install and configure usbip to redirect and use usb devices in wsl2.
-    ```
-    # update wsl
-    wsl --update
-    
-    # installation of usbipd
+    ```   
+    # (re-)installation of usbipd
     winget install usbipd --force
-    # this seems to be necessary for the usbip client tool
+    # (re-)installation seems to be necessary for the usbip client tool
     winget install --interactive --exact dorssel.usbipd-win --force
     
     # close Powershell Terminal (Administrator)
@@ -478,9 +477,10 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
 
 # Additional information
 
-## Option: Prepare make use of vCenter Converter
+## Prepare make use of vCenter Converter
 
-    WSL2 afaik isn't supported yet. The following steps are prerequisites.
+    Converting a WSL2 installation with VMware vCenter Converter does not work.
+    The following steps were found to be necessary to reach a point where VMware vCenter Converter would be ready to readout the disk.
     
     On Photon OS, install additional packages for vCenter Converter Worker.
     ```
