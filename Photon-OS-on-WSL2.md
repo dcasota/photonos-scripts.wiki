@@ -798,7 +798,7 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
 #### laptop built-in audio hardware support
    The laptop built-in audio hardware isn't detected automatically.
 
-   A speaker-test `speaker-test -t sine -f 1000 -l 1`fails with `ALSA lib confmisc.c:855:(parse_card) cannot find card '0'`.
+   A speaker-test `speaker-test -t sine -f 1000 -l 1` fails with `ALSA lib confmisc.c:855:(parse_card) cannot find card '0'`.  
 
    Output alsa-info.sh.
    ```
@@ -828,7 +828,8 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
    Your ALSA information is in /tmp/alsa-info.txt.2SNknRW67y
    ```
 
-   `sudo alsamixer` opens the user interface, but the laptop built-in audio device is not recognized.  Same for `sudo amixer`.
+   `sudo alsamixer` opens the user interface, but the laptop built-in audio device is not recognized.  Same for `sudo amixer`.  
+
    ![image](https://github.com/dcasota/photonos-scripts/assets/14890243/3d251fbc-e3ed-44f2-88c5-acc0fcb0bcf3)
 
 
