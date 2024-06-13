@@ -316,6 +316,9 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     
     # Option1: use the kernel template Microsoft/config-wsl
     # sudo cp Microsoft/config-wsl .config
+    # The Microsoft template must be modified to allow a bunch of vendor devices.
+    # Unfinished / do not use [modify.sh](https://github.com/user-attachments/files/15820415/run.txt)
+
 
     # Option2: use actual Photon OS kernel as template
     # sudo cp /proc/config.gz config.gz
@@ -468,8 +471,9 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     sudo ninja -C build/ install
     cd ./build/utils/v4l2-ctl
     sudo ./v4l2-ctl --all
+    # You should get a similar [sample output](https://github.com/dcasota/photonos-scripts/files/13948048/v4l2-ctl.output.txt).
     ```
-    You should get a similar [sample output](https://github.com/dcasota/photonos-scripts/files/13948048/v4l2-ctl.output.txt).
+   
 
 
 # Additional information
