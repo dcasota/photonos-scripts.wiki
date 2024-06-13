@@ -49,20 +49,21 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     $oprocess = start-process "$env:userprofile\downloads\Docker Desktop Installer.exe" -passthru
     ```
 
+    Close the Powershell window. 
+
 # (Re-)Setup
 
-1) Docker  
-    Start Docker Desktop and configure it initially if necessary.
+1) Open a new Powershell Terminal (Administrator) and start Docker Desktop. Configure it initially if necessary.
     ```
     start-process "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe"
     ```
-    Close the Powershell window.  
+     
 
     Good to know:  
     - Issue in Docker Desktop releases 4.29 + 4.30:  
       If docker does not start, open services .msc and stop WSL Service. In Docker Desktop remove WSL 2 integration, and restart Docker Desktop.
 
-2) Open a new Powershell Terminal (Administrator) and prepare Photon OS docker container 
+2) Prepare Photon OS docker container 
 
     ```   
     docker pull photon:latest # docker pull photon release from https://hub.docker.com/_/photon/
