@@ -49,6 +49,7 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     dism /Online /Enable-Feature /All /FeatureName:Microsoft-Windows-Subsystem-Linux /norestart
     dism /Online /Enable-feature /All /featurename:VirtualMachinePlatform /norestart
     dism /Online /Enable-feature /All /featurename:HypervisorPlatform /norestart
+    dism /Online /Enable-feature /featurename:Containers /norestart
     bcdedit /set hypervisorlaunchtype auto
     # reboot
     ```
