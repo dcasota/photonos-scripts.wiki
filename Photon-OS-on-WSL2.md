@@ -30,7 +30,7 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
 
 2) Ensure WSL2 is installed and configured. 
     ```
-    # Uninstall any previous installation
+    # Uninstall any previous installation if necessary
     # Open a Powershell Terminal (Administrator) 
     wsl --unregister <distribution-name> # for each distro
     wsl --uninstall
@@ -41,6 +41,7 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     dism /Online /disable-feature /featurename:Containers /norestart
     bcdedit /set hypervisorlaunchtype off
     # uninstall docker desktop
+    wusa /uninstall /kb:5039212 # https://github.com/microsoft/WSL/issues/11675#issuecomment-2172538707
 
     # Install
     # see https://learn.microsoft.com/en-us/windows/wsl/install-manual#step-1---enable-the-windows-subsystem-for-linux
