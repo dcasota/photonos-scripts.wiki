@@ -30,12 +30,24 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
 
 2) Ensure WSL2 is installed and configured. 
     ```
+    # Uninstall any previous installation
     # Open a Powershell Terminal (Administrator) 
+    wsl --unregister <distribution-name> # for each distro
+    wsl --uninstall
+    dism /online /disable-feature /featurename:VirtualMachinePlatform /norestart
+    dism /Online /disable-Feature /FeatureName:Microsoft-Windows-Subsystem-Linux /norestart
+    dism /online /disable-feature /featurename:microsoft-hyper-v-all /norestart
+    dism /Online /disable-feature /featurename:HypervisorPlatform /norestart
+    dism /Online /disable-feature /featurename:Containers /norestart
+    bcdedit /set hypervisorlaunchtype off
+    # uninstall docker desktop
+
+    # Install
     # see https://learn.microsoft.com/en-us/windows/wsl/install-manual#step-1---enable-the-windows-subsystem-for-linux
+    dism /Online /Enable-Feature /All /FeatureName:Microsoft-Hyper-V /norestart # not necessary accordingly to prerequisites but helps for vswitch
     dism /Online /Enable-Feature /All /FeatureName:Microsoft-Windows-Subsystem-Linux /norestart
-    # see https://learn.microsoft.com/en-us/windows/wsl/install-manual#step-3---enable-virtual-machine-feature
-    dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart
-    # dism /Online /Enable-Feature /All /FeatureName:Microsoft-Hyper-V /norestart # not necessary accordingly to prerequisites
+    dism /Online /Enable-feature /All /featurename:VirtualMachinePlatform /norestart
+    dism /Online /Enable-feature /All /featurename:HypervisorPlatform /norestart
     bcdedit /set hypervisorlaunchtype auto
     # reboot
     ```
