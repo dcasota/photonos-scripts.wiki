@@ -354,8 +354,9 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     # sudo make menuconfig
 
     # compile
-    sudo make -j$(nproc --all)
-    sudo make -j$(nproc --all) modules_install headers_install install
+    sudo make -j $(expr $(nproc) - 1) KCONFIG_CONFIG=.config modules
+    sudo make -j $(expr $(nproc) - 1) KCONFIG_CONFIG=.config modules_install
+    sudo make -j $(expr $(nproc) - 1) KCONFIG_CONFIG=.config
 
     cp /usr/local/src/${tag}-microsoft-standard/arch/x86_64/boot/bzImage /mnt/c/Users/$ROOTLESS_USER/$distroname/vmlinux
     # cp /usr/local/src/${tag}-microsoft-standard/vmlinux /mnt/c/Users/$ROOTLESS_USER/$distroname/vmlinux
