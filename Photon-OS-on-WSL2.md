@@ -293,8 +293,8 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     By default, usb is not enabled. To enable the use of usb video and usb audio, the kernel configuration file .config has to be modified.  
     
     Here a configuration which enables usb video and audio. A bunch of vendor usb devices are marked as enabled.
-    - [kernel configuration file ](https://github.com/user-attachments/files/15818477/config-photon.txt)
- 
+    - [kernel configuration file ](https://github.com/user-attachments/files/15889740/config-photon.txt)  
+
     (Do not use anymore: [old configuration](https://github.com/dcasota/photonos-scripts/files/13948054/config-ubuntu22.04.txt) )
 
     The configuration file will be downloaded and used for the kernel recompilation.
@@ -343,7 +343,7 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     # sudo cp config .config
 
     # Option3: use the custom kernel template config-photon.txt
-    sudo curl -J -L -O https://github.com/user-attachments/files/15818477/config-photon.txt
+    sudo curl -J -L -O https://github.com/user-attachments/files/15889740/config-photon.txt
     sudo mv config-photon.txt .config
 
     # prepare
