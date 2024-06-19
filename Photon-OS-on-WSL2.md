@@ -848,6 +848,21 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
 
    ![image](https://github.com/dcasota/photonos-scripts/assets/14890243/3d251fbc-e3ed-44f2-88c5-acc0fcb0bcf3)
 
+### ISSUE: systemd status fails output
+see https://github.com/microsoft/WSL/issues/8879
+```
+dcaso [ /mnt/c/Users/dcaso ]$ sudo systemctl status --no-pager
+● ltdca
+    State: running
+    Units: 306 loaded (incl. loaded aliases)
+     Jobs: 0 queued
+   Failed: 0 units
+    Since: Wed 2024-06-19 20:32:34 CEST; 3min 57s ago
+  systemd: v253.19-4.ph5
+  Tainted: cgroupsv1
+   CGroup: /
+Failed to dump process list for 'ltdca', ignoring: Input/output error
+```
 
 ### ISSUE: dmesg and journalctl show a few error messages in Photon OS 5.x with WSL-kernel 6.1.21. How to avoid these?
 `dxgk (dxgkio_query_adapter_info: Ioctl failed: -22)`  
