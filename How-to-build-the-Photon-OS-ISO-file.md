@@ -43,6 +43,12 @@
    # specify the photon os branch
    git clone -b $PHOTON_RELEASE https://github.com/vmware/photon.git
    cd photon/
+
+   # new findings June 26th 2024
+   sudo python3 -m venv .venv
+   source .venv/bin/activate
+   sudo pip3 install docker
+   sudo pip3 install pyOpenSSL
    ```
 
    Start make build. Sometimes the process breaks and can be restarted by a loop to finish a few more packages.
