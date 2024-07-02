@@ -34,7 +34,7 @@ tdnf install -y docker-rootless
 
 # https://docs.docker.com/engine/install/linux-postinstall/
 # Manage docker as a non-root user
-ROOTLESS_USER="dcasota" # change here
+ROOTLESS_USER="rootless" # change here
 useradd -m -f -1 -G adm,sudo,docker,wheel $ROOTLESS_USER && newgrp docker
 # change password of $ROOTLESS_USER
 passwd $ROOTLESS_USER
