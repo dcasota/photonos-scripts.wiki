@@ -58,7 +58,7 @@ passwd $ROOTLESS_USER
 sysctl --system
 modprobe ip_tables
 
-ssh $ROOTLESS_USER@localhost '/tmp/rootless.sh && exit'
+ssh ${ROOTLESS_USER:+${ROOTLESS_USER}@}localhost '/tmp/rootless.sh && exit'
 rm -f /tmp/rootless.sh
 
 # https://docs.docker.com/engine/install/linux-postinstall/#configure-docker-to-start-on-boot-with-systemd
