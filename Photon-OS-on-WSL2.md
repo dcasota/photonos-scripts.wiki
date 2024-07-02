@@ -300,6 +300,7 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     The configuration file will be downloaded and used for the kernel recompilation.
 
     ```
+    sudo cat <<EOFKernelCompile | sudo tee $HOME/kernelcompile.sh
     # change here
     ROOTLESS_USER="dcaso"
     distroname="Ph5"
@@ -360,8 +361,17 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
 
     cp /usr/local/src/${tag}-microsoft-standard/arch/x86_64/boot/bzImage /mnt/c/Users/$ROOTLESS_USER/$distroname/vmlinux
     # cp /usr/local/src/${tag}-microsoft-standard/vmlinux /mnt/c/Users/$ROOTLESS_USER/$distroname/vmlinux
+    EOFKernelCompile
+    ```
+    Run the kernel compile script.
+    ```
+    sudo chmod a+x $HOME/kernelcompile.sh
+    sudo /bin/bash $HOME/kernelcompile.sh
+    sudo rm $HOME/kernelcompile.sh
+
     exit
     ```
+    
 
     Shutdown wsl and make use of the new kernel in .wslconfig.
     ```
