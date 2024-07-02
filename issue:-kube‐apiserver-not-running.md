@@ -37,6 +37,7 @@ dockerd-rootless-setuptool.sh install
 echo 'export PATH=/usr/local/bin:$PATH' >> ~/.bash_profile
 echo 'export DOCKER_HOST=unix:///run/user/$(id -u)/docker.sock' >> ~/.bash_profile
 EOFROOTLESS
+chmod a+x /tmp/rootless.sh
 
 # https://docs.docker.com/engine/install/linux-postinstall/
 # Manage docker as a non-root user
