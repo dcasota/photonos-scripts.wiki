@@ -316,10 +316,10 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     # see https://github.com/microsoft/WSL2-Linux-Kernel/releases
     # For dockerized Photon OS 5.0 with Kernel 6.1
     tag="6.1.21.2"
-    tagname=linux-msft-wsl-${tag}
-    sudo git clone --depth 1 -b ${tagname} https://github.com/microsoft/WSL2-Linux-Kernel.git ${tag}-microsoft-standard
-    sudo ln -s ${tag}-microsoft-standard ${tag}-microsoft-standard-WSL2+
-    cd ${tag}-microsoft-standard-WSL2+
+    tagname=linux-msft-wsl-\${tag}
+    sudo git clone --depth 1 -b \${tagname} https://github.com/microsoft/WSL2-Linux-Kernel.git \${tag}-microsoft-standard
+    sudo ln -s \${tag}-microsoft-standard \${tag}-microsoft-standard-WSL2+
+    cd \${tag}-microsoft-standard-WSL2+
 
     # For dockerized Photon OS 5.0 with Kernel 5.15 e.g. "5.15.137.3", "5.15.146.1", "5.15.150.1", "5.15.153.1"
     # tag="5.15.137.3" 
@@ -355,11 +355,11 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     # sudo make menuconfig
 
     # compile
-    sudo make -j$(nproc --all) KCONFIG_CONFIG=.config modules
-    sudo make -j$(nproc --all) KCONFIG_CONFIG=.config modules_install
-    sudo make -j$(nproc --all) KCONFIG_CONFIG=.config
+    sudo make -j\$(nproc --all) KCONFIG_CONFIG=.config modules
+    sudo make -j\$(nproc --all) KCONFIG_CONFIG=.config modules_install
+    sudo make -j\$(nproc --all) KCONFIG_CONFIG=.config
 
-    cp /usr/local/src/${tag}-microsoft-standard/arch/x86_64/boot/bzImage /mnt/c/Users/$ROOTLESS_USER/$distroname/vmlinux
+    cp /usr/local/src/\${tag}-microsoft-standard/arch/x86_64/boot/bzImage /mnt/c/Users/\$ROOTLESS_USER/\$distroname/vmlinux
     # cp /usr/local/src/${tag}-microsoft-standard/vmlinux /mnt/c/Users/$ROOTLESS_USER/$distroname/vmlinux
     EOFKernelCompile
     ```
