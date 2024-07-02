@@ -45,7 +45,7 @@ chmod a+x /tmp/rootless.sh
 # Manage docker as a non-root user
 tdnf install -y sudo
 ROOTLESS_USER="rootless" # change here
-# systemd-managed see hhttps://rootlesscontaine.rs/getting-started/common/subuid/#specific-subuid-range-for-systemd-homed-users
+# systemd-managed see https://rootlesscontaine.rs/getting-started/common/subuid/#specific-subuid-range-for-systemd-homed-users
 uid="524288"
 useradd $ROOTLESS_USER -f -1 -m --uid $uid -g users -G docker
 echo "$ROOTLESS_USER:$uid:65536" >> /etc/subuid
