@@ -31,6 +31,8 @@ chage -m 0 root
 # https://vmware.github.io/photon/docs-v5/administration-guide/containers/docker-rootless-support/
 tdnf install -y shadow fuse slirp4netns libslirp
 tdnf install -y docker docker-rootless
+systemctl enable docker
+systemctl start docker
 cat <<EOFROOTLESS | tee /tmp/rootless.sh
 dockerd-rootless-setuptool.sh check
 dockerd-rootless-setuptool.sh install
