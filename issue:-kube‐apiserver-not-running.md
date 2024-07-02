@@ -30,34 +30,31 @@ chage -m 0 root
 
 # https://vmware.github.io/photon/docs-v5/administration-guide/containers/docker-rootless-support/
 tdnf install -y shadow fuse slirp4netns libslirp
-tdnf install -y docker-rootless
-
-# https://docs.docker.com/engine/install/linux-postinstall/
-# Manage docker as a non-root user
-ROOTLESS_USER="rootless" # change here
-useradd -m -f -1 -G adm,sudo,docker,wheel $ROOTLESS_USER && newgrp docker
-# change password of $ROOTLESS_USER
-passwd $ROOTLESS_USER
-
-tdnf install -y sudo
-# systemd-managed see hhttps://rootlesscontaine.rs/getting-started/common/subuid/#specific-subuid-range-for-systemd-homed-users
-uid="524288"
-useradd $ROOTLESS_USER --uid $uid -m -g users -G sudo
-echo "$ROOTLESS_USER:$uid:65536" >> /etc/subuid
-echo "$ROOTLESS_USER:$uid:65536" >> /etc/subgid
-echo "kernel.unprivileged_userns_clone = 1" >> /etc/sysctl.d/50-rootless.conf
-chmod 644 /etc/subuid /etc/subgid /etc/sysctl.d/50-rootless.conf
-# add ROOTLESS_USER to visudo
-echo "$ROOTLESS_USER ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
-sysctl --system
-modprobe ip_tables
-
+tdnf install -y docker docker-rootless
 cat <<EOFROOTLESS | tee /tmp/rootless.sh
 dockerd-rootless-setuptool.sh check
 dockerd-rootless-setuptool.sh install
 echo 'export PATH=/usr/local/bin:$PATH' >> ~/.bash_profile
 echo 'export DOCKER_HOST=unix:///run/user/$(id -u)/docker.sock' >> ~/.bash_profile
 EOFROOTLESS
+
+# https://docs.docker.com/engine/install/linux-postinstall/
+# Manage docker as a non-root user
+tdnf install -y sudo
+ROOTLESS_USER="rootless" # change here
+# systemd-managed see hhttps://rootlesscontaine.rs/getting-started/common/subuid/#specific-subuid-range-for-systemd-homed-users
+uid="524288"
+useradd $ROOTLESS_USER -f -1 -m --uid $uid -g users -G docker
+echo "$ROOTLESS_USER:$uid:65536" >> /etc/subuid
+echo "$ROOTLESS_USER:$uid:65536" >> /etc/subgid
+echo "kernel.unprivileged_userns_clone = 1" >> /etc/sysctl.d/50-rootless.conf
+chmod 644 /etc/subuid /etc/subgid /etc/sysctl.d/50-rootless.conf
+# change password of $ROOTLESS_USER
+passwd $ROOTLESS_USER
+
+sysctl --system
+modprobe ip_tables
+
 ssh $ROOTLESS_USER@localhost '/tmp/rootless.sh && exit'
 rm -f /tmp/rootless.sh
 
