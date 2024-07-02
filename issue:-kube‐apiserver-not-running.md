@@ -34,8 +34,8 @@ tdnf install -y docker docker-rootless
 systemctl enable docker
 systemctl start docker
 cat <<EOFROOTLESS | tee /tmp/rootless.sh
-dockerd-rootless-setuptool.sh check
-dockerd-rootless-setuptool.sh install
+dockerd-rootless-setuptool.sh check --force
+dockerd-rootless-setuptool.sh install --force
 echo 'export PATH=/usr/local/bin:$PATH' >> ~/.bash_profile
 echo 'export DOCKER_HOST=unix:///run/user/$(id -u)/docker.sock' >> ~/.bash_profile
 EOFROOTLESS
