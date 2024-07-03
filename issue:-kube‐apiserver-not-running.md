@@ -101,6 +101,7 @@ echo "kernel.unprivileged_userns_clone = 1" >> /etc/sysctl.d/50-rootless.conf
 chmod 644 /etc/subuid /etc/subgid /etc/sysctl.d/50-rootless.conf
 # reload
 sysctl --system
+modprobe iptables
 
 # change password of rootless-user
 passwd $ROOTLESS_USER
