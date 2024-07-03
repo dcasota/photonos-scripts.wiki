@@ -2,65 +2,37 @@ The issue entry https://github.com/vmware/photon/issues/1558 attracted my attent
 
 Photon OS repository contains the packages kubernetes, kubernetes-kubeadm, kubernetes-dns, kubernetes-metrics-server, kubernetes-pause and kubernetes-dashboard. Unfortunately there are issues with the utility options. Mixes from options is actually a challenge.
 
-option1 - cpu architecture: x86_64, arm64
-option2 - device: brigded, nat, mirrored
-option3 - cgroupv2 support (no/yes)
-option4 - configure systemd on boot
-option5 - enable TLS on etcd
-option6 - install docker as: root, non-root user, rootless
-option7 - install/update package release version using: tdnf, vendor website
-option8 - install tools kubernetes: kubeadm, minikube, kubectl
-option9 - run cluster as: regular user, root user
-option10 - configured overlay
-option11 - Photon OS updates
-..
+- option1 - cpu architecture: x86_64, arm64
+- option2 - device: brigded, nat, mirrored
+- option3 - cgroupv2 support (no/yes)
+- option4 - configure systemd on boot
+- option5 - enable TLS on etcd
+- option6 - install docker as: root, non-root user, rootless
+- option7 - install/update package release version using: tdnf, vendor website
+- option8 - install tools kubernetes: kubeadm, minikube, kubectl
+- option9 - run cluster as: regular user, root user
+- option10 - configured overlay
+- option11 - Photon OS updates
+- option12 - network event brokering and cluster reconfiguration
+- ..
 
 The user guide chapters 'Running Kubernetes on Photon OS' and 'Kubeadm Cluster on Photon OS' with 'configuring a Master Node' do not help in any constellation.
 
-The following recipe is an attempt to configure a working setup.
+The following recipe is an attempt to configure a working setup and to discuss culprits.
 
 
-## Setup Stage One - Configure a non-root user and rootless docker with start on boot with systemd
+## Setup Stage One - Configure docker
 
-Login as root.
+Login as root and install docker.
 ```
-cd $HOME
-# remove root password expiration
-chage -m 0 root
-
 # https://vmware.github.io/photon/docs-v5/administration-guide/containers/docker-rootless-support/
-tdnf install -y shadow fuse slirp4netns libslirp
-tdnf install -y docker docker-rootless
+tdnf install -y docker
+systemctl stop docker
 systemctl enable docker
-systemctl start docker
-cat <<EOFROOTLESS | tee /tmp/rootless.sh
-dockerd-rootless-setuptool.sh check --force
-dockerd-rootless-setuptool.sh install --force
-echo 'export PATH=/usr/local/bin:$PATH' >> ~/.bash_profile
-echo 'export DOCKER_HOST=unix:///run/user/$(id -u)/docker.sock' >> ~/.bash_profile
-EOFROOTLESS
-chmod a+x /tmp/rootless.sh
+```
 
-# https://docs.docker.com/engine/install/linux-postinstall/
-# Manage docker as a non-root user
-tdnf install -y sudo
-ROOTLESS_USER="rootless" # change here
-# systemd-managed see https://rootlesscontaine.rs/getting-started/common/subuid/#specific-subuid-range-for-systemd-homed-users
-uid="524288"
-useradd $ROOTLESS_USER -f -1 -m --uid $uid -g users -G docker
-echo "$ROOTLESS_USER:$uid:65536" >> /etc/subuid
-echo "$ROOTLESS_USER:$uid:65536" >> /etc/subgid
-echo "kernel.unprivileged_userns_clone = 1" >> /etc/sysctl.d/50-rootless.conf
-chmod 644 /etc/subuid /etc/subgid /etc/sysctl.d/50-rootless.conf
-# change password of $ROOTLESS_USER
-passwd $ROOTLESS_USER
-
-sysctl --system
-modprobe ip_tables
-
-ssh ${ROOTLESS_USER:+${ROOTLESS_USER}@}localhost '/tmp/rootless.sh && exit'
-rm -f /tmp/rootless.sh
-
+To start docker on boot with systemd there is a setting necessary.
+```
 # https://docs.docker.com/engine/install/linux-postinstall/#configure-docker-to-start-on-boot-with-systemd
 # https://docs.docker.com/reference/cli/dockerd/
 mkdir -p /etc/docker
@@ -70,6 +42,63 @@ cat <<EOFOPTS | tee /etc/docker/daemon.json
   "exec-opts": ["native.cgroupdriver=systemd"]
 }
 EOFOPTS
+```
+
+## Setup Stage Two - Configure rootless docker
+
+Run the docker daemon as non-root user (rootless mode) enhances security.
+
+Without systemd-homed service, this security has limitations. [systemd-homed](https://man.archlinux.org/man/systemd-homed.8) is a [systemd](https://wiki.archlinux.org/title/Systemd) service providing portable human-user accounts that are not dependent on current system configuration.
+
+It achieves portability by moving all user-related information into a storage medium, optionally encrypted, and creating an ~/.identity file that contains signed information about the user, password, what groups they belong to, UID/GID and other information that would typically be scattered over multiple files in /.
+
+This approach allows not only for a home directory portability, but also provides security by automatically managing a home directory encryption on login and locking it if the system is suspended.
+
+So, what's possible with official Photon OS 5.0 bits? In Photon OS 5.0, if the rootless-user does have sudo access for commands and files, rootless mode works properly. This rootless-user shouldn't be the same as the logged-in user running containers.
+
+Let's configure this.
+```
+tdnf install -y shadow fuse slirp4netns libslirp
+tdnf install -y docker-rootless
+
+# Ensure rootless-user has sudo access for commands and files
+tdnf install -y sudo
+
+# https://docs.docker.com/engine/install/linux-postinstall/
+# Manage docker as a non-root user
+ROOTLESS_USER="rootless" # change here
+# subuid start range is prepared for systemd-homed, see https://rootlesscontaine.rs/getting-started/common/subuid/#specific-subuid-range-for-systemd-homed-users
+uid="524288"
+# -f -1               : disable password expiration
+# -m                  : home folder
+# -g docker           : primary group
+# -G users,sudo,wheel : supplementary groups
+useradd $ROOTLESS_USER -f -1 -m --uid $uid -g docker -G users,sudo,wheel
+echo "$ROOTLESS_USER:$uid:65536" >> /etc/subuid
+echo "$ROOTLESS_USER:$uid:65536" >> /etc/subgid
+echo "kernel.unprivileged_userns_clone = 1" >> /etc/sysctl.d/50-rootless.conf
+chmod 644 /etc/subuid /etc/subgid /etc/sysctl.d/50-rootless.conf
+
+# add ROOTLESS_USER to visudo
+echo "$ROOTLESS_USER ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+
+# change password of $ROOTLESS_USER
+passwd $ROOTLESS_USER
+
+sysctl --system
+modprobe ip_tables
+
+cat <<EOFROOTLESS | tee /tmp/rootless.sh
+dockerd-rootless-setuptool.sh check --force
+dockerd-rootless-setuptool.sh install --force
+echo 'export PATH=/usr/local/bin:$PATH' >> ~/.bash_profile
+echo 'export DOCKER_HOST=unix:///run/user/$(id -u)/docker.sock' >> ~/.bash_profile
+EOFROOTLESS
+chmod a+x /tmp/rootless.sh
+ssh ${ROOTLESS_USER:+${ROOTLESS_USER}@}localhost '/tmp/rootless.sh && exit'
+rm -f /tmp/rootless.sh
+
+
 
 exit
 ```
@@ -78,6 +107,7 @@ exit
 
 Login as user <>root and <>rootless-user.
 ```
+cd $HOME
 sudo tdnf install -y kubernetes kubernetes-kubeadm kubernetes-dns kubernetes-metrics-server kubernetes-pause
 
 for SERVICE in docker etcd kube-apiserver kube-controller-manager kube-scheduler kubelet kube-proxy; do
