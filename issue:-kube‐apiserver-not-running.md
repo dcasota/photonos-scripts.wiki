@@ -58,7 +58,7 @@ Login as root and install docker.
 tdnf install -y docker
 systemctl stop docker
 systemctl enable docker
-systemctl enable containerd.service
+systemctl enable containerd
 ```
 
 To start docker on boot with systemd there is a setting necessary.
@@ -99,14 +99,13 @@ echo "$ROOTLESS_USER:$uid:65536" >> /etc/subuid
 echo "$ROOTLESS_USER:$uid:65536" >> /etc/subgid
 echo "kernel.unprivileged_userns_clone = 1" >> /etc/sysctl.d/50-rootless.conf
 chmod 644 /etc/subuid /etc/subgid /etc/sysctl.d/50-rootless.conf
+# reload
+sysctl --system
 
-# change password of $ROOTLESS_USER
+# change password of rootless-user
 passwd $ROOTLESS_USER
 
-sysctl --system
-modprobe ip_tables
-
-# Configure
+# Configure login initialization for rootless-user
 cat <<EOFROOTLESS | tee /tmp/rootless.sh
 echo 'export PATH=/usr/local/bin:$PATH' >> ~/.bash_profile
 echo 'export DOCKER_HOST=unix:///run/user/$(id -u)/docker.sock' >> ~/.bash_profile
@@ -116,12 +115,12 @@ chmod a+x /tmp/rootless.sh
 ssh ${ROOTLESS_USER:+${ROOTLESS_USER}@}localhost '/tmp/rootless.sh && exit'
 rm -f /tmp/rootless.sh
 
-# Run precheck
+# Run precheck as rootless-user
 ssh ${ROOTLESS_USER:+${ROOTLESS_USER}@}localhost 'dockerd-rootless-setuptool.sh check --force && exit'
 
-# Run installation.
-# If this fails, check docker.service: ssh ${ROOTLESS_USER:+${ROOTLESS_USER}@}localhost 'journalctl --user -xefu docker.service && exit'
+# Run installation as rootless-user
 ssh ${ROOTLESS_USER:+${ROOTLESS_USER}@}localhost 'dockerd-rootless-setuptool.sh install --force && exit'
+# If it fails, check docker.service: ssh ${ROOTLESS_USER:+${ROOTLESS_USER}@}localhost 'journalctl --user -xefu docker.service && exit'
 ```
 
 Add a demo user <>root and <>rootless-user. Exit root.
