@@ -137,23 +137,13 @@ exit
 
 Login as demo user.
 ```
-sudo tdnf install -y kubernetes kubernetes-kubeadm kubernetes-dns kubernetes-metrics-server kubernetes-pause
+sudo tdnf install -y apparmor-parser kubernetes-kubeadm kubernetes kubernetes-dns kubernetes-metrics-server kubernetes-pause
 
-for SERVICE in etcd kube-apiserver kube-controller-manager kube-scheduler kubelet kube-proxy; do
-	sudo systemctl enable $SERVICE
-        sudo systemctl stop $SERVICE
-	sudo kill $(pgrep $SERVICE) 2>NUL
-done
-
-# Iptables ports
-sudo iptables -A INPUT -p tcp --dport 6443 -j ACCEPT # Kubernetes API Server
-sudo iptables -A INPUT -p tcp --dport 2379 -j ACCEPT # etcd server client API
-sudo iptables -A INPUT -p tcp --dport 2380 -j ACCEPT # etcd server client API
-sudo iptables -A INPUT -p tcp --dport 10250 -j ACCEPT # Kubelet API
-sudo iptables -A INPUT -p tcp --dport 10251 -j ACCEPT # kube-scheduler
-sudo iptables -A INPUT -p tcp --dport 10252 -j ACCEPT # kube-controller-manager
-sudo iptables -A INPUT -p tcp --dport 10255 -j ACCEPT # Read-Only Kubelet API
-# port 8080 is triggered if TLS isn't used. This isn't desirable, hence it is not allowed.
+# Iptables ports master
+sudo iptables -A INPUT -p tcp -m tcp --dport 2379:2380 -j ACCEPT # etcd server client API
+sudo iptables -A INPUT -p tcp -m tcp --dport 6443 -j ACCEPT # Kubernetes API Server
+sudo iptables -A INPUT -p tcp -m tcp --dport 10250:10252 -j ACCEPT # Kubelet API, kube-scheduler and kube-controller-manager
+sudo iptables -A INPUT -p tcp -m tcp --dport 10255 -j ACCEPT # Read-Only Kubelet API
 sudo iptables-save | sudo tee -a /etc/systemd/scripts/ip4save
 
 # for user
@@ -166,36 +156,31 @@ EOFOPTS
 
 sudo systemctl daemon-reload
 
-sudo systemctl start containerd
-sudo systemctl start etcd
+echo 'net.ipv4.ip_forward = 1' | sudo tee -a /etc/sysctl.d/10-ip_forward.conf
+sudo sysctl -w net.ipv4.ip_forward=1
 
-# https://kubernetes.io/docs/concepts/cluster-administration/system-logs/
-# various log parameters are deprecated and removed
-# sudo sed '/KUBE_LOGTOSTDERR/d' /usr/lib/systemd/system/kube-apiserver.service | sudo tee /usr/lib/systemd/system/kube-apiserver.service
-# sudo sed '/KUBE_LOGTOSTDERR/d' /usr/lib/systemd/system/kubelet.service | sudo tee /usr/lib/systemd/system/kubelet.service
-# sudo sed '/KUBE_LOGTOSTDERR/d' /usr/lib/systemd/system/kube-controller-manager.service | sudo tee /usr/lib/systemd/system/kube-controller-manager.service
-# sudo sed '/KUBE_LOGTOSTDERR/d' /usr/lib/systemd/system/kube-scheduler.service | sudo tee /usr/lib/systemd/system/kube-scheduler.service
-# sudo sed '/KUBE_LOGTOSTDERR/d' /usr/lib/systemd/system/kube-proxy.service | sudo tee /usr/lib/systemd/system/kube-proxy.service
+cat <<EOFKCONF | sudo tee -a /etc/sysctl.d/kubernetes.conf
+net.ipv4.ip_forward = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.bridge.bridge-nf-call-iptables = 1
+net/bridge/bridge-nf-call-arptables = 1
+EOFKCONF
 
-# sudo sed -i "s/:8080/:2379/" /etc/kubernetes/config
-# sudo sed -i "s/:8080/:2379/" /etc/kubernetes/kubeconfig
-# sudo sed -i "s/--port=8080/--port=2379/" /etc/kubernetes/apiserver
+cat <<EOFCCONF | sudo tee -a /etc/modules-load.d/containerd.conf
+br_netfilter
+overlay
+EOFCCONF
 
-# for user account
-# mkdir -p $HOME/.kube
-# sudo cp --force /etc/kubernetes/kubeconfig $HOME/.kube/config
-# sudo chown $(id -u):$(id -g) $HOME/.kube/config
-# for root user
-# sudo mkdir -p /root/.kube
-# sudo cp --force /etc/kubernetes/kubeconfig ~/.kube/config
+# for non-root user accounts
+mkdir -p $HOME/.kube
+sudo cp --force /etc/kubernetes/kubeconfig $HOME/.kube/config
+sudo chown $(id -u):$(id -g) $HOME/.kube/config
 
-sudo swapoff -a
-
-for SERVICE in kube-apiserver kube-controller-manager kube-scheduler kubelet kube-proxy; do
-	sudo systemctl start $SERVICE
-done
-
+# Initialize
 sudo kubeadm init
+
+# Check nodes
+kubectl get nodes
 ```
 
 ## Troubleshooting
