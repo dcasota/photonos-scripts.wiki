@@ -50,7 +50,7 @@ systemctl start ntpd
 hwclock --systohc --localtime
 ```
 
-## Setup Stage One - Configure docker
+## Setup Stage - Configure docker
 
 Login as root and install docker.
 ```
@@ -77,7 +77,7 @@ systemctl start containerd
 systemctl start docker
 ```
 
-## Setup Stage Two - Configure rootless docker
+## Setup Stage - Configure rootless docker
 
 Run the docker daemon as non-root user (rootless mode) enhances security.
 
@@ -136,7 +136,7 @@ passwd $DEMO_USER
 exit
 ```
 
-## Setup Stage Two - Configure Kubernetes
+## Setup Stage - Configure Kubernetes
 
 Login as demo user.
 ```
