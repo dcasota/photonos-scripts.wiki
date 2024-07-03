@@ -20,6 +20,35 @@ The user guide chapters 'Running Kubernetes on Photon OS' and 'Kubeadm Cluster o
 
 The following recipe is an attempt to configure a working setup and to discuss culprits.
 
+## Setup Preparation - Configure ntp
+
+Login as root.
+
+```
+NTPSERVER1="ntp11.metas.ch"
+NTPSERVER2="ntp12.metas.ch"
+NTPSERVER3="ntp13.metas.ch"
+
+tdnf install -y ntp
+
+cat <<EOFSERVERS | tee -a /etc/ntp.conf
+server $NTPSERVER1
+server $NTPSERVER2
+server $NTPSERVER3
+EOFSERVERS
+
+iptables -A INPUT -i eth0 -p udp --dport 123 -j ACCEPT
+iptables-save >/etc/systemd/scripts/ip4save
+systemctl enable ntpd
+systemctl start ntpd
+
+ln -sf /usr/share/zoneinfo/Europe/Zurich /etc/localtime
+
+systemctl stop ntpd
+ntpdate -s $NTPSERVER1
+systemctl start ntpd
+hwclock --systohc --localtime
+```
 
 ## Setup Stage One - Configure docker
 
