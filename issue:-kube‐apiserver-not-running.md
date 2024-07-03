@@ -147,6 +147,12 @@ sudo iptables -A INPUT -p tcp -m tcp --dport 2379:2380 -j ACCEPT # etcd server c
 sudo iptables -A INPUT -p tcp -m tcp --dport 6443 -j ACCEPT # Kubernetes API Server
 sudo iptables -A INPUT -p tcp -m tcp --dport 10250:10252 -j ACCEPT # Kubelet API, kube-scheduler and kube-controller-manager
 sudo iptables -A INPUT -p tcp -m tcp --dport 10255 -j ACCEPT # Read-Only Kubelet API
+
+sudo iptables -A INPUT -p icmp --icmp-type echo-request -j ACCEPT
+sudo iptables -A INPUT -p tcp -m tcp --dport 2375 -j ACCEPT
+sudo iptables -A INPUT -p tcp -m tcp --dport 179 -j ACCEPT
+sudo iptables -A INPUT -p tcp -m tcp --dport 4789 -j ACCEPT
+
 sudo iptables-save | sudo tee -a /etc/systemd/scripts/ip4save
 
 # for user
