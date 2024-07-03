@@ -77,21 +77,10 @@ EOFOPTS
 
 Run the docker daemon as non-root user (rootless mode) enhances security.
 
-Without systemd-homed service, this security has limitations. [systemd-homed](https://man.archlinux.org/man/systemd-homed.8) is a [systemd](https://wiki.archlinux.org/title/Systemd) service providing portable human-user accounts that are not dependent on current system configuration.
-
-It achieves portability by moving all user-related information into a storage medium, optionally encrypted, and creating an ~/.identity file that contains signed information about the user, password, what groups they belong to, UID/GID and other information that would typically be scattered over multiple files in /.
-
-This approach allows not only for a home directory portability, but also provides security by automatically managing a home directory encryption on login and locking it if the system is suspended.
-
-So, what's possible with official Photon OS 5.0 bits? In Photon OS 5.0, if the rootless-user does have sudo access for commands and files, rootless mode works properly. This rootless-user shouldn't be the same as the logged-in user running containers.
-
 Let's configure this.
 ```
 tdnf install -y shadow fuse slirp4netns libslirp
 tdnf install -y docker-rootless
-
-# Ensure rootless-user has sudo access for commands and files
-tdnf install -y sudo
 
 # https://docs.docker.com/engine/install/linux-postinstall/
 # Manage docker as a non-root user
@@ -101,15 +90,11 @@ uid="524288"
 # -f -1               : disable password expiration
 # -m                  : home folder
 # -g docker           : primary group
-# -G users,sudo,wheel : supplementary groups
-useradd $ROOTLESS_USER -f -1 -m -g docker -G users,sudo,wheel
+useradd $ROOTLESS_USER -f -1 -m -g docker
 echo "$ROOTLESS_USER:$uid:65536" >> /etc/subuid
 echo "$ROOTLESS_USER:$uid:65536" >> /etc/subgid
 echo "kernel.unprivileged_userns_clone = 1" >> /etc/sysctl.d/50-rootless.conf
 chmod 644 /etc/subuid /etc/subgid /etc/sysctl.d/50-rootless.conf
-
-# add ROOTLESS_USER to visudo
-echo "$ROOTLESS_USER ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
 
 # change password of $ROOTLESS_USER
 passwd $ROOTLESS_USER
@@ -148,7 +133,7 @@ Login as demo user.
 ```
 sudo tdnf install -y kubernetes kubernetes-kubeadm kubernetes-dns kubernetes-metrics-server kubernetes-pause
 
-for SERVICE in docker etcd kube-apiserver kube-controller-manager kube-scheduler kubelet kube-proxy; do
+for SERVICE in etcd kube-apiserver kube-controller-manager kube-scheduler kubelet kube-proxy; do
 	sudo systemctl enable $SERVICE
         sudo systemctl stop $SERVICE
 	sudo kill $(pgrep $SERVICE) 2>NUL
@@ -175,6 +160,8 @@ EOFOPTS
 
 sudo systemctl daemon-reload
 
+sudo systemctl start containerd
+sudo systemctl start etcd
 
 # https://kubernetes.io/docs/concepts/cluster-administration/system-logs/
 # various log parameters are deprecated and removed
@@ -184,21 +171,21 @@ sudo systemctl daemon-reload
 # sudo sed '/KUBE_LOGTOSTDERR/d' /usr/lib/systemd/system/kube-scheduler.service | sudo tee /usr/lib/systemd/system/kube-scheduler.service
 # sudo sed '/KUBE_LOGTOSTDERR/d' /usr/lib/systemd/system/kube-proxy.service | sudo tee /usr/lib/systemd/system/kube-proxy.service
 
-sudo sed -i "s/:8080/:2379/" /etc/kubernetes/config
-sudo sed -i "s/:8080/:2379/" /etc/kubernetes/kubeconfig
-sudo sed -i "s/--port=8080/--port=2379/" /etc/kubernetes/apiserver
+# sudo sed -i "s/:8080/:2379/" /etc/kubernetes/config
+# sudo sed -i "s/:8080/:2379/" /etc/kubernetes/kubeconfig
+# sudo sed -i "s/--port=8080/--port=2379/" /etc/kubernetes/apiserver
 
 # for user account
-mkdir -p $HOME/.kube
-sudo cp --force /etc/kubernetes/kubeconfig $HOME/.kube/config
-sudo chown $(id -u):$(id -g) $HOME/.kube/config
+# mkdir -p $HOME/.kube
+# sudo cp --force /etc/kubernetes/kubeconfig $HOME/.kube/config
+# sudo chown $(id -u):$(id -g) $HOME/.kube/config
 # for root user
-sudo mkdir -p /root/.kube
-sudo cp --force /etc/kubernetes/kubeconfig ~/.kube/config
+# sudo mkdir -p /root/.kube
+# sudo cp --force /etc/kubernetes/kubeconfig ~/.kube/config
 
 sudo swapoff -a
 
-for SERVICE in docker etcd kube-apiserver kube-controller-manager kube-scheduler kubelet kube-proxy; do
+for SERVICE in kube-apiserver kube-controller-manager kube-scheduler kubelet kube-proxy; do
 	sudo systemctl start $SERVICE
 done
 
