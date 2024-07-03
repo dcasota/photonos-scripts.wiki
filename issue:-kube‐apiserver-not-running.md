@@ -175,6 +175,10 @@ br_netfilter
 overlay
 EOFCCONF
 
+sudo modprobe br_netfilter
+sudo modprobe overlay
+sudo sysctl --system
+
 # for non-root user accounts
 mkdir -p $HOME/.kube
 sudo cp --force /etc/kubernetes/kubeconfig $HOME/.kube/config
