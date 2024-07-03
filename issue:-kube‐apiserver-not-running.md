@@ -124,11 +124,13 @@ ssh ${ROOTLESS_USER:+${ROOTLESS_USER}@}localhost 'dockerd-rootless-setuptool.sh 
 ssh ${ROOTLESS_USER:+${ROOTLESS_USER}@}localhost 'dockerd-rootless-setuptool.sh install --force && exit'
 ```
 
-Add a demo user <>root and <>rootless-user.
+Add a demo user <>root and <>rootless-user. Exit root.
 ```
 DEMO_USER="dcaso"
 useradd $DEMO_USER -f -1 -m -g users -G sudo,wheel
 passwd $DEMO_USER
+
+exit
 ```
 
 ## Setup Stage Two - Configure Kubernetes
