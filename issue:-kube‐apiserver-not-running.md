@@ -83,6 +83,9 @@ Run the docker daemon as non-root user (rootless mode) enhances security.
 
 Let's configure this.
 ```
+# https://vmware.github.io/photon/docs-v5/administration-guide/containers/docker-rootless-support/
+# https://docs.docker.com/engine/security/rootless/
+
 tdnf install -y shadow fuse slirp4netns libslirp
 tdnf install -y docker-rootless
 
@@ -156,6 +159,7 @@ EOFOPTS
 
 sudo systemctl daemon-reload
 
+# https://kubernetes.io/docs/setup/production-environment/container-runtimes/#prerequisite-ipv4-forwarding-optional
 echo 'net.ipv4.ip_forward = 1' | sudo tee -a /etc/sysctl.d/10-ip_forward.conf
 sudo sysctl -w net.ipv4.ip_forward=1
 
