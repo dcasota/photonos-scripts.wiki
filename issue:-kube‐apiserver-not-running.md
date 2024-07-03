@@ -73,7 +73,7 @@ uid="524288"
 # -m                  : home folder
 # -g docker           : primary group
 # -G users,sudo,wheel : supplementary groups
-useradd $ROOTLESS_USER -f -1 -m --uid $uid -g docker -G users,sudo,wheel
+useradd $ROOTLESS_USER -f -1 -m -g docker -G users,sudo,wheel
 echo "$ROOTLESS_USER:$uid:65536" >> /etc/subuid
 echo "$ROOTLESS_USER:$uid:65536" >> /etc/subgid
 echo "kernel.unprivileged_userns_clone = 1" >> /etc/sysctl.d/50-rootless.conf
@@ -88,26 +88,35 @@ passwd $ROOTLESS_USER
 sysctl --system
 modprobe ip_tables
 
+# Configure
 cat <<EOFROOTLESS | tee /tmp/rootless.sh
-dockerd-rootless-setuptool.sh check --force
-dockerd-rootless-setuptool.sh install --force
 echo 'export PATH=/usr/local/bin:$PATH' >> ~/.bash_profile
 echo 'export DOCKER_HOST=unix:///run/user/$(id -u)/docker.sock' >> ~/.bash_profile
 EOFROOTLESS
+chmod 644 /tmp/rootless.sh
 chmod a+x /tmp/rootless.sh
 ssh ${ROOTLESS_USER:+${ROOTLESS_USER}@}localhost '/tmp/rootless.sh && exit'
 rm -f /tmp/rootless.sh
 
+# Run precheck
+ssh ${ROOTLESS_USER:+${ROOTLESS_USER}@}localhost 'dockerd-rootless-setuptool.sh check --force && exit'
 
+# Run installation.
+# If this fails, check docker.service: ssh ${ROOTLESS_USER:+${ROOTLESS_USER}@}localhost 'journalctl --user -xefu docker.service && exit'
+ssh ${ROOTLESS_USER:+${ROOTLESS_USER}@}localhost 'dockerd-rootless-setuptool.sh install --force && exit'
+```
 
-exit
+Add a demo user <>root and <>rootless-user.
+```
+DEMO_USER="dcaso"
+useradd $DEMO_USER -f -1 -m -g users -G sudo,wheel
+passwd $DEMO_USER
 ```
 
 ## Setup Stage Two - Configure Kubernetes
 
-Login as user <>root and <>rootless-user.
+Login as demo user.
 ```
-cd $HOME
 sudo tdnf install -y kubernetes kubernetes-kubeadm kubernetes-dns kubernetes-metrics-server kubernetes-pause
 
 for SERVICE in docker etcd kube-apiserver kube-controller-manager kube-scheduler kubelet kube-proxy; do
