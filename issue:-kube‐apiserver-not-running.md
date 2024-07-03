@@ -58,6 +58,7 @@ Login as root and install docker.
 tdnf install -y docker
 systemctl stop docker
 systemctl enable docker
+systemctl enable containerd.service
 ```
 
 To start docker on boot with systemd there is a setting necessary.
@@ -71,6 +72,9 @@ cat <<EOFOPTS | tee /etc/docker/daemon.json
   "exec-opts": ["native.cgroupdriver=systemd"]
 }
 EOFOPTS
+
+systemctl start containerd
+systemctl start docker
 ```
 
 ## Setup Stage Two - Configure rootless docker
