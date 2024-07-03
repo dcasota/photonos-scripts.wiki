@@ -29,7 +29,7 @@ NTPSERVER1="ntp11.metas.ch"
 NTPSERVER2="ntp12.metas.ch"
 NTPSERVER3="ntp13.metas.ch"
 
-tdnf install -y ntp
+tdnf install -y ntp iptables
 
 cat <<EOFSERVERS | tee -a /etc/ntp.conf
 server $NTPSERVER1
@@ -101,7 +101,7 @@ echo "kernel.unprivileged_userns_clone = 1" >> /etc/sysctl.d/50-rootless.conf
 chmod 644 /etc/subuid /etc/subgid /etc/sysctl.d/50-rootless.conf
 # reload
 sysctl --system
-modprobe iptables
+modprobe ip_tables
 
 # change password of rootless-user
 passwd $ROOTLESS_USER
