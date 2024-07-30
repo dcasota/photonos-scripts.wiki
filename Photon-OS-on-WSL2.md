@@ -314,8 +314,9 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     sudo tdnf install -y sysdig linux-drivers-sound linux-drivers-gpu alsa-utils alsa-lib linux-devel linux-firmware tree
 
     # see https://github.com/microsoft/WSL2-Linux-Kernel/releases
+    tag="6.6.36.3"
     # For dockerized Photon OS 5.0 with Kernel 6.1
-    tag="6.1.21.2"
+    # tag="6.1.21.2"
     tagname=linux-msft-wsl-\${tag}
     sudo git clone --depth 1 -b \${tagname} https://github.com/microsoft/WSL2-Linux-Kernel.git \${tag}-microsoft-standard
     sudo ln -s \${tag}-microsoft-standard \${tag}-microsoft-standard-WSL2+
