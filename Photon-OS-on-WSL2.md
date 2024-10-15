@@ -85,7 +85,11 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     
     # get docker container id
     $jsonstring = docker container list --format '{\"Image\":"\"{{.Image}}\",\"ID\":\"{{.ID}}\"}' 2>$NULL
-    $ID = ($jsonstring | convertfrom-json | where-object -Property image -eq "photon:latest" | select ID).ID
+
+    # does not work anymore. convertfrom-json has an issue
+    # $ID = ($jsonstring | convertfrom-json | where-object -Property image -eq "photon:latest" | select ID).ID
+    $ID=($jsonstring.substring(($jsonstring.indexof("ID\"))+7)).replace('\"}',"")
+
     docker export -o "$env:userprofile\photon.tar" $ID # docker export
     docker container stop $ID # docker container stop and prune
     docker container prune --force # docker container stop and prune
