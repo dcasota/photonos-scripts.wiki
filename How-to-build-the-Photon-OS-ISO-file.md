@@ -49,6 +49,13 @@
    source .venv/bin/activate
    sudo pip3 install docker
    sudo pip3 install pyOpenSSL
+
+   # new findings December 13th 2024
+   PHOTONROOT=~/photon
+   cp $PHOTONROOT/SPECS/openjdk/openjdk17.spec $PHOTONROOT/openjdk17.spec.tmp
+   sed "s/--disable-warnings-as-errors/--disable-warnings-as-errors --build=x86_64-unknown-linux-gnu/" $PHOTONROOT/openjdk17.spec.tmp > 
+   $PHOTONROOT/SPECS/openjdk/openjdk17.spec
+   rm $PHOTONROOT/openjdk17.spec.tmp
    ```
 
    Start make build. Sometimes the process breaks and can be restarted by a loop to finish a few more packages.
