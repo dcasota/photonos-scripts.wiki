@@ -57,6 +57,12 @@
    $PHOTONROOT/SPECS/openjdk/openjdk17.spec
    rm $PHOTONROOT/openjdk17.spec.tmp
    ```
+   
+   # December 31st 2024
+   # https://stackoverflow.com/questions/71992377/building-llvm-eats-up-all-the-ram
+   ```
+   tdnf install -y clang
+   ```
 
    Start make build. Sometimes the process breaks and can be restarted by a loop to finish a few more packages.
    ```
@@ -96,3 +102,7 @@ cd /photon
 git fetch
 git merge origin/4.0
 ```
+
+# Post-Installation issues
+- aarch64: how to avoid 'audit: kauditd hold queue overflow' messages
+  https://www.suse.com/de-de/support/kb/doc/?id=000020867
