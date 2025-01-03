@@ -59,9 +59,18 @@
    ```
    
    # December 31st 2024
-   # https://stackoverflow.com/questions/71992377/building-llvm-eats-up-all-the-ram
+   The build process of llvm uses all ram and creates an out of memory situation.
+   After som research I've found out with respect to https://stackoverflow.com/questions/71992377/building-llvm-eats-up-all-the-ram,
+   that this misbehavior can be avoided by installing clang package before starting the make image process.
    ```
    tdnf install -y clang
+   ```
+
+   # January 3rd 2025
+   The build process of nodejs on a system with only 8gb ram stops because of lack of free memory. This can be avoided accordingly to https://github.com/nodejs/node/issues/45949#issuecomment-1364561543. Add `LINK=flock /tmp $(CXX)` to the make command.
+
+   ```
+   make image IMG_NAME=iso LINK=flock /tmp $(CXX)
    ```
 
    Start make build. Sometimes the process breaks and can be restarted by a loop to finish a few more packages.
