@@ -75,6 +75,14 @@
 
    The build process of llvm-15 fails because of a ninja-15.0.7-4.ph5 fails with 'collect2: fatal error: ld terminated with signal 9 [Killed]'
    Accordingly to https://stackoverflow.com/questions/46259776/collect2-fatal-error-ld-terminated-with-signal-9-killed this still is a not enough ram issue. I've added a swapfile of 4gb.
+   ```
+   fallocate -l 4G /swapfile
+   dd if=/dev/zero of=/swapfile bs=1024 count=4194304
+   chmod 600 /swapfile
+   mkswap /swapfile
+   swapon /swapfile
+   ```
+   Add in `/etc/fstab`: `/swapfile swap swap defaults 0 0`
 
    Start make build. Sometimes the process breaks and can be restarted by a loop to finish a few more packages.
    ```
