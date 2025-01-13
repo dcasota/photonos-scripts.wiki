@@ -84,9 +84,14 @@
    ```
    Add in `/etc/fstab`: `/swapfile swap swap defaults 0 0`
 
-   Start make build. Sometimes the process breaks and can be restarted by a loop to finish a few more packages.
+   # January 13th 2025
+   The build process of arm64 linux-esx fails with a warning 'Could not canonicalize hostname'.
+   Install libevent package. `tdnf install -y libevent`.
+
+   # Start make build
+   Sometimes the process breaks and can be restarted by a loop to finish a few more packages.
    ```
-   for i in {1..10}; do make -j$((`nproc`-1)) image IMG_NAME=iso THREADS=$((`nproc`-1)); done
+   for i in {1..10}; do make -j$((`nproc`-1)) image IMG_NAME=iso LINK=flock /tmp $(CXX) THREADS=$((`nproc`-1)); done
    ```
 
 ## Troubleshooting
