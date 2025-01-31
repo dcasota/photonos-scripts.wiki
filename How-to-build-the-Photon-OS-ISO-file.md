@@ -56,6 +56,13 @@
    sed "s/--disable-warnings-as-errors/--disable-warnings-as-errors --build=x86_64-unknown-linux-gnu/" $PHOTONROOT/openjdk17.spec.tmp > 
    $PHOTONROOT/SPECS/openjdk/openjdk17.spec
    rm $PHOTONROOT/openjdk17.spec.tmp
+
+   # new findings January 31st 2025
+   PHOTONROOT=~/photon
+   cp $PHOTONROOT/SPECS/openjdk/openjdk21.spec $PHOTONROOT/openjdk21.spec.tmp
+   sed "s/--disable-warnings-as-errors/--disable-warnings-as-errors --build=x86_64-unknown-linux-gnu/" $PHOTONROOT/openjdk21.spec.tmp > 
+   $PHOTONROOT/SPECS/openjdk/openjdk21.spec
+   rm $PHOTONROOT/openjdk21.spec.tmp
    ```
    
    # December 31st 2024
