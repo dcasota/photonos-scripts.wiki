@@ -6,12 +6,15 @@ Useful weblinks
 [2] https://medium.com/@umglurf/full-uefi-secure-boot-on-fedora-using-signed-initrd-and-systemd-boot-3ff2054593ab  
 [3] https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot  
 [4] https://unix.stackexchange.com/questions/91620/efi-variables-are-not-supported-on-this-system
+[5] https://uefi.org/press-release/uefi-forum-releases-uefi-211-specification-and-pi-19-specification-streamline-user
+[6] https://uefi.org/specifications
 
 Useful tools and threats
 [A] https://github.com/Foxboron/sbctl  
 [B] https://github.com/ventoy/Ventoy/issues/2947  
 [C] https://github.com/rhboot/shim/issues/521  
 [D] https://archlinux.org/packages/core/x86_64/systemd-ukify/  
+[E] https://www.borncity.com/blog/2024/08/22/microsoft-uert-sich-zu-per-windows-august-2024-update-lahm-gelegtem-linux-boot/
 
 Secure Boot implementations use these keys:
 
