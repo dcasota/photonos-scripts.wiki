@@ -5,8 +5,9 @@ Useful weblinks
 [1] https://www.insanelymac.com/forum/topic/349530-guide-opencore-and-uefi-secure-boot-using-windows-subsystem-for-linux/  
 [2] https://medium.com/@umglurf/full-uefi-secure-boot-on-fedora-using-signed-initrd-and-systemd-boot-3ff2054593ab  
 [3] https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot  
+[4] https://unix.stackexchange.com/questions/91620/efi-variables-are-not-supported-on-this-system
 
-Useful tools  
+Useful tools and threats
 [A] https://github.com/Foxboron/sbctl  
 [B] https://github.com/ventoy/Ventoy/issues/2947  
 [C] https://github.com/rhboot/shim/issues/521  
@@ -121,5 +122,13 @@ DB:
 ```
 You see that sbctl is not installed, secure boot is disabled and there are no enrolled keys.
 
-
+Actually, sbctl on Photon OS 5 on WSL2 fails enrolling created keys.
+```
+sbctl create-keys
+Created Owner UUID 1728a004-8ccb-4d0a-bb0f-dbf0dd6cfccc
+✓ Secure boot keys have already been created!
+sbctl enroll-keys
+open /sys/firmware/efi/efivars/SetupMode-8be4df61-93ca-11d2-aa0d-00e098032b8c: no such file or directory
+```
+The GUID matches the EFI Global Variable `{8be4df61-93ca-11d2-aa0d-00e098032b8c}  {global}        efi_guid_global EFI Global Variable`.
 
