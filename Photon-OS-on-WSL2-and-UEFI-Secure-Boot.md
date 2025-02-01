@@ -9,7 +9,7 @@ Useful weblinks
 [5] https://uefi.org/press-release/uefi-forum-releases-uefi-211-specification-and-pi-19-specification-streamline-user
 [6] https://uefi.org/specifications
 
-Useful tools and threats
+Useful tools and threats  
 [A] https://github.com/Foxboron/sbctl  
 [B] https://github.com/ventoy/Ventoy/issues/2947  
 [C] https://github.com/rhboot/shim/issues/521  
