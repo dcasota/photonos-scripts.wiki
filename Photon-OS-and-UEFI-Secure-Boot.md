@@ -117,7 +117,7 @@ cd ..
 rm -rf "sbctl-${VERSION}"
 rm sbctl-${VERSION}.tar.gz
 pip3 uninstall -y asciidoc
-tdnf remove -y go util-linux binutils libxslt docbook-xsl tar build-essential git
+tdnf remove -y go binutils libxslt docbook-xsl tar build-essential git
 ```
 
 Check sbctl status and if any enrolled keys .
