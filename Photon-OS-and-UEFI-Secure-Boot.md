@@ -37,6 +37,7 @@ To use Secure Boot you need at least PK, KEK and db keys. While you can add mult
 The warning in [3] is crucial. As the system for WSL2 is a Lenovo laptop with Windows 11, let's analyze first the signed applications and firmware.
 
 ```
+tdnf install -y efivar
 efivar --list-guids
 ```
 
