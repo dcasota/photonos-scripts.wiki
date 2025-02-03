@@ -34,8 +34,10 @@ See [The Meaning of all the UEFI Keys](https://blog.hansenpartnership.com/the-me
 
 To use Secure Boot you need at least PK, KEK and db keys. While you can add multiple KEK, db and dbx certificates, only one Platform Key is allowed
 
-The warning in [3] is crucial. As the system for WSL2 is a Lenovo laptop with Windows 11, let's analyze first the signed applications and firmware.
+The warning in [3] is crucial. The system is a Lenovo laptop with Windows 11.  
+As a first step, I've created a virtual machine on VMware Workstation with UEFI Boot (unencrypted disk, no TPM).  
 
+Let's analyze the efi variables.  
 ```
 tdnf install -y efivar
 efivar --list-guids
@@ -86,30 +88,32 @@ output
 {ff3e5307-9fd0-48c9-85f1-8ad56c701e01}  {sha384}        efi_guid_sha384 SHA-384
 ```
 
-## Set up secure boot with systemd
+# Set up secure boot with systemd
 Photon OS uses systemd and for the moment, systemd developer are heavily updating their ukify functionality. See e.g. https://github.com/systemd/systemd/commit/75ee025c5de5d753dc1d8a28f8780247f5a887ae
 
-## Set up secure boot with sbctl
+# Set up secure boot with sbctl
 sbctl [A] is a user-friendly way of setting up secure boot and signing files.
 On Photon OS 5, there is noc package. Here a recipe to install the tool.
 
 ```
-# a2x is missing in Photon OS' asciidoc3 package. This is a prerequisite for sbctl.
-# Hence, download it explicitly
+# a2x is missing in Photon OS' asciidoc3 package. This is a prerequisite for sbctl. Use the python setup of asciidoc which contains a2x.
 tdnf install -y python3-pip docbook-xsl
-pip3 install asciidoc
+pip3 install -y asciidoc
 
 # sbctl
-tdnf install -y go util-linux binutils libxslt tar build-essential
+tdnf install -y go util-linux binutils libxslt tar build-essential git
 VERSION=0.16
 curl -L "https://github.com/Foxboron/sbctl/releases/download/${VERSION}/sbctl-${VERSION}.tar.gz" | tar zxvf -
 cd "sbctl-${VERSION}"
 make
 make install
+cd ..
 
 # cleanup
-tdnf remove -y asciidoc3 go util-linux binutils libxslt docbook-xsl
+rm -rf "sbctl-${VERSION}"
+rm sbctl-${VERSION}.tar.gz
 pip3 uninstall -y asciidoc
+tdnf remove -y go util-linux binutils libxslt docbook-xsl tar build-essential git
 ```
 
 Check sbctl status and if any enrolled keys .
@@ -126,14 +130,56 @@ DB:
 ```
 You see that sbctl is not installed, secure boot is disabled and there are no enrolled keys.
 
-Actually, sbctl on Photon OS 5 fails enrolling created keys.
+
+## Set up secure boot with sbctl: a first attempt  
+
+WARNING: THIS BREAKS YOUR INSTALLATION!
+
+Create keys.
 ```
 sbctl create-keys
-Created Owner UUID 1728a004-8ccb-4d0a-bb0f-dbf0dd6cfccc
-✓ Secure boot keys have already been created!
-sbctl enroll-keys
-open /sys/firmware/efi/efivars/SetupMode-8be4df61-93ca-11d2-aa0d-00e098032b8c: no such file or directory
+Created Owner UUID 77ea5f21-76aa-4a4e-b2ff-cd990c4d5f9c
+Creating secure boot keys...
+✓ Secure boot keys created!
+```  
+
+Let's enroll keys.
 ```
-The GUID matches the EFI Global Variable `{8be4df61-93ca-11d2-aa0d-00e098032b8c}  {global}        efi_guid_global EFI Global Variable`.
+sbctl enroll-keys
+Your system is not in Setup mod! Please reboot your machine and reset secure boot keys before attempting to enroll the keys.
+```
+
+The status has changed.
+```
+sbctl status
+Installed:     sbctl is installed
+Owner GUID:    77ea5f21-76aa-4a4e-b2ff-cd990c4d5f9c
+Setup Mode:    Disabled
+Secure Boot:   Disabled
+Vendor Keys:   microsoft built-in-db builtin-db builtin-PK
+```
+
+Here what's listed in enrolled keys:
+```
+sbctl list-enrolled keys
+KEK:
+  Microsoft RSA Devices Root CA 2021
+  Microsoft Corporation Third Party Marketplace Root
+DB:
+
+  VMware Secure Boot Signing
+  Microsoft Corporation Third Party Marketplace Root
+  Microsoft Certificate Authority 2010
+  Microsoft RSA Devices Root CA 2021
+PK:
+
+```
+
+Already before a reboot, the system behaves weird. Using `reboot now` does not work anymore and after the reboot, you get following error message:
+![image](https://github.com/user-attachments/assets/cbc6afb1-b57a-4503-903d-aaebf63d7d2b)
+
+
+
+
 
 
