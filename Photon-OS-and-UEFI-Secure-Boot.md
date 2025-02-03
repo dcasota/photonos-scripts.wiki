@@ -117,7 +117,7 @@ cd ..
 rm -rf "sbctl-${VERSION}"
 rm sbctl-${VERSION}.tar.gz
 pip3 uninstall -y asciidoc
-tdnf remove -y go binutils libxslt docbook-xsl tar build-essential git
+tdnf remove -y go docbook-xsl tar build-essential git
 ```
 
 Check sbctl status and if any enrolled keys .
@@ -151,8 +151,6 @@ You see that sbctl is not installed, secure boot is disabled and there are exist
 
 ## Set up secure boot with sbctl: a first attempt  
 
-ATTENTION: THE FOLLOWING COMMAND DESTROYS THE INTEGRITY OF PHOTON OS.
-
 Create keys.
 ```
 sbctl create-keys
@@ -173,7 +171,7 @@ Vendor Keys:    microsoft builtin-db builtin-db builtin-PK
 
 Here what's listed in enrolled keys:
 ```
-sbctl list-enrolled keys
+sbctl list-enrolled-keys
 KEK:
   Microsoft RSA Devices Root CA 2021
   Microsoft Corporation Third Party Marketplace Root
@@ -186,10 +184,30 @@ DB:
 PK:
 ```
 
-Already before a reboot, the system behaves weird. Using `reboot now` does not work anymore and after the reboot, you get following error message:
-![image](https://github.com/user-attachments/assets/cbc6afb1-b57a-4503-903d-aaebf63d7d2b)
+Enroll keys.
+```
+sbctl enroll-keys
+Your system is not in Setup Mode! Please reboot your machine and reset secure boot keys before attempting to enroll keys.
+```
+This does not seem possible as VMware Workstation BIOS does not have a secure boot keys reset option.
 
-Hence, whatever sbctl installation does, it didn't work.
+sbctl verify and signing of boot files.
+```
+sbctl verify
+/boot/efi/EFI/BOOT/bootx64.efi is not signed
+/boot/efi/EFI/BOOT/grubx64.efi is not signed
+/boot/efi/EFI/BOOT/revocations.efi is not signed
+
+sbctl sign /boot/efi/EFI/BOOT/bootx64.efi
+sbctl sign /boot/efi/EFI/BOOT/grubx64.efi
+sbctl sign /boot/efi/EFI/BOOT/revocations.efi
+
+sbctl verify
+/boot/efi/EFI/BOOT/bootx64.efi is signed
+/boot/efi/EFI/BOOT/grubx64.efi is signed
+/boot/efi/EFI/BOOT/revocations.efi is signed
+```
+
 
 
 
