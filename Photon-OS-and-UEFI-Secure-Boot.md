@@ -88,6 +88,10 @@ output
 {ff3e5307-9fd0-48c9-85f1-8ad56c701e01}  {sha384}        efi_guid_sha384 SHA-384
 ```
 
+Actually, I've found two options for secure boot:
+- Set up secure boot with systemd-ukify
+- Set up secure boot with sbctl
+
 # Set up secure boot with systemd
 Photon OS uses systemd and for the moment, systemd developer are heavily updating their ukify functionality. See e.g. https://github.com/systemd/systemd/commit/75ee025c5de5d753dc1d8a28f8780247f5a887ae
 
@@ -98,7 +102,7 @@ On Photon OS 5, there is noc package. Here a recipe to install the tool.
 ```
 # a2x is missing in Photon OS' asciidoc3 package. This is a prerequisite for sbctl. Use the python setup of asciidoc which contains a2x.
 tdnf install -y python3-pip docbook-xsl
-pip3 install -y asciidoc
+pip3 install asciidoc
 
 # sbctl
 tdnf install -y go util-linux binutils libxslt tar build-essential git
@@ -120,43 +124,51 @@ Check sbctl status and if any enrolled keys .
 ```
 # check sbctl status
 sbctl status
-system is not booted with UEFI
+Installed:      ✗ sbctl is not installed
+Setup Mode:     ✓ Disabled
+Secure Boot:    ✗ Disabled
+Vendor Keys:    microsoft builtin-db builtin-db builtin-PK
+```
 
-# list enrolled keys
+list enrolled keys.
+```
 sbctl list-enrolled-keys
+DB:
+
+  VMware Secure Boot Signing
+  Microsoft Corporation Third Party Marketplace Root
+  Microsoft Root Certificate Authority 2010
+  Microsoft Root Certificate Authority 2010
+  Microsoft RSA Devices Root CA 2021
 PK:
 KEK:
-DB:
+  Microsoft RSA Devices Root CA 2021
+  Microsoft Corporation Third Party Marketplace Root
+
 ```
-You see that sbctl is not installed, secure boot is disabled and there are no enrolled keys.
+You see that sbctl is not installed, secure boot is disabled and there are existing keys e.g. from VMware Workstation installation.
 
 
 ## Set up secure boot with sbctl: a first attempt  
 
-WARNING: THIS BREAKS YOUR INSTALLATION!
+ATTENTION: THE FOLLOWING COMMAND DESTROYS THE INTEGRITY OF PHOTON OS.
 
 Create keys.
 ```
 sbctl create-keys
-Created Owner UUID 77ea5f21-76aa-4a4e-b2ff-cd990c4d5f9c
-Creating secure boot keys...
-✓ Secure boot keys created!
+Created Owner UUID 92663692-3f39-4adc-932d-538281fdb38c
+Creating secure boot keys...✓
+Secure boot keys created!
 ```  
 
-Let's enroll keys.
-```
-sbctl enroll-keys
-Your system is not in Setup mod! Please reboot your machine and reset secure boot keys before attempting to enroll the keys.
-```
-
-The status has changed.
+The status has changed to installed.
 ```
 sbctl status
-Installed:     sbctl is installed
-Owner GUID:    77ea5f21-76aa-4a4e-b2ff-cd990c4d5f9c
-Setup Mode:    Disabled
-Secure Boot:   Disabled
-Vendor Keys:   microsoft built-in-db builtin-db builtin-PK
+Installed:      ✓ sbctl is installed
+Owner GUID:     92663692-3f39-4adc-932d-538281fdb38c
+Setup Mode:     ✓ Disabled
+Secure Boot:    ✗ Disabled
+Vendor Keys:    microsoft builtin-db builtin-db builtin-PK
 ```
 
 Here what's listed in enrolled keys:
@@ -172,14 +184,12 @@ DB:
   Microsoft Certificate Authority 2010
   Microsoft RSA Devices Root CA 2021
 PK:
-
 ```
 
 Already before a reboot, the system behaves weird. Using `reboot now` does not work anymore and after the reboot, you get following error message:
 ![image](https://github.com/user-attachments/assets/cbc6afb1-b57a-4503-903d-aaebf63d7d2b)
 
-
-
+Hence, whatever sbctl installation does, it didn't work.
 
 
 
