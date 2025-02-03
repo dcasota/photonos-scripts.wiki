@@ -96,11 +96,11 @@ On Photon OS 5, there is noc package. Here a recipe to install the tool.
 ```
 # a2x is missing in Photon OS' asciidoc3 package. This is a prerequisite for sbctl.
 # Hence, download it explicitly
-tdnf install docbook-xsl
+tdnf install -y python3-pip docbook-xsl
 pip3 install asciidoc
 
 # sbctl
-tdnf install -y go util-linux binutils libxslt
+tdnf install -y go util-linux binutils libxslt tar build-essential
 VERSION=0.16
 curl -L "https://github.com/Foxboron/sbctl/releases/download/${VERSION}/sbctl-${VERSION}.tar.gz" | tar zxvf -
 cd "sbctl-${VERSION}"
