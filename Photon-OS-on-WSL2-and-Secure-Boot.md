@@ -1,5 +1,5 @@
 The UEFI firmware on motherboards includes Secure Boot functionality, ensuring that only boot loader files with embedded digital signatures are permitted to run.
-The activation of UEFI Secure Boot in Photon OS on WSL2 isn't documented, so here a first attempt.
+The activation of UEFI Secure Boot in Photon OS isn't documented, so here a first attempt.
 
 Useful weblinks  
 [1] https://www.insanelymac.com/forum/topic/349530-guide-opencore-and-uefi-secure-boot-using-windows-subsystem-for-linux/  
