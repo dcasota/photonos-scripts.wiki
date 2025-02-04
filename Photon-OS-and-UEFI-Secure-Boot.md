@@ -1,20 +1,6 @@
 The UEFI firmware on motherboards includes Secure Boot functionality, ensuring that boot loader files with embedded digital signatures are permitted to run.
 The activation of UEFI Secure Boot in Photon OS isn't documented, so here is a research attempt.
 
-Useful weblinks  
-[1] https://www.insanelymac.com/forum/topic/349530-guide-opencore-and-uefi-secure-boot-using-windows-subsystem-for-linux/  
-[2] https://medium.com/@umglurf/full-uefi-secure-boot-on-fedora-using-signed-initrd-and-systemd-boot-3ff2054593ab  
-[3] https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot  
-[4] https://unix.stackexchange.com/questions/91620/efi-variables-are-not-supported-on-this-system  
-[5] https://uefi.org/press-release/uefi-forum-releases-uefi-211-specification-and-pi-19-specification-streamline-user  
-[6] https://uefi.org/specifications
-
-Useful tools and threats  
-[A] https://github.com/Foxboron/sbctl  
-[B] https://github.com/ventoy/Ventoy/issues/2947  
-[C] https://github.com/rhboot/shim/issues/521  
-[D] https://archlinux.org/packages/core/x86_64/systemd-ukify/  
-[E] https://www.borncity.com/blog/2024/08/22/microsoft-uert-sich-zu-per-windows-august-2024-update-lahm-gelegtem-linux-boot/
 
 Secure Boot implementations use these keys:
 
@@ -208,6 +194,31 @@ sbctl verify
 /boot/efi/EFI/BOOT/revocations.efi is signed
 ```
 
+## Weblinks
+### Useful weblinks  
+[1] https://www.insanelymac.com/forum/topic/349530-guide-opencore-and-uefi-secure-boot-using-windows-subsystem-for-linux/  
+[2] https://medium.com/@umglurf/full-uefi-secure-boot-on-fedora-using-signed-initrd-and-systemd-boot-3ff2054593ab  
+[3] https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot  
+[4] https://unix.stackexchange.com/questions/91620/efi-variables-are-not-supported-on-this-system  
+[5] https://uefi.org/press-release/uefi-forum-releases-uefi-211-specification-and-pi-19-specification-streamline-user  
+[6] https://uefi.org/specifications
 
+### Useful tools and threats  
+[A] https://github.com/Foxboron/sbctl  
+[B] https://github.com/ventoy/Ventoy/issues/2947  
+[C] https://github.com/rhboot/shim/issues/521  
+[D] https://archlinux.org/packages/core/x86_64/systemd-ukify/  
+[E] https://www.borncity.com/blog/2024/08/22/microsoft-uert-sich-zu-per-windows-august-2024-update-lahm-gelegtem-linux-boot/
 
-
+### unsorted
+* https://forums.lenovo.com/t5/Other-Linux-Discussions/Reports-of-custom-secure-boot-keys-bricking-recent-X-P-and-T-series-laptops/m-p/5105571?page=3
+* https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot
+* https://github.com/ventoy/Ventoy/issues/2947
+* https://archlinux.org/packages/core/x86_64/systemd-ukify/
+* https://git.kernel.org/pub/scm/linux/kernel/git/jejb/sbsigntools.git/about/
+* https://gist.github.com/Zedeldi/7dd5dd5f2281e615ded9d87c565e2d80
+* https://github.com/perez987/OpenCore-and-UEFI-Secure-Boot/blob/main/guide/Windows%20UEFI%20CA%202023.md
+* https://unix.stackexchange.com/questions/91620/efi-variables-are-not-supported-on-this-system
+* https://fedoraproject.org/wiki/Changes/Unified_Kernel_Support_Phase_2
+* https://interrupt.memfault.com/blog/comparing-fw-dev-envs
+* https://gist.github.com/Zedeldi/7dd5dd5f2281e615ded9d87c565e2d80
