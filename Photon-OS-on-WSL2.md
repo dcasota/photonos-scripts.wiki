@@ -63,6 +63,28 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     $oprocess = start-process "$env:userprofile\downloads\Docker Desktop Installer.exe" -passthru
     ```
 
+3)  Configure WSL once for all distros.
+
+    ```
+    # configure .wslconfig . If needed, change debugConsole=true
+    echo "[wsl2]">"$env:userprofile\.wslconfig"
+    echo "# Enable nested virtualization">>"$env:userprofile\.wslconfig"
+    echo "nestedVirtualization=true">>"$env:userprofile\.wslconfig"
+    echo "# networking mode">>"$env:userprofile\.wslconfig"
+    echo "networkingMode=NAT">>"$env:userprofile\.wslconfig"
+    echo "# Turn on default connection to bind WSL 2 localhost to Windows localhost">>"$env:userprofile\.wslconfig"
+    echo "localhostforwarding=true">>"$env:userprofile\.wslconfig"
+    echo "# turn off idle timeout">>"$env:userprofile\.wslconfig"
+    echo "vmIdleTimeout = -1">>"$env:userprofile\.wslconfig"
+    echo "# needed to start properly user-runtime-dir@0.service">>"$env:userprofile\.wslconfig"
+    echo "guiApplications = true">>"$env:userprofile\.wslconfig"
+    echo "# debug console" >>"$env:userprofile\.wslconfig"
+    echo "debugConsole=false">>"$env:userprofile\.wslconfig"
+    # backup the global .wslconfig
+    cp "$env:userprofile\.wslconfig" "$targetdirectory\.wslconfig.bkup"
+    wsl --set-default-version 2 # set wsl version
+    ```
+
     Close the Powershell window. 
 
 # (Re-)Setup
@@ -72,7 +94,6 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     start-process "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe"
     ```
      
-
     Good to know:  
     - Issue in Docker Desktop releases 4.29 + 4.30:  
       If docker does not start, open services .msc and stop WSL Service. In Docker Desktop remove WSL 2 integration, and restart Docker Desktop.
@@ -110,25 +131,7 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     $distroname="Ph5"
     $targetdirectory="$env:userprofile\$distroname"
     mkdir $targetdirectory
-    
-    # configure .wslconfig . If needed, change debugConsole=true
-    echo "[wsl2]">"$env:userprofile\.wslconfig"
-    echo "# Enable nested virtualization">>"$env:userprofile\.wslconfig"
-    echo "nestedVirtualization=true">>"$env:userprofile\.wslconfig"
-    echo "# networking mode">>"$env:userprofile\.wslconfig"
-    echo "networkingMode=NAT">>"$env:userprofile\.wslconfig"
-    echo "# Turn on default connection to bind WSL 2 localhost to Windows localhost">>"$env:userprofile\.wslconfig"
-    echo "localhostforwarding=true">>"$env:userprofile\.wslconfig"
-    echo "# turn off idle timeout">>"$env:userprofile\.wslconfig"
-    echo "vmIdleTimeout = -1">>"$env:userprofile\.wslconfig"
-    echo "# needed to start properly user-runtime-dir@0.service">>"$env:userprofile\.wslconfig"
-    echo "guiApplications = true">>"$env:userprofile\.wslconfig"
-    echo "# debug console" >>"$env:userprofile\.wslconfig"
-    echo "debugConsole=false">>"$env:userprofile\.wslconfig"
-    # backup the global .wslconfig
-    cp "$env:userprofile\.wslconfig" "$targetdirectory\.wslconfig.bkup"
 
-    wsl --set-default-version 2 # set wsl version
     wsl --import $distroname $targetdirectory "$env:userprofile\photon.tar" # wsl import to a target directory
     # wsl --set-default $distroname # set wsl default
 
