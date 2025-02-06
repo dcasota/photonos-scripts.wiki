@@ -125,7 +125,7 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     Using the docker container method, the user Linux distribution can be configured. I haven't found out how to exchange the system distro.
 
     This scenario explicitly uses the default WSL networking setting NAT.
-    The [new networkingMode=mirrored](https://devblogs.microsoft.com/commandline/windows-subsystem-for-linux-september-2023-update/) isn't used because it caused more complexity for debugging and didn't solve a minor NAT issue (see workaround 2).
+    The [new networkingMode=mirrored](https://devblogs.microsoft.com/commandline/windows-subsystem-for-linux-september-2023-update/) isn't used because it caused more complexity for debugging and didn't solve a minor NAT issue (see workaround 3).
 
     ```
     $distroname="Ph5"
