@@ -154,6 +154,10 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     ln -sf /usr/share/zoneinfo/$ZONEINFO /etc/localtime
     ntpdate -u pool.ntp.org
     hwclock --systohc --localtime
+
+    # WORKAROUND 2
+    # this is necessary since WSL version 2.4.10.0 
+    echo 0 99999999 | tee /proc/sys/net/ipv4/ping_group_range
     
     # install dbus as prerequisite to use systemd on boot
     tdnf install -y sudo dbus-user-session systemd-udev
