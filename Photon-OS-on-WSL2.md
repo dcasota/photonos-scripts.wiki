@@ -167,7 +167,7 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     # disable docker for first boot to not conflict with system services
     systemctl disable docker
 
-    # WORKAROUND 2
+    # WORKAROUND 3
     # It's not clear why the wsl'ified Photon OS does not get a NAT dhcp ip with the next boot.
     # As workaround, the actual NAT dhcp ip address is saved and stored as static ip.
     # This seems to work as long as you don't reconfigure the vswitch settings for WSL.
@@ -181,7 +181,7 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     echo "DNS=$NAMESERVER">> /etc/systemd/network/10-static-en.network
     chmod 644 /etc/systemd/network/10-static-en.network
 
-    # WORKAROUND 3
+    # WORKAROUND 4
     # see https://forums.developer.nvidia.com/t/wsl2-libcuda-so-and-libcuda-so-1-should-be-symlink/236301
     cd /usr/lib/wsl/lib
     rm libcuda.so libcuda.so.1
@@ -201,7 +201,7 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     echo "kernel.unprivileged_userns_clone = 1" >> /etc/sysctl.d/50-rootless.conf
     chmod 644 /etc/subuid /etc/subgid /etc/sysctl.d/50-rootless.conf
 
-    # WORKAROUND
+    # WORKAROUND 5
     mkdir -p /run/user/0 # seems a wsl2 bug
     mkdir -p /run/user/$uid # seems a wsl2 bug
 
