@@ -181,10 +181,22 @@ sudo chmod a+x ./install.sh
 sudo ./install.sh
 ollama serve
 ollama pull llama4
+```
 
+```
+git clone https://github.com/PortAudio/portaudio.git
+cd portaudio
+sudo ./configure
+sudo make
+sudo make install
+cd ..
+export PATH=$HOME/portaudio/lib/.libs/:$PATH
+```
+
+```
 sudo tdnf install -y python3-pip
 sudo pip3 install pyproject
-sudo pip3 install wheel pyaudio numpy whisper
+sudo pip3 install wheel pyaudio numpy whisper.ai
 ```
 
 
