@@ -163,10 +163,12 @@ source ~/.bashrc
 ```
 This ensures the PULSE_SERVER environment variable points to the Windows host’s IP.
 
-Prevent PulseAudio Daemon from Starting in WSL2:
-WSL2 shouldn’t run its own PulseAudio server, as it will conflict with the Windows server. Disable autospawn:
-```
-sed 's/; autospawn = yes/autospawn = no/' /etc/pulse/client.conf > ~/.config/pulse/client.conf
-```
-This copies the client configuration to your home directory and disables the daemon.
 
+Restart Photon OS on WSL2.  
+
+On Windows, start Pulseaudio.  
+
+On Photon OS, login and test pulseaudio.  
+```
+paplay /usr/share/sounds/alsa/Front_Center.wav
+```
