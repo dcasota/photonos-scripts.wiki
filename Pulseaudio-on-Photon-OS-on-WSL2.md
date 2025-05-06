@@ -172,3 +172,19 @@ On Photon OS, login and test pulseaudio.
 ```
 paplay /usr/share/sounds/alsa/Front_Center.wav
 ```
+
+## Ollama
+
+```
+sudo curl https://ollama.ai/install.sh > ./install.sh
+sudo chmod a+x ./install.sh
+sudo ./install.sh
+ollama serve
+ollama pull llama4
+
+sudo tdnf install -y python3-pip
+sudo pip3 install pyproject
+sudo pip3 install wheel pyaudio numpy whisper
+```
+
+
