@@ -9,12 +9,55 @@
      - supported virtual environment: VMware Workstation, VMware ESXi and more
      - technical possible and tested: [WSL2](https://github.com/dcasota/photonos-scripts/wiki/Photon-OS-on-WSL2), [baremetal](https://github.com/dcasota/photonos-scripts/?tab=readme-ov-file#use-case-2---baremetal-installation--staging), [Azure VM GenV2](https://github.com/dcasota/photonos-scripts/?tab=readme-ov-file#use-case-3---azure-installation-with-uefi-boot-support)
    - Builder os
-     - Photon OS 3,4,5
+     - Photon OS 3,4,5,6
      - Ubuntu
 
 3. preparation
 
    Login as root.
+
+   swapfile
+   ```
+   # The build process of llvm-15 fails because of a ninja-15.0.7-4.ph5 fails with 'collect2: fatal error: ld terminated with signal 9 [Killed]'
+   # Accordingly to https://stackoverflow.com/questions/46259776/collect2-fatal-error-ld-terminated-with-signal-9-killed this still is a
+   # not-enough-ram issue. I've added a swapfile of 32gb.
+
+   # Check if running as root
+   if [[ $EUID -ne 0 ]]; then
+      echo "This script must be run as root" 
+      exit 1
+   fi
+
+   # Define the swapfile entry
+   SWAP_ENTRY="/swapfile swap swap defaults 0 0"
+
+   # Check if entry already exists in fstab
+   if grep -Fx "/swapfile" /etc/fstab; then
+       echo "Swap entry already exists in /etc/fstab"
+       exit 0
+   else
+      fallocate -l 32G /swapfile
+      dd if=/dev/zero of=/swapfile bs=1024 count=33554432
+      chmod 600 /swapfile
+      mkswap /swapfile
+      swapon /swapfile
+
+      # Backup fstab before modifying
+      cp /etc/fstab /etc/fstab.bak
+      echo "Created backup of fstab at /etc/fstab.bak"
+
+      # Add the swap entry to fstab
+      echo "$SWAP_ENTRY" >> /etc/fstab
+
+      # Verify the entry was added
+      if grep -Fx "$SWAP_ENTRY" /etc/fstab; then
+         echo "Swap entry successfully added to /etc/fstab"
+         rm /etc/fstab.bak
+      else
+         echo "Failed to add swap entry to /etc/fstab"
+      fi
+   fi
+   ```
 
    Necessary on Photon 3.0:
    ```
@@ -31,6 +74,18 @@
    tdnf update tdnf
    tdnf distro-sync -y
    tdnf install -y kpartx git bc build-essential createrepo_c texinfo wget python3-pip tar dosfstools cdrkit rpm-build
+
+   # December 31st 2024
+   # The build process of llvm uses all ram and creates an out of memory situation.
+   # After som research I've found out with respect to https://stackoverflow.com/questions/71992377/building-llvm-eats-up-all-the-ram,
+   # that this misbehavior can be avoided by installing clang package before starting the make image process.
+   tdnf install -y clang
+
+   # January 13th 2025
+   # The build process of arm64 linux-esx fails with a warning 'Could not canonicalize hostname'. Hence, install libevent package.
+   tdnf install -y libevent
+
+
    python -m pip install --upgrade pip
    pip3 install --upgrade pip
    pip3 install setuptools ez_setup
@@ -38,11 +93,25 @@
 
    # use latest photon-os-installer
    cd $HOME
-   PHOTON_RELEASE="5.0"
    pip3 install git+https://github.com/vmware/photon-os-installer.git
+
+   # download the common release
+   git clone -b common https://github.com/vmware/photon.git ./common
+
    # specify the photon os branch
-   git clone -b $PHOTON_RELEASE https://github.com/vmware/photon.git
-   cd photon/
+   PHOTON_RELEASE="6.0"
+   git clone -b $PHOTON_RELEASE https://github.com/vmware/photon.git ./$PHOTON_RELEASE
+   cd ./$PHOTON_RELEASE
+
+   # Check if PHOTON_RELEASE is set to "6.0"
+   tdnf install -y jq
+   if [ "$PHOTON_RELEASE" = "6.0" ]; then
+     echo "PHOTON_RELEASE is 6.0, updating build-config.json..."
+     jq '.["branch-name"] = "6.0"' build-config.json > temp.json && mv temp.json build-config.json
+     echo "Updated branch-name to 6.0 in build-config.json"
+   else
+     echo "PHOTON_RELEASE is not 6.0, no changes made to build-config.json"
+   fi
 
    # new findings June 26th 2024
    sudo python3 -m venv .venv
@@ -64,40 +133,16 @@
    $PHOTONROOT/SPECS/openjdk/openjdk21.spec
    rm $PHOTONROOT/openjdk21.spec.tmp
    ```
-   
-   # December 31st 2024
-   The build process of llvm uses all ram and creates an out of memory situation.
-   After som research I've found out with respect to https://stackoverflow.com/questions/71992377/building-llvm-eats-up-all-the-ram,
-   that this misbehavior can be avoided by installing clang package before starting the make image process.
-   ```
-   tdnf install -y clang
-   ```
 
-   # January 3rd 2025
-   The build process of nodejs on a system with only 8gb ram stops because of lack of free memory. This can be avoided accordingly to https://github.com/nodejs/node/issues/45949#issuecomment-1364561543. Add `LINK=flock /tmp $(CXX)` to the make command.
 
-   ```
-   make image IMG_NAME=iso LINK=flock /tmp $(CXX)
-   ```
 
-   The build process of llvm-15 fails because of a ninja-15.0.7-4.ph5 fails with 'collect2: fatal error: ld terminated with signal 9 [Killed]'
-   Accordingly to https://stackoverflow.com/questions/46259776/collect2-fatal-error-ld-terminated-with-signal-9-killed this still is a not enough ram issue. I've added a swapfile of 32gb.
+4. Start make build
    ```
-   fallocate -l 32G /swapfile
-   dd if=/dev/zero of=/swapfile bs=1024 count=33554432
-   chmod 600 /swapfile
-   mkswap /swapfile
-   swapon /swapfile
-   ```
-   Add in `/etc/fstab`: `/swapfile swap swap defaults 0 0`
-
-   # January 13th 2025
-   The build process of arm64 linux-esx fails with a warning 'Could not canonicalize hostname'.
-   Install libevent package. `tdnf install -y libevent`.
-
-   # Start make build
    Sometimes the process breaks and can be restarted by a loop to finish a few more packages.
-   ```
+   # January 3rd 2025
+   # The build process of nodejs on a system with only 8gb ram stops because of lack of free memory. This can be avoided accordingly to 
+   # https://github.com/nodejs/node/issues/45949#issuecomment-1364561543. Add `LINK=flock /tmp $(CXX)` to the make command.
+
    for i in {1..10}; do make -j$((`nproc`-1)) image IMG_NAME=iso LINK=flock /tmp $(CXX) THREADS=$((`nproc`-1)); done
    ```
 
