@@ -8,21 +8,20 @@ systemctl enable docker
 systemctl start docker
 ```
 
+Optional: classic make minimal iso build with official remote sources
 ```
-# classic make minimal iso build with official remote sources
 # Insert here the classic make build process
 ```
 
+Clone photon-os-installer.
 ```
-# poi-in-a-container-based minimal iso build with official remote sources of Photon OS 4.0
-# credentials
-docker login
 RELEASE="4.0"
 mkdir -p $HOME/repo/$RELEASE
 cd $HOME/repo/$RELEASE
 git clone https://github.com/vmware/photon-os-installer
 ```
 
+Create configuration files.
 ```
 cd $HOME/repo/4.0/photon-os-installer/examples/iso
 
@@ -174,6 +173,8 @@ WORKDIR /workdir
 
 Build the container.
 ```
+# credentials
+docker login
 CONTAINERNAME="photon-os-installer"
 # This still fails. See https://github.com/vmware/photon-os-installer/issues/35 (edited 9th July 2025).
 docker buildx build -t $CONTAINERNAME --build-context poi-helper=/root/repo/4.0/photon-os-installer .
