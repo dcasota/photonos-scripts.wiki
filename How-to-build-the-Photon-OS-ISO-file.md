@@ -2,7 +2,7 @@
 1. Prerequisites
    - cpu power e.g. Intel i9
    - 32GB ram and more
-   - free disk space e.g. 120GB
+   - free disk space e.g. 250GB
 
 2. Prepare the builder environment
    - Builder environment
