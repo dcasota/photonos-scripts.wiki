@@ -37,7 +37,7 @@ photon_release_version: "4.0"
 
 packageslist_file: packages_minimal.json
 
-initrd_pkgs_list_file: packages_installer_40_initrd.json
+initrd_pkgs_list_file: packages_installer_initrd.json
 
 # uncomment for non-interactive install
 #boot_cmdline_param: ks=minimal_ks.yaml
@@ -54,7 +54,7 @@ iso_files:
     "https://raw.githubusercontent.com/vmware/photon/5.0/support/poi/configs/iso/open_source_license.tar.gz": ""
 
 initrd_files:
-    packages_installer_40_initrd.json: installer/
+    packages_installer_initrd.json: installer/
     "https://raw.githubusercontent.com/vmware/photon/5.0/support/poi/configs/iso/sample_ui.cfg": installer/
     "https://raw.githubusercontent.com/vmware/photon/5.0/EULA.txt": installer/
 EOFISO40
