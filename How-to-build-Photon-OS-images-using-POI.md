@@ -43,7 +43,7 @@ initrd_pkgs_list_file: packages_installer_initrd.json
 #boot_cmdline_param: ks=minimal_ks.yaml
 
 repo_paths:
-  # - /repo/RPMS # this works only if the classic make build has finished
+  - /poi/RPMS # this works only if the Dockerfile is used
   - https://packages.vmware.com/photon/\$releasever/photon_updates_\$releasever_\$basearch
 
 iso_files:
