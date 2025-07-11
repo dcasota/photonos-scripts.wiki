@@ -9,8 +9,108 @@ systemctl start docker
 ```
 
 Optional: classic make minimal iso build with official remote sources
+Insert here the classic make build process
+or copy all official RPMS from https://packages.vmware.com/photon/4.0/photon_release_4.0_x86_64.
 ```
-# Insert here the classic make build process
+#!/bin/bash
+
+# define the path
+mkdir -p $HOME/4.0/stage/RPMS
+cd $HOME/4.0/stage/RPMS
+
+# Array of URLs and corresponding output directories
+urls=(
+    "https://packages.vmware.com/photon/4.0/photon_release_4.0_x86_64/x86_64/"
+    "https://packages.vmware.com/photon/4.0/photon_release_4.0_x86_64/noarch/"
+)
+output_dirs=(
+    "./x86_64"
+    "./noarch"
+)
+
+# Check if the number of URLs matches the number of output directories
+if [[ ${#urls[@]} -ne ${#output_dirs[@]} ]]; then
+    echo "Error: Number of URLs (${#urls[@]}) does not match number of output directories (${#output_dirs[@]})"
+    exit 1
+fi
+
+# Loop through URLs and output directories
+for ((i=0; i<${#urls[@]}; i++)); do
+    url="${urls[$i]}"
+    output_dir="${output_dirs[$i]}"
+
+    # Create output directory if it doesn't exist
+    mkdir -p "$output_dir"
+
+    # Fetch directory listing and extract .rpm file URLs
+    echo "Processing URL: $url"
+    curl -s "$url" | grep -o 'href="[^"]*\.rpm"' | sed 's/href="//' | sed 's/"//' | while read -r file; do
+        # Decode %2B%2B to ++ in the filename
+        decoded_file=$(echo "$file" | sed 's/%2B%2B/++/g')
+        # Download the file, saving it with the decoded filename
+        curl -s -o "$output_dir/$decoded_file" "$url$file"
+        if [[ $? -ne 0 ]]; then
+            echo "Error: Failed to download $decoded_file from $url"
+            exit 1
+        fi
+        echo "Downloaded: $output_dir/$decoded_file"
+    done
+
+    # Check if any files were downloaded for this URL
+    if ls "$output_dir"/*.rpm >/dev/null 2>&1; then
+        echo "Successfully downloaded RPMs to $output_dir"
+    else
+        echo "Warning: No RPM files downloaded to $output_dir from $url"
+    fi
+done
+
+echo "All downloads completed"
+```
+
+Copy the missing RPMS from photon_updates_4.0/RPMS/noarch.
+```
+cd $HOME/4.0
+mkdir -p ./photon_updates_4.0/RPMS/noarch
+cd ./photon_updates_4.0/RPMS/noarch
+wget https://packages.vmware.com/photon/4.0/photon_updates_4.0_x86_64/noarch/stig-hardening-1.5-2.ph4.noarch.rpm
+wget https://packages.vmware.com/photon/4.0/photon_updates_4.0_x86_64/noarch/grub2-theme-4.0-2.ph4.noarch.rpm
+wget https://packages.vmware.com/photon/4.0/photon_updates_4.0_x86_64/noarch/python3-requests-2.26.0-5.ph4.noarch.rpm
+mkdir -p ./photon_updates_4.0/RPMS/x86_64/
+cd /root/4.0/photon_updates_4.0/RPMS/x86_64/
+wget https://packages.vmware.com/photon/4.0/photon_updates_4.0_x86_64/x86_64/rpm-plugin-systemd-inhibit-4.16.1.3-21.ph4.x86_64.rpm
+```
+
+content of rpmdb.sqlite.
+```
+#!/bin/bash
+
+# SQLite database file
+db_file="/var/lib/rpm/rpmdb.sqlite"
+
+# Check if file exists
+if [[ ! -f "$db_file" ]]; then
+    echo "Error: SQLite file $db_file not found"
+    exit 1
+fi
+
+# Check if sqlite3 is installed
+if ! command -v sqlite3 >/dev/null 2>&1; then
+    echo "Error: sqlite3 command not found. Install with 'tdnf install sqlite'"
+    exit 1
+fi
+
+# List all tables
+echo "Tables in $db_file:"
+sqlite3 "$db_file" ".tables"
+
+# Loop through each table and display schema and data
+tables=$(sqlite3 "$db_file" ".tables")
+for table in $tables; do
+    echo -e "\nSchema for table '$table':"
+    sqlite3 "$db_file" ".schema $table"
+    echo -e "\nData in table '$table':"
+    sqlite3 -column -header "$db_file" "SELECT * FROM $table;"
+done
 ```
 
 Clone photon-os-installer.
@@ -162,6 +262,32 @@ CONTAINERNAME="photon-os-installer"
 docker buildx build -t $CONTAINERNAME --build-context poi-helper=/root/repo/4.0/photon-os-installer .
 ```
 
+Some remarks.
+The more you use the /repo repository, adopt the yaml files to use local rpms.
+
+run container interactively:
+```
+# cleanup old photon-iso-builder directories
+rm -rf /workdir/photon-*
+
+docker run --rm -it --privileged -v /dev:/dev -v /$HOME/4.0/photon_updates_4.0:/photon_updates_4.0 -v /$HOME/4.0/stage:/repo -v /$HOME/repo/4.0/photon-os-installer/examples/iso:/workdir $CONTAINERNAME /bin/bash
+```
+
+Run inside the interactive shell.
+```
+createrepo /stage
+createrepo /photon_updates_4.0
+```
+
+# The following script modifies packages_installer_40_initrd.json with the /repo path and full file name of the package.
+[update_json_packages.txt](https://github.com/user-attachments/files/21179596/update_json_packages.txt)
+```
+mv update_json_packages.txt update_json_packages.sh
+chmod a+x ./update_json_packages.sh
+./update_json_packages.sh ./packages_installer_40_initrd.json
+./update_json_packages.sh ./packages_minimal.json
+```
+
 Make the iso.
 ```
 cd /$HOME/repo/4.0/photon-os-installer/examples/iso
@@ -174,136 +300,5 @@ Cleanup.
 ```
 docker image rm $CONTAINERNAME --force && docker system prune --force && docker image prune --force && docker container prune --force && docker volume prune --force
 ```
-
-
-Some remarks.
-The more you use the /repo repository, adopt the yaml files to use local rpms.
-
-run container interactively:
-```
-# cleanup old photon-iso-builder directories
-rm -rf /workdir/photon-*
-
-docker run --rm -it --privileged -v /dev:/dev -v /$HOME/4.0/photon_updates_4.0:/photon_updates_4.0 -v /$HOME/4.0/stage:/repo -v /$HOME/repo/4.0/photon-os-installer/examples/iso:/workdir $CONTAINERNAME /bin/bash
-```
-
-
-Copy all official RPMS from https://packages.vmware.com/photon/4.0/photon_release_4.0_x86_64.
-```
-#!/bin/bash
-
-# define the path
-mkdir -p $HOME/4.0/stage/RPMS
-cd $HOME/4.0/stage/RPMS
-
-# Array of URLs and corresponding output directories
-urls=(
-    "https://packages.vmware.com/photon/4.0/photon_release_4.0_x86_64/x86_64/"
-    "https://packages.vmware.com/photon/4.0/photon_release_4.0_x86_64/noarch/"
-)
-output_dirs=(
-    "./x86_64"
-    "./noarch"
-)
-
-# Check if the number of URLs matches the number of output directories
-if [[ ${#urls[@]} -ne ${#output_dirs[@]} ]]; then
-    echo "Error: Number of URLs (${#urls[@]}) does not match number of output directories (${#output_dirs[@]})"
-    exit 1
-fi
-
-# Loop through URLs and output directories
-for ((i=0; i<${#urls[@]}; i++)); do
-    url="${urls[$i]}"
-    output_dir="${output_dirs[$i]}"
-
-    # Create output directory if it doesn't exist
-    mkdir -p "$output_dir"
-
-    # Fetch directory listing and extract .rpm file URLs
-    echo "Processing URL: $url"
-    curl -s "$url" | grep -o 'href="[^"]*\.rpm"' | sed 's/href="//' | sed 's/"//' | while read -r file; do
-        # Decode %2B%2B to ++ in the filename
-        decoded_file=$(echo "$file" | sed 's/%2B%2B/++/g')
-        # Download the file, saving it with the decoded filename
-        curl -s -o "$output_dir/$decoded_file" "$url$file"
-        if [[ $? -ne 0 ]]; then
-            echo "Error: Failed to download $decoded_file from $url"
-            exit 1
-        fi
-        echo "Downloaded: $output_dir/$decoded_file"
-    done
-
-    # Check if any files were downloaded for this URL
-    if ls "$output_dir"/*.rpm >/dev/null 2>&1; then
-        echo "Successfully downloaded RPMs to $output_dir"
-    else
-        echo "Warning: No RPM files downloaded to $output_dir from $url"
-    fi
-done
-
-echo "All downloads completed"
-```
-
-
-Copy the missing RPMS from photon_updates_4.0/RPMS/noarch.
-```
-cd $HOME/4.0
-mkdir -p ./photon_updates_4.0/RPMS/noarch
-cd ./photon_updates_4.0/RPMS/noarch
-wget https://packages.vmware.com/photon/4.0/photon_updates_4.0_x86_64/noarch/stig-hardening-1.5-2.ph4.noarch.rpm
-wget https://packages.vmware.com/photon/4.0/photon_updates_4.0_x86_64/noarch/grub2-theme-4.0-2.ph4.noarch.rpm
-wget https://packages.vmware.com/photon/4.0/photon_updates_4.0_x86_64/noarch/python3-requests-2.26.0-5.ph4.noarch.rpm
-mkdir -p ./photon_updates_4.0/RPMS/x86_64/
-cd /root/4.0/photon_updates_4.0/RPMS/x86_64/
-wget https://packages.vmware.com/photon/4.0/photon_updates_4.0_x86_64/x86_64/rpm-plugin-systemd-inhibit-4.16.1.3-21.ph4.x86_64.rpm
-
-createrepo $HOME/4.0/stage
-createrepo $HOME/4.0/photon_updates_4.0
-```
-
-content of rpmdb.sqlite.
-```
-#!/bin/bash
-
-# SQLite database file
-db_file="/var/lib/rpm/rpmdb.sqlite"
-
-# Check if file exists
-if [[ ! -f "$db_file" ]]; then
-    echo "Error: SQLite file $db_file not found"
-    exit 1
-fi
-
-# Check if sqlite3 is installed
-if ! command -v sqlite3 >/dev/null 2>&1; then
-    echo "Error: sqlite3 command not found. Install with 'tdnf install sqlite'"
-    exit 1
-fi
-
-# List all tables
-echo "Tables in $db_file:"
-sqlite3 "$db_file" ".tables"
-
-# Loop through each table and display schema and data
-tables=$(sqlite3 "$db_file" ".tables")
-for table in $tables; do
-    echo -e "\nSchema for table '$table':"
-    sqlite3 "$db_file" ".schema $table"
-    echo -e "\nData in table '$table':"
-    sqlite3 -column -header "$db_file" "SELECT * FROM $table;"
-done
-```
-
-
-The following script modifies packages_installer_40_initrd.json with the /repo path and full file name of the package.
-[update_json_packages.txt](https://github.com/user-attachments/files/21179596/update_json_packages.txt)
-```
-mv update_json_packages.txt update_json_packages.sh
-chmod a+x ./update_json_packages.sh
-./update_json_packages.sh ./packages_installer_40_initrd.json
-./update_json_packages.sh ./packages_minimal.json
-```
-
 
 vmdk-convert Dockerfile. [Dockerfile.txt](https://github.com/user-attachments/files/21179355/Dockerfile.txt)
