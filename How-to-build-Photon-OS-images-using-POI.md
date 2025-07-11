@@ -8,6 +8,177 @@ systemctl enable docker
 systemctl start docker
 ```
 
+Clone photon-os-installer.
+```
+RELEASE="4.0"
+mkdir -p $HOME/repo/$RELEASE
+cd $HOME/repo/$RELEASE
+git clone https://github.com/vmware/photon-os-installer
+```
+
+Switch to docker directory.
+```
+cd $HOME/repo/$RELEASE/photon-os-installer/docker
+```
+
+Replace the Dockerfile. This one is for the stig-hardening-aware installer interoperable with Ph4.
+[Dockerfile.txt](https://github.com/user-attachments/files/21181028/Dockerfile.txt)
+
+Build the container.
+```
+# credentials
+docker login
+CONTAINERNAME="photon-os-installer"
+docker buildx build -t $CONTAINERNAME --build-context poi-helper=/root/repo/4.0/photon-os-installer .
+```
+
+Create configuration files.
+```
+cd $HOME/repo/4.0/photon-os-installer/examples/iso
+
+# create iso.yaml
+sudo cat <<EOFISO40 | sudo tee ./iso.yaml
+function: build-iso
+
+photon_release_version: "4.0"
+
+packageslist_file: packages_minimal.json
+
+initrd_pkgs_list_file: packages_installer_initrd.json
+
+# uncomment for non-interactive install
+#boot_cmdline_param: ks=minimal_ks.yaml
+
+repo_paths:
+  - https://packages.vmware.com/photon/\$releasever/photon_updates_\$releasever_\$basearch
+  - /poi
+
+# POI-in-a-container has been introduced in Photon OS 5.0. Hence, for 4.0 use the 5.0 license files, too.
+iso_files:
+    "https://raw.githubusercontent.com/vmware/photon/5.0/support/poi/configs/iso/sample_ks.cfg": isolinux/
+    "https://raw.githubusercontent.com/vmware/photon/5.0/EULA.txt": ""
+    "https://raw.githubusercontent.com/vmware/photon/5.0/NOTICE-Apachev2": ""
+    "https://raw.githubusercontent.com/vmware/photon/5.0/NOTICE-GPL2.0": ""
+    "https://raw.githubusercontent.com/vmware/photon/5.0/support/poi/configs/iso/open_source_license.tar.gz": ""
+
+initrd_files:
+    packages_minimal.json: installer/
+    "https://raw.githubusercontent.com/vmware/photon/5.0/support/poi/configs/iso/sample_ui.cfg": installer/
+    "https://raw.githubusercontent.com/vmware/photon/5.0/EULA.txt": installer/
+EOFISO40
+
+# create packages_installer_initrd.json
+sudo cat <<EOFPI40I | sudo tee ./packages_installer_initrd.json
+{
+  "packages": [
+    "Linux-PAM",
+    "attr",
+    "bash",
+    "btrfs-progs",
+    "bzip2",
+    "coreutils",
+    "cpio",
+    "cracklib",
+    "cracklib-dicts",
+    "curl",
+    "dbus",
+    "dosfstools",
+    "dracut",
+    "e2fsprogs",
+    "efibootmgr",
+    "efivar",
+    "expat",
+    "file",
+    "filesystem",
+    "findutils",
+    "glib",
+    "glibc",
+    "gmp",
+    "gptfdisk",
+    "grep",
+    "grub2",
+    "grub2-efi",
+    "grub2-efi-image",
+    "grub2-theme",
+    "gzip",
+    "haveged",
+    "libcap",
+    "libffi",
+    "libgcc",
+    "libstdc++",
+    "linux",
+    "lua",
+    "lvm2",
+    "ncurses",
+    "ncurses-terminfo",
+    "nspr",
+    "nss",
+    "open-vm-tools",
+    "ostree",
+    "ostree-grub2",
+    "ostree-libs",
+    "pcre",
+    "popt",
+    "python3",
+    "python3",
+    "python3-cracklib",
+    "python3-curses",
+    "python3-libs",
+    "python3-requests",
+    "readline",
+    "rpm",
+    "sed",
+    "shadow",
+    "sqlite",
+    "stig-hardening",
+    "systemd",
+    "systemd-libs",
+    "systemd-pam",
+    "systemd-udev",
+    "tar",
+    "tdnf",
+    "util-linux",
+    "xfsprogs",
+    "xz",
+    "zlib"
+  ],
+  "packages_x86_64": [
+    "grub2-pc",
+    "/poi/x86_64/photon-os-installer-2.4-1.ph4.x86_64.rpm",
+    "/poi/x86_64/open-vmdk-0.3.11-1.ph4.x86_64.rpm"
+  ],
+  "packages_aarch64": [
+    "grub2-pc"
+  ]
+}
+EOFPI40I
+```
+
+run container interactively:
+```
+# cleanup old photon-iso-builder directories
+rm -rf /workdir/photon-*
+
+docker run --rm -it --privileged -v /dev:/dev -v /$HOME/repo/4.0/photon-os-installer/examples/iso:/workdir $CONTAINERNAME /bin/bash
+```
+
+Make the iso.
+```
+cd /$HOME/repo/4.0/photon-os-installer/examples/iso
+docker run --rm --privileged -v /dev:/dev -v /$HOME/repo/4.0/photon-os-installer/examples/iso:/workdir $CONTAINERNAME photon-iso-builder -y iso.yaml
+```
+
+Setup of a vm from the iso still fails. See https://github.com/vmware/photon-os-installer/issues/35 (edited 9th July 2025).
+
+Cleanup.
+```
+docker image rm $CONTAINERNAME --force && docker system prune --force && docker image prune --force && docker container prune --force && docker volume prune --force
+```
+
+vmdk-convert Dockerfile. [Dockerfile.txt](https://github.com/user-attachments/files/21179355/Dockerfile.txt)
+
+## local cached repo
+
 Optional: classic make minimal iso build with official remote sources
 Insert here the classic make build process
 or copy all official RPMS from https://packages.vmware.com/photon/4.0/photon_release_4.0_x86_64.
@@ -113,155 +284,6 @@ for table in $tables; do
 done
 ```
 
-Clone photon-os-installer.
-```
-RELEASE="4.0"
-mkdir -p $HOME/repo/$RELEASE
-cd $HOME/repo/$RELEASE
-git clone https://github.com/vmware/photon-os-installer
-```
-
-Switch to docker directory.
-```
-cd $HOME/repo/$RELEASE/photon-os-installer/docker
-```
-
-Actual Dockerfile for the stig-hardening-aware installer interoperable with Ph4:
-[Dockerfile.txt](https://github.com/user-attachments/files/21181028/Dockerfile.txt)
-
-Build the container.
-```
-# credentials
-docker login
-CONTAINERNAME="photon-os-installer"
-# This still fails. See https://github.com/vmware/photon-os-installer/issues/35 (edited 9th July 2025).
-docker buildx build -t $CONTAINERNAME --build-context poi-helper=/root/repo/4.0/photon-os-installer .
-```
-
-Some remarks.
-The more you use the /repo repository, adopt the yaml files to use local rpms.
-
-Create configuration files.
-```
-cd $HOME/repo/4.0/photon-os-installer/examples/iso
-
-# create iso_40_minimal.yaml
-sudo cat <<EOFISO40 | sudo tee ./iso_40_minimal.yaml
-function: build-iso
-
-photon_release_version: "4.0"
-
-packageslist_file: packages_minimal.json
-
-initrd_pkgs_list_file: packages_installer_initrd.json
-
-# uncomment for non-interactive install
-#boot_cmdline_param: ks=minimal_ks.yaml
-
-repo_paths:
-  - https://packages.vmware.com/photon/\$releasever/photon_updates_\$releasever_\$basearch
-  - /poi
-
-# POI-in-a-container has been introduced in Photon OS 5.0. Hence, for 4.0 use the 5.0 license files, too.
-iso_files:
-    "https://raw.githubusercontent.com/vmware/photon/5.0/support/poi/configs/iso/sample_ks.cfg": isolinux/
-    "https://raw.githubusercontent.com/vmware/photon/5.0/EULA.txt": ""
-    "https://raw.githubusercontent.com/vmware/photon/5.0/NOTICE-Apachev2": ""
-    "https://raw.githubusercontent.com/vmware/photon/5.0/NOTICE-GPL2.0": ""
-    "https://raw.githubusercontent.com/vmware/photon/5.0/support/poi/configs/iso/open_source_license.tar.gz": ""
-
-initrd_files:
-    packages_installer_initrd.json: installer/
-    "https://raw.githubusercontent.com/vmware/photon/5.0/support/poi/configs/iso/sample_ui.cfg": installer/
-    "https://raw.githubusercontent.com/vmware/photon/5.0/EULA.txt": installer/
-EOFISO40
-
-# create packages_installer_40_initrd.json
-sudo cat <<EOFPI40I | sudo tee ./packages_installer_initrd.json
-{
-  "packages": [
-    "Linux-PAM",
-    "attr",
-    "bash",
-    "btrfs-progs",
-    "bzip2",
-    "coreutils",
-    "cpio",
-    "cracklib",
-    "cracklib-dicts",
-    "curl",
-    "dbus",
-    "dosfstools",
-    "dracut",
-    "e2fsprogs",
-    "efibootmgr",
-    "efivar",
-    "expat",
-    "file",
-    "filesystem",
-    "findutils",
-    "glib",
-    "glibc",
-    "gmp",
-    "gptfdisk",
-    "grep",
-    "grub2",
-    "grub2-efi",
-    "grub2-efi-image",
-    "grub2-theme",
-    "gzip",
-    "haveged",
-    "libcap",
-    "libffi",
-    "libgcc",
-    "libstdc++",
-    "linux",
-    "lua",
-    "lvm2",
-    "ncurses",
-    "ncurses-terminfo",
-    "nspr",
-    "nss",
-    "open-vm-tools",
-    "ostree",
-    "ostree-grub2",
-    "ostree-libs",
-    "pcre",
-    "popt",
-    "python3",
-    "python3",
-    "python3-cracklib",
-    "python3-curses",
-    "python3-libs",
-    "python3-requests",
-    "readline",
-    "rpm",
-    "sed",
-    "shadow",
-    "sqlite",
-    "stig-hardening",
-    "systemd",
-    "systemd-libs",
-    "systemd-pam",
-    "systemd-udev",
-    "tar",
-    "tdnf",
-    "util-linux",
-    "xfsprogs",
-    "xz",
-    "zlib"
-  ],
-  "packages_x86_64": [
-    "grub2-pc",
-    "/poi/x86_64/photon-os-installer-2.4-1.ph4.x86_64.rpm",
-    "/poi/x86_64/open-vmdk-0.3.11-1.ph4.x86_64.rpm"
-  ],
-  "packages_aarch64": [
-    "grub2-pc"
-  ]
-}
-EOFPI40I
-```
 
 run container interactively:
 ```
@@ -277,6 +299,9 @@ createrepo /repo
 createrepo /photon_updates_4.0
 ```
 
+Some remarks.
+The more you use the /repo repository, adopt the yaml files to use local rpms. (todo)
+
 The following script modifies packages_installer_40_initrd.json with the /repo path and full file name of the package.
 [update_json_packages.txt](https://github.com/user-attachments/files/21180240/update_json_packages.txt)
 ```
@@ -286,6 +311,7 @@ chmod a+x ./update_json_packages.sh
 ./update_json_packages.sh ./packages_minimal.json
 ```
 
+
 Make the iso.
 ```
 cd /$HOME/repo/4.0/photon-os-installer/examples/iso
@@ -293,10 +319,3 @@ cd /$HOME/repo/4.0/photon-os-installer/examples/iso
 # -v /$HOME/4.0/stage:/repo : Here is the local repository done by classic make build
 docker run --rm --privileged -v /dev:/dev -v /$HOME/4.0/stage:/repo -v /$HOME/repo/4.0/photon-os-installer/examples/iso:/workdir $CONTAINERNAME photon-iso-builder -y iso_40_minimal.yaml
 ```
-
-Cleanup.
-```
-docker image rm $CONTAINERNAME --force && docker system prune --force && docker image prune --force && docker container prune --force && docker volume prune --force
-```
-
-vmdk-convert Dockerfile. [Dockerfile.txt](https://github.com/user-attachments/files/21179355/Dockerfile.txt)
