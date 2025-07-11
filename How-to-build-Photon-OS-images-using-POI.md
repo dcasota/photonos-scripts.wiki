@@ -40,7 +40,7 @@ initrd_pkgs_list_file: packages_installer_40_initrd.json
 
 repo_paths:
   - /poi/RPMS
-  - https://packages.vmware.com/photon/$releasever/photon_updates_\$releasever_\$basearch
+  - https://packages.vmware.com/photon/\$releasever/photon_updates_\$releasever_\$basearch
 
 # POI-in-a-container has been introduced in Photon OS 5.0. Hence, for 4.0 use the 5.0 license files, too.
 iso_files:
