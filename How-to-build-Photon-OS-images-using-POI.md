@@ -183,37 +183,55 @@ docker run --rm -it --privileged -v /dev:/dev -v /$HOME/4.0/stage:/repo -v /$HOM
 ```
 
 
-Copy all official RPMS from https://packages.vmware.com/photon/4.0/photon_release_4.0_x86_64/x86_64.
+Copy all official RPMS from https://packages.vmware.com/photon/4.0/photon_release_4.0_x86_64.
 ```
 #!/bin/bash
 
-# URL of the Photon OS repository directory
-url="https://packages.vmware.com/photon/4.0/photon_release_4.0_x86_64/x86_64/"
+# Array of URLs and corresponding output directories
+urls=(
+    "https://packages.vmware.com/photon/4.0/photon_release_4.0_x86_64/x86_64/"
+    "https://packages.vmware.com/photon/4.0/photon_release_4.0_x86_64/noarch/"
+)
+output_dirs=(
+    "./x86_64"
+    "./noarch"
+)
 
-# Directory to save downloaded files
-output_dir="./photon_rpms"
-
-# Create output directory if it doesn't exist
-mkdir -p "$output_dir"
-
-# Fetch directory listing and extract .rpm file URLs
-curl -s "$url" | grep -o 'href="[^"]*\.rpm"' | sed 's/href="//' | sed 's/"//' | while read -r file; do
-    # Decode %2B%2B to ++ in the filename
-    decoded_file=$(echo "$file" | sed 's/%2B%2B/++/g')
-    # Download the file, saving it with the decoded filename
-    curl -s -o "$output_dir/$decoded_file" "$url$file"
-    if [[ $? -ne 0 ]]; then
-        echo "Error: Failed to download $decoded_file"
-        exit 1
-    fi
-    echo "Downloaded: $output_dir/$decoded_file"
-done
-
-# Check if any files were downloaded
-if ls "$output_dir"/*.rpm >/dev/null 2>&1; then
-    echo "Successfully downloaded RPMs to $output_dir"
-else
-    echo "Error: No RPM files downloaded"
+# Check if the number of URLs matches the number of output directories
+if [[ ${#urls[@]} -ne ${#output_dirs[@]} ]]; then
+    echo "Error: Number of URLs (${#urls[@]}) does not match number of output directories (${#output_dirs[@]})"
     exit 1
 fi
+
+# Loop through URLs and output directories
+for ((i=0; i<${#urls[@]}; i++)); do
+    url="${urls[$i]}"
+    output_dir="${output_dirs[$i]}"
+
+    # Create output directory if it doesn't exist
+    mkdir -p "$output_dir"
+
+    # Fetch directory listing and extract .rpm file URLs
+    echo "Processing URL: $url"
+    curl -s "$url" | grep -o 'href="[^"]*\.rpm"' | sed 's/href="//' | sed 's/"//' | while read -r file; do
+        # Decode %2B%2B to ++ in the filename
+        decoded_file=$(echo "$file" | sed 's/%2B%2B/++/g')
+        # Download the file, saving it with the decoded filename
+        curl -s -o "$output_dir/$decoded_file" "$url$file"
+        if [[ $? -ne 0 ]]; then
+            echo "Error: Failed to download $decoded_file from $url"
+            exit 1
+        fi
+        echo "Downloaded: $output_dir/$decoded_file"
+    done
+
+    # Check if any files were downloaded for this URL
+    if ls "$output_dir"/*.rpm >/dev/null 2>&1; then
+        echo "Successfully downloaded RPMs to $output_dir"
+    else
+        echo "Warning: No RPM files downloaded to $output_dir from $url"
+    fi
+done
+
+echo "All downloads completed"
 ```
