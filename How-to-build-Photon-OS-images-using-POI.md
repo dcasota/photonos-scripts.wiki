@@ -239,3 +239,38 @@ done
 
 echo "All downloads completed"
 ```
+
+
+
+content of rpmdb.sqlite.
+```
+#!/bin/bash
+
+# SQLite database file
+db_file="/var/lib/rpm/rpmdb.sqlite"
+
+# Check if file exists
+if [[ ! -f "$db_file" ]]; then
+    echo "Error: SQLite file $db_file not found"
+    exit 1
+fi
+
+# Check if sqlite3 is installed
+if ! command -v sqlite3 >/dev/null 2>&1; then
+    echo "Error: sqlite3 command not found. Install with 'tdnf install sqlite'"
+    exit 1
+fi
+
+# List all tables
+echo "Tables in $db_file:"
+sqlite3 "$db_file" ".tables"
+
+# Loop through each table and display schema and data
+tables=$(sqlite3 "$db_file" ".tables")
+for table in $tables; do
+    echo -e "\nSchema for table '$table':"
+    sqlite3 "$db_file" ".schema $table"
+    echo -e "\nData in table '$table':"
+    sqlite3 -column -header "$db_file" "SELECT * FROM $table;"
+done
+```
