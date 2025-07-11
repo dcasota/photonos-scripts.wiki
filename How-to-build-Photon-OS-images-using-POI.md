@@ -25,7 +25,7 @@ Create configuration files.
 ```
 cd $HOME/repo/4.0/photon-os-installer/examples/iso
 
-# create iso_40.yaml
+# create iso_40_minimal.yaml
 sudo cat <<EOFISO40 | sudo tee ./iso_40_minimal.yaml
 function: build-iso
 
@@ -33,15 +33,16 @@ photon_release_version: "4.0"
 
 packageslist_file: packages_minimal.json
 
-initrd_pkgs_list_file: packages_installer_initrd.json
+initrd_pkgs_list_file: packages_installer_40_initrd.json
 
 # uncomment for non-interactive install
 #boot_cmdline_param: ks=minimal_ks.yaml
 
 repo_paths:
-  - /poi/RPMS # this works only if the Dockerfile is used
-  - https://packages.vmware.com/photon/\$releasever/photon_updates_\$releasever_\$basearch
+  - /poi/RPMS
+  - https://packages.vmware.com/photon/$releasever/photon_updates_\$releasever_\$basearch
 
+# POI-in-a-container has been introduced in Photon OS 5.0. Hence, for 4.0 use the 5.0 license files, too.
 iso_files:
     "https://raw.githubusercontent.com/vmware/photon/5.0/support/poi/configs/iso/sample_ks.cfg": isolinux/
     "https://raw.githubusercontent.com/vmware/photon/5.0/EULA.txt": ""
@@ -50,19 +51,105 @@ iso_files:
     "https://raw.githubusercontent.com/vmware/photon/5.0/support/poi/configs/iso/open_source_license.tar.gz": ""
 
 initrd_files:
-    packages_installer_initrd.json: installer/
+    packages_installer_40_initrd.json: installer/
     "https://raw.githubusercontent.com/vmware/photon/5.0/support/poi/configs/iso/sample_ui.cfg": installer/
     "https://raw.githubusercontent.com/vmware/photon/5.0/EULA.txt": installer/
 EOFISO40
 ```
 
+# create packages_installer_40_initrd.json
+sudo cat <<EOFPI40I | sudo tee ./packages_installer_40_initrd.json
+{
+  "packages": [
+    "Linux-PAM",
+    "attr",
+    "bash",
+    "btrfs-progs",
+    "bzip2",
+    "coreutils",
+    "cpio",
+    "cracklib",
+    "cracklib-dicts",
+    "curl",
+    "dbus",
+    "dosfstools",
+    "dracut",
+    "e2fsprogs",
+    "efibootmgr",
+    "efivar",
+    "expat",
+    "file",
+    "filesystem",
+    "findutils",
+    "glib",
+    "glibc",
+    "gmp",
+    "gptfdisk",
+    "grep",
+    "grub2",
+    "grub2-efi",
+    "grub2-efi-image",
+    "grub2-theme",
+    "gzip",
+    "haveged",
+    "libcap",
+    "libffi",
+    "libgcc",
+    "libstdc++",
+    "linux",
+    "lua",
+    "lvm2",
+    "ncurses",
+    "ncurses-terminfo",
+    "nspr",
+    "nss",
+    "open-vm-tools",
+    "ostree",
+    "ostree-grub2",
+    "ostree-libs",
+    "pcre",
+    "popt",
+    "python3",
+    "python3",
+    "python3-cracklib",
+    "python3-curses",
+    "python3-libs",
+    "python3-requests",
+    "readline",
+    "rpm",
+    "sed",
+    "shadow",
+    "sqlite",
+    "stig-hardening",
+    "systemd",
+    "systemd-libs",
+    "systemd-pam",
+    "systemd-udev",
+    "tar",
+    "tdnf",
+    "util-linux",
+    "xfsprogs",
+    "xz",
+    "zlib"
+  ],
+  "packages_x86_64": [
+    "grub2-pc",
+    "/poi/RPMS/x86_64/photon-os-installer-2.4-1.ph4.x86_64.rpm",
+    "/poi/RPMS/x86_64/open-vmdk-0.3.11-1.ph4.x86_64.rpm"
+  ],
+  "packages_aarch64": [
+    "grub2-pc"
+  ]
+}
+EOFPI40I
 
 Switch to docker directory.
 ```
 cd $HOME/repo/$RELEASE/photon-os-installer/docker
 ```
 
-Actual Dockerfile for the stig-hardening-aware installer interoperable with Ph4 : [Dockerfile](https://github.com/user-attachments/files/21170905/Dockerfile.txt)
+Actual Dockerfile for the stig-hardening-aware installer interoperable with Ph4 : [Dockerfile](https://github.com/user-attachments/files/21173262/Dockerfile.txt)
+
 
 Build the container.
 ```
@@ -81,3 +168,7 @@ cd /$HOME/repo/4.0/photon-os-installer/examples/iso
 docker run --rm --privileged -v /dev:/dev -v /$HOME/repo/4.0/photon-os-installer/examples/iso:/workdir $CONTAINERNAME photon-iso-builder -y iso_40_minimal.yaml
 ```
 
+Cleanup.
+```
+docker system prune --force && docker image prune --force && docker container prune --force && docker volume prune --force
+```
