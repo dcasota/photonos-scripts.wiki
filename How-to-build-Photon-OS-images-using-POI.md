@@ -1,11 +1,16 @@
 
-
 prerequisites.
 ```
 tdnf makecache
 tdnf install -y git docker docker-buildx
 systemctl enable docker
 systemctl start docker
+```
+
+Clean an old installation.
+```
+rm -rf /root/repo
+docker image rm $CONTAINERNAME --force && docker system prune --force && docker image prune --force && docker container prune --force && docker volume prune --force
 ```
 
 Clone photon-os-installer.
