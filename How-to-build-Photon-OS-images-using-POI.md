@@ -275,7 +275,7 @@ docker run --rm -it --privileged -v /dev:/dev -v /$HOME/4.0/photon_updates_4.0:/
 
 Run inside the interactive shell.
 ```
-createrepo /stage
+createrepo /repo
 createrepo /photon_updates_4.0
 ```
 
