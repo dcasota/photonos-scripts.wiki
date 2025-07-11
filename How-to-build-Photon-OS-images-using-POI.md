@@ -126,8 +126,8 @@ Switch to docker directory.
 cd $HOME/repo/$RELEASE/photon-os-installer/docker
 ```
 
-Actual Dockerfile for the stig-hardening-aware installer interoperable with Ph4 : [Dockerfile](https://github.com/user-attachments/files/21173262/Dockerfile.txt)
-
+Actual Dockerfile for the stig-hardening-aware installer interoperable with Ph4:
+[Dockerfile.txt](https://github.com/user-attachments/files/21180404/Dockerfile.txt)
 
 Build the container.
 ```
