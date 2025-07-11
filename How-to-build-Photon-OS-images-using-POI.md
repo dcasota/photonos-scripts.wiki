@@ -172,3 +172,12 @@ Cleanup.
 ```
 docker system prune --force && docker image prune --force && docker container prune --force && docker volume prune --force
 ```
+
+
+Some remarks.
+The more you use the /repo repository, adopt the yaml files to use local rpms.
+
+run container interactively:
+```
+docker run --rm -it --privileged -v /dev:/dev -v /$HOME/4.0/stage:/repo -v /$HOME/repo/4.0/photon-os-installer/examples/iso:/workdir $CONTAINERNAME /bin/bash
+```
