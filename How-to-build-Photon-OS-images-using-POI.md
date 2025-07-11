@@ -165,7 +165,7 @@ Make the iso.
 cd /$HOME/repo/4.0/photon-os-installer/examples/iso
 # -v /$HOME/repo/4.0/photon-os-installer/examples/iso:/workdir : Here are all .json and .yaml files
 # -v /$HOME/4.0/stage:/repo : Here is the local repository done by classic make build
-docker run --rm --privileged -v /dev:/dev -v /$HOME/repo/4.0/photon-os-installer/examples/iso:/workdir $CONTAINERNAME photon-iso-builder -y iso_40_minimal.yaml
+docker run --rm --privileged -v /dev:/dev -v /$HOME/4.0/stage:/repo -v /$HOME/repo/4.0/photon-os-installer/examples/iso:/workdir $CONTAINERNAME photon-iso-builder -y iso_40_minimal.yaml
 ```
 
 Cleanup.
