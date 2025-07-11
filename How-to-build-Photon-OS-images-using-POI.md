@@ -257,6 +257,9 @@ wget https://packages.vmware.com/photon/4.0/photon_updates_4.0_x86_64/noarch/pyt
 mkdir -p ./photon_updates_4.0/RPMS/x86_64/
 cd /root/4.0/photon_updates_4.0/RPMS/x86_64/
 wget https://packages.vmware.com/photon/4.0/photon_updates_4.0_x86_64/x86_64/rpm-plugin-systemd-inhibit-4.16.1.3-21.ph4.x86_64.rpm
+
+createrepo $HOME/4.0/stage
+createrepo $HOME/4.0/photon_updates_4.0
 ```
 
 content of rpmdb.sqlite.
