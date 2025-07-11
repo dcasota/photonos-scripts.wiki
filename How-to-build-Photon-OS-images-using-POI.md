@@ -5,6 +5,9 @@ tdnf makecache
 tdnf install -y git docker docker-buildx
 systemctl enable docker
 systemctl start docker
+# credentials
+docker login
+CONTAINERNAME="photon-os-installer"
 ```
 
 Clean an old installation.
@@ -31,9 +34,6 @@ Replace the Dockerfile. This one is for the stig-hardening-aware installer inter
 
 Build the container.
 ```
-# credentials
-docker login
-CONTAINERNAME="photon-os-installer"
 docker buildx build -t $CONTAINERNAME --build-context poi-helper=/root/repo/4.0/photon-os-installer .
 ```
 
