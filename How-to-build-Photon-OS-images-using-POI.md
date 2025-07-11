@@ -293,8 +293,9 @@ The following script modifies packages_installer_40_initrd.json with the /repo p
 ```
 mv update_json_packages.txt update_json_packages.sh
 chmod a+x ./update_json_packages.sh
-./update_json_packages.sh
-# modify 3 no arch
+./update_json_packages.sh -json_file ./packages_installer_40_initrd.json
+./update_json_packages.sh -json_file ./packages_minimal.json
+# modify files in noarch
 cd /root/4.0/photon_updates_4.0/RPMS/noarch/
 wget https://packages.vmware.com/photon/4.0/photon_updates_4.0_x86_64/noarch/photon-repos-4.0-3.ph4.noarch.rpm
 ```
