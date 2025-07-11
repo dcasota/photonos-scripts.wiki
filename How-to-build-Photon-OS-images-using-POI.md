@@ -187,6 +187,10 @@ Copy all official RPMS from https://packages.vmware.com/photon/4.0/photon_releas
 ```
 #!/bin/bash
 
+# define the path
+mkdir -p $HOME/4.0/stage/RPMS
+cd $HOME/4.0/stage/RPMS
+
 # Array of URLs and corresponding output directories
 urls=(
     "https://packages.vmware.com/photon/4.0/photon_release_4.0_x86_64/x86_64/"
