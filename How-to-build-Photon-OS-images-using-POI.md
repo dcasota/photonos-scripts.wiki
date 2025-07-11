@@ -127,7 +127,7 @@ cd $HOME/repo/$RELEASE/photon-os-installer/docker
 ```
 
 Actual Dockerfile for the stig-hardening-aware installer interoperable with Ph4:
-[Dockerfile.txt](https://github.com/user-attachments/files/21180404/Dockerfile.txt)
+[Dockerfile.txt](https://github.com/user-attachments/files/21181028/Dockerfile.txt)
 
 Build the container.
 ```
@@ -153,16 +153,14 @@ photon_release_version: "4.0"
 
 packageslist_file: packages_minimal.json
 
-initrd_pkgs_list_file: packages_installer_40_initrd.json
+initrd_pkgs_list_file: packages_installer_initrd.json
 
 # uncomment for non-interactive install
 #boot_cmdline_param: ks=minimal_ks.yaml
 
 repo_paths:
-  - /poi/RPMS
-  - /repo/RPMS
-  - /photon_updates_4.0/RPMS
-#  - https://packages.vmware.com/photon/\$releasever/photon_updates_\$releasever_\$basearch
+  - https://packages.vmware.com/photon/\$releasever/photon_updates_\$releasever_\$basearch
+  - /poi
 
 # POI-in-a-container has been introduced in Photon OS 5.0. Hence, for 4.0 use the 5.0 license files, too.
 iso_files:
@@ -173,13 +171,13 @@ iso_files:
     "https://raw.githubusercontent.com/vmware/photon/5.0/support/poi/configs/iso/open_source_license.tar.gz": ""
 
 initrd_files:
-    packages_installer_40_initrd.json: installer/
+    packages_installer_initrd.json: installer/
     "https://raw.githubusercontent.com/vmware/photon/5.0/support/poi/configs/iso/sample_ui.cfg": installer/
     "https://raw.githubusercontent.com/vmware/photon/5.0/EULA.txt": installer/
 EOFISO40
 
 # create packages_installer_40_initrd.json
-sudo cat <<EOFPI40I | sudo tee ./packages_installer_40_initrd.json
+sudo cat <<EOFPI40I | sudo tee ./packages_installer_initrd.json
 {
   "packages": [
     "Linux-PAM",
@@ -255,8 +253,8 @@ sudo cat <<EOFPI40I | sudo tee ./packages_installer_40_initrd.json
   ],
   "packages_x86_64": [
     "grub2-pc",
-    "/poi/RPMS/x86_64/photon-os-installer-2.4-1.ph4.x86_64.rpm",
-    "/poi/RPMS/x86_64/open-vmdk-0.3.11-1.ph4.x86_64.rpm"
+    "/poi/x86_64/photon-os-installer-2.4-1.ph4.x86_64.rpm",
+    "/poi/x86_64/open-vmdk-0.3.11-1.ph4.x86_64.rpm"
   ],
   "packages_aarch64": [
     "grub2-pc"
