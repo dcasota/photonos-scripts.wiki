@@ -254,6 +254,9 @@ cd ./photon_updates_4.0/RPMS/noarch
 wget https://packages.vmware.com/photon/4.0/photon_updates_4.0_x86_64/noarch/stig-hardening-1.5-2.ph4.noarch.rpm
 wget https://packages.vmware.com/photon/4.0/photon_updates_4.0_x86_64/noarch/grub2-theme-4.0-2.ph4.noarch.rpm
 wget https://packages.vmware.com/photon/4.0/photon_updates_4.0_x86_64/noarch/python3-requests-2.26.0-5.ph4.noarch.rpm
+mkdir -p ./photon_updates_4.0/RPMS/x86_64/
+cd /root/4.0/photon_updates_4.0/RPMS/x86_64/
+wget https://packages.vmware.com/photon/4.0/photon_updates_4.0_x86_64/x86_64/rpm-plugin-systemd-inhibit-4.16.1.3-21.ph4.x86_64.rpm
 ```
 
 content of rpmdb.sqlite.
@@ -299,6 +302,7 @@ chmod a+x ./update_json_packages.sh
 ./update_json_packages.sh ./packages_minimal.json
 # modify files in noarch
 cd /root/4.0/photon_updates_4.0/RPMS/noarch/
-wget https://packages.vmware.com/photon/4.0/photon_updates_4.0_x86_64/noarch/photon-repos-4.0-3.ph4.noarch.rpm
+
+
 ```
 
