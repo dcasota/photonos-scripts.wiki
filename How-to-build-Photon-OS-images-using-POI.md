@@ -161,9 +161,6 @@ EOFPI40I
 
 run container interactively:
 ```
-# cleanup old photon-iso-builder directories
-rm -rf /workdir/photon-*
-
 docker run --rm -it --privileged -v /dev:/dev -v /$HOME/repo/4.0/photon-os-installer/examples/iso:/workdir $CONTAINERNAME /bin/bash
 ```
 
@@ -177,6 +174,8 @@ Setup of a vm from the iso still fails. See https://github.com/vmware/photon-os-
 
 Cleanup.
 ```
+# cleanup old photon-iso-builder directories
+rm -rf /$HOME/repo/4.0/photon-os-installer/examples/iso/photon-*
 docker image rm $CONTAINERNAME --force && docker system prune --force && docker image prune --force && docker container prune --force && docker volume prune --force
 ```
 
