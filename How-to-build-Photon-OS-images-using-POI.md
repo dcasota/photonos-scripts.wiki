@@ -244,6 +244,15 @@ echo "All downloads completed"
 ```
 
 
+Copy the missing RPMS from photon_updates_4.0/RPMS/noarch.
+```
+cd $HOME/4.0
+mkdir -p ./photon_updates_4.0/RPMS/noarch
+cd ./photon_updates_4.0/RPMS/noarch
+wget https://packages.vmware.com/photon/4.0/photon_updates_4.0_x86_64/noarch/stig-hardening-1.5-2.ph4.noarch.rpm
+wget https://packages.vmware.com/photon/4.0/photon_updates_4.0_x86_64/noarch/grub2-theme-4.0-2.ph4.noarch.rpm
+wget https://packages.vmware.com/photon/4.0/photon_updates_4.0_x86_64/noarch/python3-requests-2.26.0-5.ph4.noarch.rpm
+```
 
 content of rpmdb.sqlite.
 ```
