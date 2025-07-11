@@ -121,6 +121,26 @@ cd $HOME/repo/$RELEASE
 git clone https://github.com/vmware/photon-os-installer
 ```
 
+Switch to docker directory.
+```
+cd $HOME/repo/$RELEASE/photon-os-installer/docker
+```
+
+Actual Dockerfile for the stig-hardening-aware installer interoperable with Ph4 : [Dockerfile](https://github.com/user-attachments/files/21173262/Dockerfile.txt)
+
+
+Build the container.
+```
+# credentials
+docker login
+CONTAINERNAME="photon-os-installer"
+# This still fails. See https://github.com/vmware/photon-os-installer/issues/35 (edited 9th July 2025).
+docker buildx build -t $CONTAINERNAME --build-context poi-helper=/root/repo/4.0/photon-os-installer .
+```
+
+Some remarks.
+The more you use the /repo repository, adopt the yaml files to use local rpms.
+
 Create configuration files.
 ```
 cd $HOME/repo/4.0/photon-os-installer/examples/iso
@@ -244,26 +264,6 @@ sudo cat <<EOFPI40I | sudo tee ./packages_installer_40_initrd.json
 }
 EOFPI40I
 ```
-
-Switch to docker directory.
-```
-cd $HOME/repo/$RELEASE/photon-os-installer/docker
-```
-
-Actual Dockerfile for the stig-hardening-aware installer interoperable with Ph4 : [Dockerfile](https://github.com/user-attachments/files/21173262/Dockerfile.txt)
-
-
-Build the container.
-```
-# credentials
-docker login
-CONTAINERNAME="photon-os-installer"
-# This still fails. See https://github.com/vmware/photon-os-installer/issues/35 (edited 9th July 2025).
-docker buildx build -t $CONTAINERNAME --build-context poi-helper=/root/repo/4.0/photon-os-installer .
-```
-
-Some remarks.
-The more you use the /repo repository, adopt the yaml files to use local rpms.
 
 run container interactively:
 ```
