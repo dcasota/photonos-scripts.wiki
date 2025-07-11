@@ -294,7 +294,7 @@ done
 
 
 The following script modifies packages_installer_40_initrd.json with the /repo path and full file name of the package.
-[update_json_packages.txt](https://github.com/user-attachments/files/21179461/update_json_packages.txt)
+[update_json_packages.txt](https://github.com/user-attachments/files/21179596/update_json_packages.txt)
 ```
 mv update_json_packages.txt update_json_packages.sh
 chmod a+x ./update_json_packages.sh
