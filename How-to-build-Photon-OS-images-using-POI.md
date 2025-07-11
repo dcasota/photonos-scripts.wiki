@@ -181,3 +181,39 @@ run container interactively:
 ```
 docker run --rm -it --privileged -v /dev:/dev -v /$HOME/4.0/stage:/repo -v /$HOME/repo/4.0/photon-os-installer/examples/iso:/workdir $CONTAINERNAME /bin/bash
 ```
+
+
+Copy all official RPMS from https://packages.vmware.com/photon/4.0/photon_release_4.0_x86_64/x86_64.
+```
+#!/bin/bash
+
+# URL of the Photon OS repository directory
+url="https://packages.vmware.com/photon/4.0/photon_release_4.0_x86_64/x86_64/"
+
+# Directory to save downloaded files
+output_dir="./photon_rpms"
+
+# Create output directory if it doesn't exist
+mkdir -p "$output_dir"
+
+# Fetch directory listing and extract .rpm file URLs
+curl -s "$url" | grep -o 'href="[^"]*\.rpm"' | sed 's/href="//' | sed 's/"//' | while read -r file; do
+    # Decode %2B%2B to ++ in the filename
+    decoded_file=$(echo "$file" | sed 's/%2B%2B/++/g')
+    # Download the file, saving it with the decoded filename
+    curl -s -o "$output_dir/$decoded_file" "$url$file"
+    if [[ $? -ne 0 ]]; then
+        echo "Error: Failed to download $decoded_file"
+        exit 1
+    fi
+    echo "Downloaded: $output_dir/$decoded_file"
+done
+
+# Check if any files were downloaded
+if ls "$output_dir"/*.rpm >/dev/null 2>&1; then
+    echo "Successfully downloaded RPMs to $output_dir"
+else
+    echo "Error: No RPM files downloaded"
+    exit 1
+fi
+```
