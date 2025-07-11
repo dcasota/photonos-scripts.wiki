@@ -55,7 +55,6 @@ initrd_files:
     "https://raw.githubusercontent.com/vmware/photon/5.0/support/poi/configs/iso/sample_ui.cfg": installer/
     "https://raw.githubusercontent.com/vmware/photon/5.0/EULA.txt": installer/
 EOFISO40
-```
 
 # create packages_installer_40_initrd.json
 sudo cat <<EOFPI40I | sudo tee ./packages_installer_40_initrd.json
@@ -142,6 +141,7 @@ sudo cat <<EOFPI40I | sudo tee ./packages_installer_40_initrd.json
   ]
 }
 EOFPI40I
+```
 
 Switch to docker directory.
 ```
