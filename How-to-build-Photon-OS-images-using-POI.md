@@ -277,3 +277,12 @@ for table in $tables; do
     sqlite3 -column -header "$db_file" "SELECT * FROM $table;"
 done
 ```
+
+
+The following script modifies packages_installer_40_initrd.json with the /repo path and full file name of the package.
+[update_json_packages.txt](https://github.com/user-attachments/files/21177977/update_json_packages.txt)
+```
+mv update_json_packages.txt update_json_packages.sh
+chmod a+x ./update_json_packages.sh
+./update_json_packages.sh
+```
