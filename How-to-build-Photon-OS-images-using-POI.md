@@ -7,11 +7,11 @@ systemctl enable docker
 systemctl start docker
 # credentials
 docker login
-CONTAINERNAME="photon-os-installer"
 ```
 
 Clean an old installation.
 ```
+CONTAINERNAME="photon-os-installer"
 rm -rf /root/repo
 docker image rm $CONTAINERNAME --force && docker system prune --force && docker image prune --force && docker container prune --force && docker volume prune --force
 ```
