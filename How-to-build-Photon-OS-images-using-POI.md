@@ -34,21 +34,20 @@ cd $HOME/repo/$RELEASE/photon-os-installer
 unzip ./minimal-iso-4.0_x86_64.zip
 ```
 
-
 Build the container.
 ```
-docker buildx build -t $CONTAINERNAME --build-context poi-helper=/root/repo/4.0/photon-os-installer/minimal-iso-4.0_x86_64 .
-```
-
-run container interactively:
-```
-docker run --rm -it --privileged -v /dev:/dev -v /$HOME/repo/4.0/photon-os-installer/examples/iso:/workdir $CONTAINERNAME /bin/bash
+docker buildx build -t $CONTAINERNAME --build-context poi-helper=/root/repo/4.0/photon-os-installer ./minimal-iso-4.0_x86_64/.
 ```
 
 Make the iso.
 ```
 cd /$HOME/repo/4.0/photon-os-installer/examples/iso
 docker run --rm --privileged -v /dev:/dev -v /$HOME/repo/4.0/photon-os-installer/examples/iso:/workdir -v /$HOME/repo/4.0/photon-os-installer/minimal-iso-4.0_x86_64:/output $CONTAINERNAME photon-iso-builder -y iso.yaml
+```
+
+(Optional) debug container interactively.
+```
+docker run --rm -it --privileged -v /dev:/dev -v /$HOME/repo/4.0/photon-os-installer/examples/iso:/workdir -v /$HOME/repo/4.0/photon-os-installer/minimal-iso-4.0_x86_64:/output $CONTAINERNAME /bin/bash
 ```
 
 Setup of a vm from the iso still fails. See https://github.com/vmware/photon-os-installer/issues/35 (edited 9th July 2025).
