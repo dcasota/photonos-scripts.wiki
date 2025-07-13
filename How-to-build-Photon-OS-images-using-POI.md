@@ -22,6 +22,7 @@ RELEASE="4.0"
 mkdir -p $HOME/repo/$RELEASE
 cd $HOME/repo/$RELEASE
 git clone https://github.com/vmware/photon-os-installer
+cd $HOME/repo/$RELEASE/photon-os-installer
 ```
 
 Copy the following zip file into $HOME/repo/$RELEASE/photon-os-installer.
@@ -30,7 +31,6 @@ Copy the following zip file into $HOME/repo/$RELEASE/photon-os-installer.
 Unzip it.
 ```
 tdnf install -y unzip
-cd $HOME/repo/$RELEASE/photon-os-installer
 unzip ./minimal-iso-4.0_x86_64.zip
 ```
 
