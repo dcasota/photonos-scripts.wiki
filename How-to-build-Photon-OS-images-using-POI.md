@@ -37,7 +37,7 @@ unzip ./minimal-iso-4.0_x86_64.zip
 
 Build the container.
 ```
-docker buildx build -t $CONTAINERNAME --build-context poi-helper=/root/repo/4.0/photon-os-installer//minimal-iso-4.0_x86_64 .
+docker buildx build -t $CONTAINERNAME --build-context poi-helper=/root/repo/4.0/photon-os-installer/minimal-iso-4.0_x86_64 .
 ```
 
 run container interactively:
