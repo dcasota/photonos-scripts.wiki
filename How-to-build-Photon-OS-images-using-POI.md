@@ -35,14 +35,14 @@ wget https://github.com/user-attachments/files/21205795/minimal-iso-4.0_x86_64.z
 unzip ./minimal-iso-4.0_x86_64.zip
 ```
 
-Build the container.
+Build the container and start it interactively.
 ```
 docker buildx build -t $CONTAINERNAME --build-context poi-helper=/root/repo/4.0/photon-os-installer ./minimal-iso-4.0_x86_64/.
+docker run --rm -it --privileged -v /dev:/dev -v /$HOME/repo/4.0/photon-os-installer/minimal-iso-4.0_x86_64:/output $CONTAINERNAME /bin/bash
 ```
 
 Make the iso.
 ```
-docker run --rm -it --privileged -v /dev:/dev -v /$HOME/repo/4.0/photon-os-installer/minimal-iso-4.0_x86_64:/output $CONTAINERNAME /bin/bash
 # run inside the container
 cd examples/iso
 photon-iso-builder -y iso.yaml
