@@ -43,7 +43,10 @@ Make the iso.
 ```
 docker run --rm -it --privileged -v /dev:/dev -v /$HOME/repo/4.0/photon-os-installer/minimal-iso-4.0_x86_64:/output $CONTAINERNAME /bin/bash
 # run inside the container
+cd examples/iso
 photon-iso-builder -y iso.yaml
+# after the iso has been created, copy it to /output
+cp photon-4.0.iso /output
 ```
 
 Setup of a vm from the iso still fails. See https://github.com/vmware/photon-os-installer/issues/35 (edited 9th July 2025).
