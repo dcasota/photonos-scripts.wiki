@@ -21,7 +21,7 @@ Clone photon-os-installer.
 RELEASE="4.0"
 mkdir -p $HOME/repo/$RELEASE
 cd $HOME/repo/$RELEASE
-git clone https://github.com/vmware/photon-os-installer
+git clone --branch v2.7 https://github.com/vmware/photon-os-installer
 cd $HOME/repo/$RELEASE/photon-os-installer
 ```
 
