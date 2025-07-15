@@ -46,7 +46,7 @@ Make the iso.
 ```
 # run inside the container
 cd examples/iso
-photon-iso-builder -y iso.yaml
+../../photon_installer/isoBuilder.py -y iso.yaml
 # after the iso has been created, copy it to /output
 cp photon-4.0.iso /output
 ```
