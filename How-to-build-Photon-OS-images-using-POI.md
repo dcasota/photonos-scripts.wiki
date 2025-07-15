@@ -27,14 +27,13 @@ cd $HOME/repo/$RELEASE/photon-os-installer
 ```
 
 Copy the following zip file into $HOME/repo/$RELEASE/photon-os-installer.
-[minimal-iso-4.0_x86_64.zip](https://github.com/user-attachments/files/21205924/minimal-iso-4.0_x86_64.zip)
-
+[minimal-iso-4.0_x86_64.zip](https://github.com/user-attachments/files/21228886/minimal-iso-4.0_x86_64.zip)
 
 
 Unzip it.
 ```
 tdnf install -y unzip wget
-wget https://github.com/user-attachments/files/21205924/minimal-iso-4.0_x86_64.zip
+wget https://github.com/user-attachments/files/21228886/minimal-iso-4.0_x86_64.zip
 unzip ./minimal-iso-4.0_x86_64.zip
 ```
 
