@@ -44,6 +44,8 @@ unzip ./minimal-iso-4.0_x86_64.zip
 wget https://github.com/user-attachments/files/21495339/modifications.zip
 unzip ./modifications.zip
 mv ./iso_config.py photon_installer/
+
+sed -i "/'hostname',/a \        'grokapikey'," photon_installer/installer.py
 ```
 
 Build the container and start it interactively.
