@@ -40,6 +40,8 @@ unzip ./minimal-iso-4.0_x86_64.zip
 # optional
 wget https://github.com/user-attachments/files/21485361/modifications.zip
 unzip ./modifications.zip
+mv ./installer.py photon_installer/
+mv ./iso_config.py photon_installer/
 ```
 
 Build the container and start it interactively.
