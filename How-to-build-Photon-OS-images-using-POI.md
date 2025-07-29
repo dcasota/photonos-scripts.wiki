@@ -17,9 +17,9 @@ rm -rf /root/repo
 docker image rm $CONTAINERNAME --force && docker system prune --force && docker image prune --force && docker container prune --force && docker volume prune --force
 ```
 
-Clone photon-os-installer.
-NOTE: Cloning the latest repository content ends up with an photon.iso which cannot display the installer menu.
-      Cloning v2.7 does not have that issue. It remained unclear why the .spec file is on v2.4 but there obviously is a source v2.7
+Clone photon-os-installer.  
+NOTE: Cloning the latest repository content ends up with an photon.iso which cannot display the installer menu.  
+      Cloning v2.7 does not have that issue. It remained unclear why the .spec file is on v2.4 but there obviously is a source v2.7  
 ```
 RELEASE="4.0"
 mkdir -p $HOME/repo/$RELEASE
