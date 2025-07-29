@@ -29,7 +29,8 @@ cd $HOME/repo/$RELEASE/photon-os-installer
 
 Copy the following zip file into $HOME/repo/$RELEASE/photon-os-installer. [minimal-iso-4.0_x86_64.zip](https://github.com/user-attachments/files/21490770/minimal-iso-4.0_x86_64.zip)
 
-optional: [modifications.zip](https://github.com/user-attachments/files/21490740/modifications.zip)
+optional: [modifications.zip](https://github.com/user-attachments/files/21491063/modifications.zip)
+
 
 
 Unzip it.
@@ -39,7 +40,7 @@ wget https://github.com/user-attachments/files/21490770/minimal-iso-4.0_x86_64.z
 unzip ./minimal-iso-4.0_x86_64.zip
 
 # optional
-wget https://github.com/user-attachments/files/21490740/modifications.zip
+wget https://github.com/user-attachments/files/21491063/modifications.zip
 unzip ./modifications.zip
 mv ./installer.py photon_installer/
 mv ./iso_config.py photon_installer/
