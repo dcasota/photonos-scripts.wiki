@@ -11,6 +11,7 @@ docker login
 
 Clean an old installation.
 ```
+cd $HOME
 CONTAINERNAME="photon-os-installer"
 rm -rf /root/repo
 docker image rm $CONTAINERNAME --force && docker system prune --force && docker image prune --force && docker container prune --force && docker volume prune --force
