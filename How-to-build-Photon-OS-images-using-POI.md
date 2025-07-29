@@ -39,7 +39,7 @@ optional: [modifications.zip](https://github.com/user-attachments/files/21495339
 Unzip it.
 ```
 tdnf install -y unzip wget
-wget ttps://github.com/user-attachments/files/21496834/minimal-iso-4.0_x86_64.zip
+wget https://github.com/user-attachments/files/21496834/minimal-iso-4.0_x86_64.zip
 unzip ./minimal-iso-4.0_x86_64.zip
 
 # optional
