@@ -29,7 +29,8 @@ git clone --branch v2.7 https://github.com/vmware/photon-os-installer
 cd $HOME/repo/$RELEASE/photon-os-installer
 ```
 
-Copy the following zip file into $HOME/repo/$RELEASE/photon-os-installer. [minimal-iso-4.0_x86_64.zip](https://github.com/user-attachments/files/21490770/minimal-iso-4.0_x86_64.zip)
+Copy the following zip file into $HOME/repo/$RELEASE/photon-os-installer. [minimal-iso-4.0_x86_64.zip](https://github.com/user-attachments/files/21496485/minimal-iso-4.0_x86_64.zip)
+
 
 optional: [modifications.zip](https://github.com/user-attachments/files/21495339/modifications.zip)
 
@@ -37,7 +38,7 @@ optional: [modifications.zip](https://github.com/user-attachments/files/21495339
 Unzip it.
 ```
 tdnf install -y unzip wget
-wget https://github.com/user-attachments/files/21490770/minimal-iso-4.0_x86_64.zip
+wget https://github.com/user-attachments/files/21496485/minimal-iso-4.0_x86_64.zip
 unzip ./minimal-iso-4.0_x86_64.zip
 
 # optional
