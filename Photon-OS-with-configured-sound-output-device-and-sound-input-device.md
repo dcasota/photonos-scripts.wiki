@@ -1,7 +1,12 @@
 With Photon OS 5, it has become easier to configure sound.
 
-In case of a virtual machine, you need to connect the specific host sound card.  
-<img width="744" height="284" alt="image" src="https://github.com/user-attachments/assets/0b93cf3b-af84-422b-a773-565c5e0f920d" />
+Prerequisites for a virtual machine:
+- 8gb ram
+- 2 vcpus
+- 20gb disk size
+- sound card
+- you need to connect the specific host sound card.  
+   <img width="744" height="284" alt="image" src="https://github.com/user-attachments/assets/0b93cf3b-af84-422b-a773-565c5e0f920d" />
 
 The following script installs all prerequisites and sound tools.
 ```
