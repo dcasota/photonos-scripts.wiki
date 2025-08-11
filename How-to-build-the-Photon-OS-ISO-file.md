@@ -101,7 +101,7 @@
    # specify the photon os branch
    PHOTON_RELEASE="6.0"
    git clone -b $PHOTON_RELEASE https://github.com/vmware/photon.git ./$PHOTON_RELEASE
-   cd ./$PHOTON_RELEASE
+   cd $HOME/$PHOTON_RELEASE
 
    # Check if PHOTON_RELEASE is set to "6.0"
    tdnf install -y jq
@@ -120,14 +120,14 @@
    sudo pip3 install pyOpenSSL
 
    # new findings December 13th 2024
-   PHOTONROOT=~/photon
+   PHOTONROOT=$HOME/$PHOTON_RELEASE
    cp $PHOTONROOT/SPECS/openjdk/openjdk17.spec $PHOTONROOT/openjdk17.spec.tmp
    sed "s/--disable-warnings-as-errors/--disable-warnings-as-errors --build=x86_64-unknown-linux-gnu/" $PHOTONROOT/openjdk17.spec.tmp > \
    $PHOTONROOT/SPECS/openjdk/openjdk17.spec
    rm $PHOTONROOT/openjdk17.spec.tmp
 
    # new findings January 31st 2025
-   PHOTONROOT=~/photon
+   PHOTONROOT=$HOME/$PHOTON_RELEASE
    cp $PHOTONROOT/SPECS/openjdk/openjdk21.spec $PHOTONROOT/openjdk21.spec.tmp
    sed "s/--disable-warnings-as-errors/--disable-warnings-as-errors --build=x86_64-unknown-linux-gnu/" $PHOTONROOT/openjdk21.spec.tmp > \
    $PHOTONROOT/SPECS/openjdk/openjdk21.spec
