@@ -135,6 +135,7 @@
 
    # new findings August 11th 2025
    pip3 install license_expression
+   pip3 install pyyaml
    ```
 
 
