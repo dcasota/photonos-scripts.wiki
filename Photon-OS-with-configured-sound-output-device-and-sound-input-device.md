@@ -212,4 +212,15 @@ arecord -l
 echo "Installation complete."
 ```
 
+The installation includes the following tools:  
+- alsamixer  
+   <img width="626" height="342" alt="image" src="https://github.com/user-attachments/assets/49742438-732b-46cd-85e8-1f4490110548" />
+- aplay  
+   `aplay /root/sound/rpmbuild/SOURCES/sonic/samples/talking.wav`
+- arecord  
+   To use arecord, make sure, that in alsamixer the capture (press F4) is on a high level.  
+   <img width="626" height="342" alt="image" src="https://github.com/user-attachments/assets/79d796ab-7a72-4fe5-b5dc-329b62d1db37" />  
+   Then, start e.g. `arecord test.wav`. Use ctrl-c to finish the recording. With `aplay test.wav`you can hear your recording.
+
+
 
