@@ -223,4 +223,9 @@ The installation includes the following tools:
    Then, start e.g. `arecord test.wav`. Use ctrl-c to finish the recording. With `aplay test.wav`you can hear your recording.
 
 
+You can use `espeak` for output:  
+`espeak --voices` shows all voices.  
+`espeak --voices=de` shows all voices available for German.  
+`espeak -v german-mbrola-2 "Guten Tag. Dies ist ein  Test."` outputs a german voice.
+
 
