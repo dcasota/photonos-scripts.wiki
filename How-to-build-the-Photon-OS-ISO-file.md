@@ -132,6 +132,9 @@
    sed "s/--disable-warnings-as-errors/--disable-warnings-as-errors --build=x86_64-unknown-linux-gnu/" $PHOTONROOT/openjdk21.spec.tmp > \
    $PHOTONROOT/SPECS/openjdk/openjdk21.spec
    rm $PHOTONROOT/openjdk21.spec.tmp
+
+   # new findings August 11th 2025
+   pip3 install license_expression
    ```
 
 
