@@ -85,11 +85,9 @@
    # The build process of arm64 linux-esx fails with a warning 'Could not canonicalize hostname'. Hence, install libevent package.
    tdnf install -y libevent
 
-
    python -m pip install --upgrade pip
    pip3 install --upgrade pip
    pip3 install setuptools ez_setup
-   pip3 install docker==2.3.0
 
    # use latest photon-os-installer
    cd $HOME
@@ -119,6 +117,10 @@
    sudo pip3 install docker
    sudo pip3 install pyOpenSSL
 
+   # new findings August 11th 2025
+   sudo pip3 install license_expression
+   sudo pip3 install pyyaml
+
    # new findings December 13th 2024
    PHOTONROOT=$HOME/$PHOTON_RELEASE
    cp $PHOTONROOT/SPECS/openjdk/openjdk17.spec $PHOTONROOT/openjdk17.spec.tmp
@@ -132,10 +134,6 @@
    sed "s/--disable-warnings-as-errors/--disable-warnings-as-errors --build=x86_64-unknown-linux-gnu/" $PHOTONROOT/openjdk21.spec.tmp > \
    $PHOTONROOT/SPECS/openjdk/openjdk21.spec
    rm $PHOTONROOT/openjdk21.spec.tmp
-
-   # new findings August 11th 2025
-   pip3 install license_expression
-   pip3 install pyyaml
    ```
 
 
