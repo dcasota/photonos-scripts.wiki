@@ -366,6 +366,11 @@ To make run various Nvidia tutorials directly on a user laptop, the idea came up
     # reconfigure kernel by `sudo make menuconfig` if necessary
     # sudo make menuconfig
 
+    # example of enabling usb storage relevant kernel flags to support mounting USB drives/flash sticks
+    sed -i 's/.*CONFIG_USB_STORAGE.*/CONFIG_USB_STORAGE=y/' .config
+    sed -i 's/.*CONFIG_USB_UAS.*/CONFIG_USB_UAS=y/' .config
+    sed -i 's/.*CONFIG_BLK_DEV_SD.*/CONFIG_BLK_DEV_SD=y/' .config
+
     # compile
     sudo make -j\$(nproc --all) KCONFIG_CONFIG=.config modules
     sudo make -j\$(nproc --all) KCONFIG_CONFIG=.config modules_install
